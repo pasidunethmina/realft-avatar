@@ -1,0 +1,125 @@
+{
+  "psnr": {
+    "0-5": {
+      "n": 150,
+      "lightweight": 17.85508107503255,
+      "semface": 16.837138086954752
+    },
+    "5-10": {
+      "n": 0,
+      "lightweight": null,
+      "semface": null
+    },
+    "10-17": {
+      "n": 0,
+      "lightweight": null,
+      "semface": null
+    },
+    "17-30": {
+      "n": 0,
+      "lightweight": null,
+      "semface": null
+    },
+    "30-181": {
+      "n": 0,
+      "lightweight": null,
+      "semface": null
+    }
+  },
+  "motion": {
+    "flame": {
+      "mouth": {
+        "tracked": 150,
+        "correlation": 0.8445569576753137,
+        "amplitude_ratio": 0.8136746883392334,
+        "lag_frames": 0,
+        "velocity_mae": 0.01138351367624014
+      },
+      "eye_left": {
+        "tracked": 150,
+        "correlation": 0.8836089076440493,
+        "amplitude_ratio": 0.7033964991569519,
+        "lag_frames": 0,
+        "velocity_mae": 0.004976560155417295
+      },
+      "eye_right": {
+        "tracked": 150,
+        "correlation": 0.8917296797280758,
+        "amplitude_ratio": 0.8193936347961426,
+        "lag_frames": 0,
+        "velocity_mae": 0.004133883288642704
+      }
+    },
+    "lightweight": {
+      "mouth": {
+        "tracked": 150,
+        "correlation": 0.8190432001021297,
+        "amplitude_ratio": 0.6220036149024963,
+        "lag_frames": 0,
+        "velocity_mae": 0.012832831003821937,
+        "aperture_mae": 0.03777782991528511,
+        "opening_frames": 30,
+        "opening_mae": 0.02134860251098871,
+        "closing_frames": 30,
+        "closing_mae": 0.0224521625166138,
+        "near_closed_mae": 0.019649434834718704
+      },
+      "eye_left": {
+        "tracked": 150,
+        "correlation": 0.8129192620982927,
+        "amplitude_ratio": 0.36963966488838196,
+        "lag_frames": 2,
+        "velocity_mae": 0.006326818726206786,
+        "aperture_mae": 0.029383335262537003,
+        "blink_frame_f1": 0.0,
+        "closed_frames": 5
+      },
+      "eye_right": {
+        "tracked": 150,
+        "correlation": 0.7998592798708727,
+        "amplitude_ratio": 0.37015360593795776,
+        "lag_frames": 0,
+        "velocity_mae": 0.00611777843644955,
+        "aperture_mae": 0.031921207904815674,
+        "blink_frame_f1": 0.0,
+        "closed_frames": 3
+      }
+    },
+    "semface": {
+      "mouth": {
+        "tracked": 150,
+        "correlation": 0.89056822908466,
+        "amplitude_ratio": 0.9992542266845703,
+        "lag_frames": 0,
+        "velocity_mae": 0.011429492584210913,
+        "aperture_mae": 0.02284429594874382,
+        "opening_frames": 30,
+        "opening_mae": 0.016580487973988055,
+        "closing_frames": 30,
+        "closing_mae": 0.016406829189509153,
+        "near_closed_mae": 0.02050233632326126
+      },
+      "eye_left": {
+        "tracked": 150,
+        "correlation": 0.8059380366065467,
+        "amplitude_ratio": 0.5343693494796753,
+        "lag_frames": 2,
+        "velocity_mae": 0.006257022587244943,
+        "aperture_mae": 0.03091612458229065,
+        "blink_frame_f1": 0.0,
+        "closed_frames": 5
+      },
+      "eye_right": {
+        "tracked": 150,
+        "correlation": 0.8137609040741383,
+        "amplitude_ratio": 0.5397465825080872,
+        "lag_frames": 2,
+        "velocity_mae": 0.005850811332664234,
+        "aperture_mae": 0.03754451870918274,
+        "blink_frame_f1": 0.0,
+        "closed_frames": 3
+      }
+    }
+  },
+  "gaze": "not measured"
+}

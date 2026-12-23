@@ -1,0 +1,18 @@
+# 6 benches
+gagavatar     pattern 0.041 = 1.00x gagavatar | all finest detail 1.00x | n=84
+semface       pattern 0.051 = 1.23x gagavatar | all finest detail 1.05x | n=84
+ours_r3h      pattern 0.571 = 13.84x gagavatar | all finest detail 1.60x | n=84
+ours_r5h      pattern 0.054 = 1.32x gagavatar | all finest detail 1.13x | n=84
+ours_r5       pattern 0.054 = 1.32x gagavatar | all finest detail 1.15x | n=84
+# my_video
+gagavatar     pattern 0.041 = 1.00x gagavatar | all finest detail 1.00x | n=6
+semface       pattern 0.045 = 1.08x gagavatar | all finest detail 0.94x | n=6
+ours_realft3  pattern 1.417 = 34.21x gagavatar | all finest detail 2.51x | n=6
+ours_r5h      pattern 0.055 = 1.33x gagavatar | all finest detail 1.06x | n=6
+ours_r5       pattern 0.058 = 1.40x gagavatar | all finest detail 0.96x | n=6
+# matric_comparison
+gagavatar     pattern 0.035 = 1.00x gagavatar | all finest detail 1.00x | n=6
+semface       pattern 0.039 = 1.11x gagavatar | all finest detail 1.03x | n=6
+ours_realft3  pattern 0.980 = 27.69x gagavatar | all finest detail 1.87x | n=6
+ours_r5h      pattern 0.046 = 1.31x gagavatar | all finest detail 1.08x | n=6
+ours_r5       pattern 0.044 = 1.25x gagavatar | all finest detail 1.08x | n=6

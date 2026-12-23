@@ -1,0 +1,85 @@
+{
+  "psnr": {
+    "0-5": {
+      "n": 80,
+      "lightweight": 20.723091816902162
+    },
+    "5-10": {
+      "n": 42,
+      "lightweight": 20.004967235383532
+    },
+    "10-17": {
+      "n": 25,
+      "lightweight": 19.529209060668947
+    },
+    "17-30": {
+      "n": 3,
+      "lightweight": 21.983123779296875
+    },
+    "30-181": {
+      "n": 0,
+      "lightweight": null
+    }
+  },
+  "motion": {
+    "flame": {
+      "mouth": {
+        "tracked": 150,
+        "correlation": 0.9135882601065317,
+        "amplitude_ratio": 0.8874387741088867,
+        "lag_frames": 0,
+        "velocity_mae": 0.011301612909633241
+      },
+      "eye_left": {
+        "tracked": 150,
+        "correlation": 0.9313376843145055,
+        "amplitude_ratio": 0.67866450548172,
+        "lag_frames": 0,
+        "velocity_mae": 0.004773050996681188
+      },
+      "eye_right": {
+        "tracked": 150,
+        "correlation": 0.9150536676134877,
+        "amplitude_ratio": 0.7556203603744507,
+        "lag_frames": 0,
+        "velocity_mae": 0.005741031702932896
+      }
+    },
+    "lightweight": {
+      "mouth": {
+        "tracked": 150,
+        "correlation": 0.7936718949519114,
+        "amplitude_ratio": 0.7872030138969421,
+        "lag_frames": 0,
+        "velocity_mae": 0.018176735985099068,
+        "aperture_mae": 0.04603038728237152,
+        "opening_frames": 30,
+        "opening_mae": 0.028407789456347626,
+        "closing_frames": 30,
+        "closing_mae": 0.03545072463651498,
+        "near_closed_mae": 0.0350223109126091
+      },
+      "eye_left": {
+        "tracked": 150,
+        "correlation": 0.9046218215678065,
+        "amplitude_ratio": 0.9484302401542664,
+        "lag_frames": 0,
+        "velocity_mae": 0.006616081717430345,
+        "aperture_mae": 0.021473301574587822,
+        "blink_frame_f1": 0.75,
+        "closed_frames": 12
+      },
+      "eye_right": {
+        "tracked": 150,
+        "correlation": 0.8661383226723143,
+        "amplitude_ratio": 1.0285760164260864,
+        "lag_frames": 2,
+        "velocity_mae": 0.007854545976491583,
+        "aperture_mae": 0.025664787739515305,
+        "blink_frame_f1": 0.75,
+        "closed_frames": 11
+      }
+    }
+  },
+  "gaze": "not measured"
+}

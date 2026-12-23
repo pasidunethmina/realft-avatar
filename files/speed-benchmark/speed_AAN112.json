@@ -1,0 +1,46 @@
+{
+ "gpu": "Quadro RTX 6000",
+ "frames": 300,
+ "gaussians": {
+  "full": 123022,
+  "sparse": 50000
+ },
+ "arms": {
+  "gagavatar": {
+   "splat_med": 5.846202082466334,
+   "refiner_med": 22.880104545038193,
+   "total_med": 28.732638980727643,
+   "total_p95": 30.76846958720126
+  },
+  "semface": {
+   "splat_med": 6.261379981879145,
+   "refiner_med": 3.4803140442818403,
+   "total_med": 9.729417506605387,
+   "total_p95": 10.265778831671923
+  },
+  "sparse_semface": {
+   "splat_med": 4.729073960334063,
+   "refiner_med": 3.400378453079611,
+   "total_med": 8.154298993758857,
+   "total_p95": 8.826457557734104
+  },
+  "sparse_ours_b5": {
+   "splat_med": 4.661985440179706,
+   "refiner_med": 3.373746993020177,
+   "total_med": 8.041661058086902,
+   "total_p95": 8.669939130777493
+  },
+  "full_splat_only": {
+   "splat_med": 6.008721073158085,
+   "refiner_med": 0.00031903618946671486,
+   "total_med": 6.009017000906169,
+   "total_p95": 6.348976958543062
+  },
+  "sparse_splat_only": {
+   "splat_med": 4.548576020170003,
+   "refiner_med": 0.00030244700610637665,
+   "total_med": 4.548893077298999,
+   "total_p95": 4.978080617729574
+  }
+ }
+}

@@ -1,0 +1,32 @@
+
+all pairs; viewing |yaw| 10-40: % vs GAGAvatar (frontal photo) [95% CI over people]; negative = better
+   angle     n  ppl         GAGA+refresh DISTS      light+refresh DISTS  GAGA+refr LPIPS  light+refr LPIPS
+  0-0.5    916   12         -6.8 [-11.7, -1.0]       -4.7 [ -9.3, +0.4]             +1.5              +2.5
+  5-15      85    4         +7.4 [ +0.2,+19.0]       +7.8 [ -0.5,+20.3]            +16.9             +16.5
+ 15-25     882   12         -1.1 [ -4.1, +1.5]       +1.4 [ -1.3, +4.3]             +2.4              +3.0
+ 25-35     698   12         +2.8 [ -1.5, +6.9]       +6.0 [ +3.0, +9.1]             +4.9              +5.9
+ 35-50    1448   12        +10.2 [ +5.1,+16.0]      +16.9 [+11.1,+23.0]            +10.0             +12.0
+
+all pairs; viewing |yaw| 40-95: % vs GAGAvatar (frontal photo) [95% CI over people]; negative = better
+   angle     n  ppl         GAGA+refresh DISTS      light+refresh DISTS  GAGA+refr LPIPS  light+refr LPIPS
+  0-0.5   2781   11        -15.6 [-23.9, -6.8]      -12.4 [-19.7, -4.2]             -4.1              -4.0
+  5-15     831   10        -12.7 [-22.6, -1.1]       -9.3 [-17.8, +1.7]             +0.1              -0.7
+ 15-25    1788   12        -12.3 [-18.7, -4.3]       -9.9 [-15.3, -2.8]             -3.1              -3.3
+ 25-35    1741   12         -9.7 [-14.2, -4.4]       -6.4 [-10.6, -1.4]             -3.2              -3.6
+ 35-50     976   12         -7.5 [-12.2, -1.7]       -4.1 [ -8.4, +1.4]             -5.3              -6.0
+
+refresh nearer than the front camera; viewing |yaw| 10-40: % vs GAGAvatar (frontal photo) [95% CI over people]; negative = better
+   angle     n  ppl         GAGA+refresh DISTS      light+refresh DISTS  GAGA+refr LPIPS  light+refr LPIPS
+  0-0.5    916   12         -6.8 [-12.1, -1.1]       -4.7 [ -9.2, +0.7]             +1.5              +2.5
+  5-15      85    4         +7.4 [ +0.2,+19.0]       +7.8 [ -1.3,+21.3]            +16.9             +16.5
+ 15-25     502   12         -4.1 [ -8.8, +0.3]       -0.4 [ -4.4, +3.9]             +0.6              +1.2
+ 25-35     220    9         +4.3 [ -0.7,+11.2]       +7.9 [ +3.2,+14.4]             +6.0              +6.8
+
+refresh nearer than the front camera; viewing |yaw| 40-95: % vs GAGAvatar (frontal photo) [95% CI over people]; negative = better
+   angle     n  ppl         GAGA+refresh DISTS      light+refresh DISTS  GAGA+refr LPIPS  light+refr LPIPS
+  0-0.5   2781   11        -15.6 [-24.1, -6.9]      -12.4 [-20.1, -3.9]             -4.1              -4.0
+  5-15     831   10        -12.7 [-23.2, -1.3]       -9.3 [-18.3, +1.5]             +0.1              -0.7
+ 15-25    1788   12        -12.3 [-18.3, -4.3]       -9.9 [-15.1, -3.0]             -3.1              -3.3
+ 25-35    1741   12         -9.7 [-14.2, -4.3]       -6.4 [-10.6, -1.4]             -3.2              -3.6
+ 35-50     904   12         -8.5 [-13.6, -1.9]       -5.5 [-10.5, +0.7]             -6.6              -7.5
+2026-12-17 10:46:44 REPORT DONE

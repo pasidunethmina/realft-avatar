@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SemCom — live renderer</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --line:#262d36; --ink:#e6edf3; --dim:#8b949e;
+    --ok:#3fb950; --warn:#d29922; --bad:#f85149; --accent:#58a6ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{padding:14px 20px;border-bottom:1px solid var(--line);
+         display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.2px}
+  .sub{color:var(--dim);font-size:12px}
+  .grow{flex:1}
+  button{background:var(--panel);color:var(--ink);border:1px solid var(--line);
+         border-radius:6px;padding:7px 13px;font-size:13px;cursor:pointer}
+  button:hover:not(:disabled){border-color:var(--accent)}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary{background:var(--accent);color:#06121f;border-color:var(--accent);
+                 font-weight:600}
+  #dot{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;
+       max-width:1500px;margin:0 auto}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+        overflow:hidden;display:flex;flex-direction:column}
+  .pane h2{margin:0;padding:10px 14px;font-size:12px;font-weight:600;
+           text-transform:uppercase;letter-spacing:.9px;color:var(--dim);
+           border-bottom:1px solid var(--line);display:flex;gap:10px}
+  .pane h2 span{color:var(--ink);text-transform:none;letter-spacing:0;font-weight:400}
+  .stage{position:relative;aspect-ratio:1/1;background:#000;
+         display:flex;align-items:center;justify-content:center}
+  .stage video,.stage img,.stage canvas{width:100%;height:100%;object-fit:cover;display:block}
+  .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+       background:rgba(0,0,0,.72);color:var(--dim);font-size:13px;text-align:center;
+       padding:20px}
+  .hidden{display:none !important}
+  section.metrics{max-width:1500px;margin:0 auto;padding:0 16px 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+        padding:11px 13px}
+  .card .k{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+  .card .v{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;
+           margin-top:3px}
+  .card .u{font-size:11px;color:var(--dim);font-weight:400;margin-left:3px}
+  .bar{margin-top:14px;background:var(--panel);border:1px solid var(--line);
+       border-radius:9px;padding:13px 15px}
+  .bar h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;
+          color:var(--dim)}
+  .note{color:var(--dim);font-size:12px;margin-top:7px}
+  .split{display:flex;height:22px;border-radius:5px;overflow:hidden;margin-top:9px;
+         background:#0b0f14}
+  .split div{display:flex;align-items:center;justify-content:center;font-size:11px;
+             white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+  .s1{background:#1f6feb}.s2{background:#8957e5}.s3{background:#2ea043}.s4{background:#484f58}
+  #refbox{position:absolute;right:10px;bottom:10px;width:104px;border-radius:7px;
+          overflow:hidden;border:1px solid var(--line);background:#0b0f14;
+          box-shadow:0 3px 14px rgba(0,0,0,.6)}
+  #refbox img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover}
+  #refbox .cap{font-size:10px;color:var(--dim);padding:3px 6px;text-align:center;
+               line-height:1.35}
+  #refbox .cap b{color:var(--ink)}
+  code{background:#0b0f14;border:1px solid var(--line);border-radius:4px;padding:1px 5px;
+       font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <span id="dot"></span>
+  <h1>SemCom &mdash; LiteRenderer live</h1>
+  <span class="sub" id="modelinfo">connecting…</span>
+  <span class="grow"></span>
+  <label class="sub">cam
+    <select id="camsel" title="Pick a camera. Virtual cameras such as Iriun appear here once the browser has camera permission.">
+      <option value="">default</option>
+    </select>
+  </label>
+  <label class="sub">send
+    <select id="fps">
+      <option value="10">10 fps</option>
+      <option value="15" selected>15 fps</option>
+      <option value="20">20 fps</option>
+      <option value="25">25 fps</option>
+    </select>
+  </label>
+  <label class="sub"><input type="checkbox" id="aligned" checked> aligned view</label>
+  <button id="ref">Set reference</button>
+  <button id="go" class="primary">Start camera</button>
+</header>
+
+<main>
+  <div class="pane">
+    <h2>Input <span id="inlabel">aligned face crop</span></h2>
+    <div class="stage">
+      <video id="cam" autoplay playsinline muted class="hidden"></video>
+      <img id="align" alt="">
+      <div class="msg" id="cammsg">Press <b>&nbsp;Start camera&nbsp;</b></div>
+    </div>
+  </div>
+  <div class="pane">
+    <h2>Output <span id="outlabel">LiteRenderer</span></h2>
+    <div class="stage">
+      <img id="out" alt="">
+      <div id="refbox" class="hidden">
+        <img id="refimg" alt="">
+        <div class="cap">reference<br><b id="refconf">—</b></div>
+      </div>
+      <div class="msg" id="outmsg">waiting for the first frame</div>
+    </div>
+  </div>
+</main>
+
+<section class="metrics">
+  <div class="grid">
+    <div class="card"><div class="k">Display</div>
+      <div class="v"><span id="m_fps">—</span><span class="u">fps</span></div></div>
+    <div class="card"><div class="k">Round trip</div>
+      <div class="v"><span id="m_rtt">—</span><span class="u">ms</span></div></div>
+    <div class="card"><div class="k">Server total</div>
+      <div class="v"><span id="m_srv">—</span><span class="u">ms</span></div></div>
+    <div class="card"><div class="k">Motion extract</div>
+      <div class="v"><span id="m_mot">—</span><span class="u">ms</span></div></div>
+    <div class="card"><div class="k">Renderer</div>
+      <div class="v"><span id="m_ren">—</span><span class="u">ms</span></div></div>
+    <div class="card"><div class="k">Face crop</div>
+      <div class="v"><span id="m_crop">—</span><span class="u">ms</span></div></div>
+  </div>
+
+  <div class="bar">
+    <h3>What the link carries</h3>
+    <div class="split" id="split">
+      <div class="s1" id="b_mot" title="motion extractor"></div>
+      <div class="s2" id="b_ren" title="renderer"></div>
+      <div class="s3" id="b_oth" title="crop + codec"></div>
+      <div class="s4" id="b_net" title="network + browser"></div>
+    </div>
+    <div class="note">
+      This demo sends <b>JPEG</b> up to the server, because the camera and the GPU are on
+      different machines. A real sender would transmit only the semantic code.
+      <br>The reference is chosen automatically: the server scores the first 20 frames
+      on eyes open, mouth shut, head frontal and sharpness &mdash; the same four
+      measures as <code>tools/pick_demo.py</code> &mdash; and keeps the best. It is
+      encoded once and reused for every frame after, so a blink caught here would
+      degrade the whole call. The thumbnail shows which frame won. <b>Set reference</b>
+      runs the search again.
+    </div>
+    <div class="grid" style="margin-top:11px">
+      <div class="card"><div class="k">JPEG uplink</div>
+        <div class="v"><span id="m_up">—</span><span class="u">kbps</span></div></div>
+      <div class="card"><div class="k">Semantic code</div>
+        <div class="v" style="color:var(--ok)"><span id="m_code">—</span><span class="u">kbps</span></div></div>
+      <div class="card"><div class="k">Reduction</div>
+        <div class="v" style="color:var(--ok)"><span id="m_ratio">—</span><span class="u">&times;</span></div></div>
+      <div class="card"><div class="k">Code size</div>
+        <div class="v"><span id="m_cb">—</span><span class="u">B/frame</span></div></div>
+    </div>
+  </div>
+  <div class="note" id="err" style="color:var(--warn)"></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const cam = $('cam'), out = $('out');
+let ws = null, stream = null, timer = null, inflight = false;
+let sendFps = 15, lastSent = 0;
+const cap = document.createElement('canvas');
+cap.width = 512; cap.height = 512;
+const cx = cap.getContext('2d', {alpha:false});
+
+// rolling windows
+const W = 30;
+const hist = {rtt:[], srv:[], mot:[], ren:[], crop:[], up:[], code:[], disp:[]};
+const push = (k,v) => { const a=hist[k]; a.push(v); if(a.length>W) a.shift(); };
+const avg  = k => { const a=hist[k]; return a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0; };
+let lastShown = 0;
+
+function setDot(state){
+  $('dot').style.background =
+    state==='live' ? 'var(--ok)' : state==='connecting' ? 'var(--warn)' : 'var(--bad)';
+}
+
+function wsURL(){
+  const q = new URLSearchParams(location.search);
+  const t = q.get('t');
+  const p = location.protocol === 'https:' ? 'wss' : 'ws';
+  return `${p}://${location.host}/ws${t ? '?t='+encodeURIComponent(t) : ''}`;
+}
+
+function connect(){
+  setDot('connecting');
+  ws = new WebSocket(wsURL());
+  ws.binaryType = 'arraybuffer';
+  ws.onopen = () => { setDot('live'); $('modelinfo').textContent = 'connected'; $('err').textContent=''; };
+  ws.onclose = () => { setDot('off'); $('modelinfo').textContent = 'disconnected — retrying';
+                       inflight=false; setTimeout(connect, 1500); };
+  ws.onerror = () => { $('err').textContent = 'websocket error'; };
+  ws.onmessage = ev => onFrame(ev.data);
+}
+
+function show(el, bytes){
+  const url = URL.createObjectURL(new Blob([bytes], {type:'image/jpeg'}));
+  const old = el.src;
+  el.onload = () => { if (old && old.startsWith('blob:')) URL.revokeObjectURL(old); };
+  el.src = url;
+}
+
+function onFrame(buf){
+  inflight = false;
+  // drive the next capture from the reply, so the loop runs at whatever the
+  // pipeline can actually sustain instead of quantising to the timer
+  if (stream) setTimeout(tick, 0);
+  const dv = new DataView(buf);
+  const hlen = dv.getUint32(0);
+  const stats = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hlen)));
+  const rlen = stats.render_bytes || 0, clen = stats.crop_bytes || 0;
+  const jpeg = new Uint8Array(buf, 4 + hlen, rlen || (buf.byteLength - 4 - hlen));
+  const cropJpeg = clen ? new Uint8Array(buf, 4 + hlen + rlen, clen) : null;
+
+  if (stats.searching){
+    $('outmsg').classList.remove('hidden');
+    $('outmsg').innerHTML = 'choosing the best reference face…<br>'
+      + '<small>' + stats.searching + ' frames to go — look at the camera, '
+      + 'eyes open, mouth closed</small>';
+    return;
+  }
+  if (stats.ref_jpg_b64){
+    $('refimg').src = 'data:image/jpeg;base64,' + stats.ref_jpg_b64;
+    $('refbox').classList.remove('hidden');
+    if (stats.ref_metrics){
+      const m = stats.ref_metrics;
+      $('refconf').textContent = 'score ' + (stats.ref_conf ?? '—');
+      $('refbox').title = `eyes open ${m.eye}  mouth ${m.lip}  `
+                        + `sharpness ${m.sharp.toFixed(0)}  tilt ${m.tilt.toFixed(1)}`;
+    }
+  }
+  if (stats.error){
+    $('outmsg').classList.remove('hidden');
+    $('outmsg').textContent = stats.error === 'no face'
+      ? 'no face detected — move into frame' : 'server: ' + stats.error;
+    return;
+  }
+  if (jpeg.length) show(out, jpeg);
+  if (cropJpeg && cropJpeg.length) show($('align'), cropJpeg);
+  if (jpeg.length){
+    $('outmsg').classList.add('hidden');
+    $('outlabel').textContent = `LiteRenderer · ${stats.out_size}px`;
+  }
+
+  const now = performance.now();
+  push('rtt',  now - stats.client_t);
+  push('srv',  stats.server_ms);
+  push('mot',  stats.motion_ms);
+  push('ren',  stats.render_ms);
+  push('crop', stats.crop_ms);
+  push('up',   stats.recv_bytes);
+  push('code', stats.code_bytes);
+  if (lastShown) push('disp', now - lastShown);
+  lastShown = now;
+  render();
+}
+
+function render(){
+  const f = (k,d=1)=>avg(k).toFixed(d);
+  $('m_rtt').textContent  = f('rtt',0);
+  $('m_srv').textContent  = f('srv',1);
+  $('m_mot').textContent  = f('mot',1);
+  $('m_ren').textContent  = f('ren',1);
+  $('m_crop').textContent = f('crop',1);
+  const d = avg('disp');
+  $('m_fps').textContent = d > 0 ? (1000/d).toFixed(1) : '—';
+
+  // bitrates at the ACTUAL achieved frame rate, not the requested one
+  const hz = d > 0 ? 1000/d : 0;
+  const up   = avg('up')   * 8 * hz / 1000;
+  const code = avg('code') * 8 * hz / 1000;
+  $('m_up').textContent    = up   ? up.toFixed(0)   : '—';
+  $('m_code').textContent  = code ? code.toFixed(1) : '—';
+  $('m_cb').textContent    = avg('code').toFixed(0);
+  $('m_ratio').textContent = code ? (up/code).toFixed(0) : '—';
+
+  const rtt = Math.max(avg('rtt'), 1);
+  const mot = avg('mot'), ren = avg('ren');
+  const oth = Math.max(avg('srv') - mot - ren, 0);
+  const net = Math.max(rtt - mot - ren - oth, 0);
+  const pct = v => (100*v/rtt).toFixed(1)+'%';
+  $('b_mot').style.width = pct(mot); $('b_mot').textContent = mot>rtt*0.12 ? 'motion '+mot.toFixed(0)+'ms' : '';
+  $('b_ren').style.width = pct(ren); $('b_ren').textContent = ren>rtt*0.12 ? 'render '+ren.toFixed(0)+'ms' : '';
+  $('b_oth').style.width = pct(oth); $('b_oth').textContent = oth>rtt*0.12 ? 'crop '+oth.toFixed(0)+'ms' : '';
+  $('b_net').style.width = pct(net); $('b_net').textContent = net>rtt*0.12 ? 'network '+net.toFixed(0)+'ms' : '';
+}
+
+function tick(){
+  if (!stream || !ws || ws.readyState !== 1 || inflight) return;
+  if (cam.videoWidth === 0) return;
+  const minGap = 1000 / sendFps;
+  const now = performance.now();
+  if (now - lastSent < minGap - 2) return;
+  lastSent = now;
+  // centre square crop of the camera, so the face is not squashed
+  const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.min(vw, vh);
+  cx.drawImage(cam, (vw-s)/2, (vh-s)/2, s, s, 0, 0, cap.width, cap.height);
+  cap.toBlob(async blob => {
+    if (!blob || !ws || ws.readyState !== 1) return;
+    const body = new Uint8Array(await blob.arrayBuffer());
+    const msg = new Uint8Array(8 + body.length);
+    new DataView(msg.buffer).setFloat64(0, performance.now());
+    msg.set(body, 8);
+    inflight = true;
+    ws.send(msg);
+  }, 'image/jpeg', 0.8);
+}
+
+$('go').onclick = async () => {
+  if (stream){
+    stream.getTracks().forEach(t=>t.stop()); stream=null; clearInterval(timer);
+    $('go').textContent='Start camera'; $('cammsg').classList.remove('hidden');
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $('err').innerHTML = 'This browser will not give the camera to an insecure page. '
+      + 'Open it over an SSH tunnel as <code>http://127.0.0.1:8800</code>, not by server IP.';
+    return;
+  }
+  if (!(await openStream(wantedCam()))) return;
+  $('cammsg').classList.add('hidden');
+  $('go').textContent = 'Stop camera';
+  clearInterval(timer);
+  timer = setInterval(tick, 10);   // a floor, not the pacer; onFrame drives it
+  tick();
+};
+
+// Which camera the user picked last. Kept across reloads: a phone-as-webcam
+// (Iriun, DroidCam, Camo) is never the browser's default, so without this the
+// page would silently fall back to the built-in camera on every refresh.
+function wantedCam(){
+  return $('camsel').value || localStorage.getItem('semcom.cam') || '';
+}
+
+async function openStream(deviceId){
+  const base = {width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}};
+  // exact: a plain deviceId is only a hint and the browser may hand back another
+  // camera, which would look like the selector doing nothing.
+  const want = deviceId ? Object.assign({deviceId:{exact:deviceId}}, base) : base;
+  let note = '';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:want, audio:false});
+  } catch (e) {
+    if (deviceId){
+      // the remembered camera is gone (Iriun client closed, phone disconnected)
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({video:base, audio:false});
+        note = 'That camera is not available now, using the default one. '
+             + 'For a phone camera, start the Iriun (or DroidCam) client first, '
+             + 'then reload this page.';
+      } catch (e2) { camError(e2); return false; }
+    } else { camError(e); return false; }
+  }
+  cam.srcObject = stream;
+  $('err').textContent = note;   // keep the fallback notice; clear a stale error
+  await listCams();              // labels are blank until permission is granted
+  return true;
+}
+
+function camError(e){
+  $('err').innerHTML = 'Camera refused: ' + e.message
+    + '<br>If this says the context is insecure, reach the page through an SSH tunnel '
+    + 'at <code>http://127.0.0.1:8800</code>.';
+}
+
+// enumerateDevices returns entries with empty labels until the page has camera
+// permission, so this is called again after the first successful getUserMedia.
+async function listCams(){
+  let devs = [];
+  try { devs = await navigator.mediaDevices.enumerateDevices(); } catch (e) { return; }
+  const cams = devs.filter(d => d.kind === 'videoinput');
+  const sel = $('camsel'), keep = sel.value || localStorage.getItem('semcom.cam') || '';
+  const live = stream && stream.getVideoTracks()[0];
+  const liveId = live ? live.getSettings().deviceId : '';
+  sel.innerHTML = '';
+  const def = document.createElement('option');
+  def.value = ''; def.textContent = cams.length ? 'default' : 'no camera found';
+  sel.appendChild(def);
+  cams.forEach((d, i) => {
+    const o = document.createElement('option');
+    o.value = d.deviceId;
+    o.textContent = d.label || ('camera ' + (i + 1));
+    sel.appendChild(o);
+  });
+  // show what is actually feeding the page, not what was asked for
+  sel.value = cams.some(d => d.deviceId === liveId) ? liveId
+            : (cams.some(d => d.deviceId === keep) ? keep : '');
+}
+
+$('camsel').onchange = async e => {
+  const id = e.target.value;
+  localStorage.setItem('semcom.cam', id);
+  if (!stream) return;                 // takes effect on Start camera
+  stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  inflight = false;                    // the frame in flight belongs to the old camera
+  if (!(await openStream(id))) { clearInterval(timer); $('go').textContent='Start camera'; return; }
+  // A different camera means different framing, so the reference face chosen for the
+  // old one is wrong for this one. Every later frame is rendered against it, so
+  // re-run the search rather than keep it.
+  if (ws && ws.readyState === 1){
+    $('refbox').classList.add('hidden');
+    ws.send(JSON.stringify({cmd:'set_reference'}));
+  }
+  tick();
+};
+
+// Populate on load. Before permission the labels are blank, so entries read
+// "camera 1/2"; after Start camera they get their real names.
+listCams();
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener){
+  navigator.mediaDevices.addEventListener('devicechange', listCams);
+}
+
+$('fps').onchange = e => {
+  sendFps = parseInt(e.target.value, 10);
+  if (stream){ clearInterval(timer); timer = setInterval(tick, 10); }
+};
+$('aligned').onchange = e => {
+  const on = e.target.checked;
+  $('align').classList.toggle('hidden', !on);
+  cam.classList.toggle('hidden', on);
+  $('inlabel').textContent = on ? 'aligned face crop' : 'raw webcam';
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({cmd:'want_crop', on}));
+};
+$('ref').onclick = () => {
+  if (ws && ws.readyState === 1){
+    $('refbox').classList.add('hidden');
+    ws.send(JSON.stringify({cmd:'set_reference'}));
+  }
+};
+
+connect();
+</script>
+</body>
+</html>

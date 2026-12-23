@@ -1,0 +1,33 @@
+# data, media and weights: never in the repo (Ava-256 is CC BY-NC, HDTF/VFHQ are third-party video)
+*.mp4
+*.avi
+*.mov
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.tgz
+*.zip
+*.pdf
+!lite/third_party/dists/weights.pt
+papers/
+# run noise
+*.log
+*.out
+*.pid
+*.ready
+*.skip
+*.sha256
+*.bak
+*.bak_*
+__pycache__/
+*.pyc
+# private working notes (server ops, other users' names)
+CLAUDE.md
+AGENTS.md

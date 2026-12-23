@@ -1,0 +1,60 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1797750858.052351 1041315 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1797750858.128628 1041315 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1797750858.215727 1041357 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1797750858.227597 1041319 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750858.262571 1041329 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750868.898721 1041428 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1797750868.911225 1041428 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1797750868.960447 1041470 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1797750868.968167 1041431 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750868.989603 1041450 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750878.255069 1041537 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1797750878.269464 1041537 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1797750878.318139 1041579 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1797750878.322272 1041542 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750878.357201 1041552 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750887.599968 1041654 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1797750887.612559 1041654 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1797750887.663385 1041696 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1797750887.673325 1041657 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750887.706249 1041669 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750896.772325 1041767 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1797750896.784199 1041767 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1797750896.841057 1041809 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1797750896.848401 1041770 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750896.877292 1041782 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750906.107492 1041896 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1797750906.119384 1041896 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1797750906.169642 1041938 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1797750906.177595 1041899 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797750906.207395 1041911 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+matric_comparison.mp4: scored 222 of 222 frames (face found in all)
+% vs GAGAvatar, DISTS / LPIPS [95% CI, block bootstrap over time]
+|yaw|  0-10  n=186
+   ours_r5  +2.1 [ -0.6, +4.9] /  +3.5 [ +0.7, +6.6]
+   ours_r5h  +0.6 [ -3.0, +4.7] /  +1.8 [ -1.2, +5.1]
+   ours_realft3  +0.5 [ -2.1, +3.4] /  -0.2 [ -3.2, +3.5]
+   semface  +0.6 [ -1.2, +2.3] / +13.6 [+11.0,+16.4]
+|yaw| 10-25  n= 11
+   ours_r5  +4.0 [ +4.0, +4.0] /  +5.8 [ +5.8, +5.8]
+   ours_r5h  +3.8 [ +3.8, +3.8] /  +4.0 [ +4.0, +4.0]
+   ours_realft3  +2.3 [ +2.3, +2.3] /  +7.3 [ +7.3, +7.3]
+   semface  +6.9 [ +6.9, +6.9] /  -0.2 [ -0.2, -0.2]
+|yaw| 25-40  n= 25
+   ours_r5  +2.5 [ -3.2, +9.4] /  +9.6 [ +9.6, +9.6]
+   ours_r5h  -0.2 [ -4.0, +4.3] /  +6.4 [ +5.7, +7.0]
+   ours_realft3  +1.8 [ -4.6, +9.5] /  +5.4 [ +1.3, +9.7]
+   semface  +7.5 [ +4.8,+10.7] /  +9.6 [ +9.4, +9.8]
+|yaw|  0-90  n=222
+   ours_r5  +2.3 [ -0.4, +5.3] /  +4.7 [ +2.0, +7.3]
+   ours_r5h  +0.7 [ -2.4, +4.1] /  +2.7 [ +0.2, +5.2]
+   ours_realft3  +0.8 [ -2.0, +3.9] /  +1.3 [ -1.7, +4.4]
+   semface  +2.2 [ -0.2, +4.3] / +12.1 [ +9.5,+15.1]

@@ -1,0 +1,85 @@
+{
+  "psnr": {
+    "0-5": {
+      "n": 338,
+      "control": 23.491615961289266
+    },
+    "5-10": {
+      "n": 27,
+      "control": 23.26144176059299
+    },
+    "10-17": {
+      "n": 12,
+      "control": 21.562567869822185
+    },
+    "17-30": {
+      "n": 23,
+      "control": 20.68861198425293
+    },
+    "30-181": {
+      "n": 53,
+      "control": 20.14010224252377
+    }
+  },
+  "motion": {
+    "control": {
+      "mouth": {
+        "tracked": 453,
+        "correlation": 0.9192906715052906,
+        "amplitude_ratio": 0.8993127346038818,
+        "lag_frames": 1,
+        "velocity_mae": 0.0032977086112760336,
+        "aperture_mae": 0.019427893683314323,
+        "opening_frames": 15,
+        "opening_mae": 0.02624621130526066,
+        "closing_frames": 15,
+        "closing_mae": 0.015110880695283413,
+        "near_closed_mae": 0.018562374636530876
+      },
+      "eye_left": {
+        "tracked": 453,
+        "correlation": 0.9599995248848542,
+        "amplitude_ratio": 0.9212445616722107,
+        "lag_frames": 1,
+        "velocity_mae": 0.005774339380781208,
+        "aperture_mae": 0.02486399933695793,
+        "blink_frame_f1": 0.9649122807017544,
+        "closed_frames": 113
+      },
+      "eye_right": {
+        "tracked": 453,
+        "correlation": 0.9603373438249934,
+        "amplitude_ratio": 1.0024224519729614,
+        "lag_frames": 1,
+        "velocity_mae": 0.006237435113407869,
+        "aperture_mae": 0.02085254155099392,
+        "blink_frame_f1": 0.9658119658119658,
+        "closed_frames": 115
+      }
+    },
+    "flame": {
+      "mouth": {
+        "tracked": 453,
+        "correlation": 0.958562315321462,
+        "amplitude_ratio": 0.9997844696044922,
+        "lag_frames": 0,
+        "velocity_mae": 0.002807087558568909
+      },
+      "eye_left": {
+        "tracked": 453,
+        "correlation": 0.8978870882945379,
+        "amplitude_ratio": 0.9946375489234924,
+        "lag_frames": 0,
+        "velocity_mae": 0.004236258319125766
+      },
+      "eye_right": {
+        "tracked": 453,
+        "correlation": 0.8837590876629592,
+        "amplitude_ratio": 0.7615900039672852,
+        "lag_frames": 0,
+        "velocity_mae": 0.004835880559300427
+      }
+    }
+  },
+  "gaze": "not measured"
+}

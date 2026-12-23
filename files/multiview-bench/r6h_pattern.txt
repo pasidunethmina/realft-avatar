@@ -1,0 +1,9 @@
+# 6 benches
+gagavatar     pattern 0.041 = 1.00x gagavatar | all finest detail 1.00x | n=84
+ours_r6h      pattern 0.055 = 1.33x gagavatar | all finest detail 1.17x | n=84
+# my_video
+gagavatar     pattern 0.041 = 1.00x gagavatar | all finest detail 1.00x | n=6
+ours_r6h      pattern 0.052 = 1.26x gagavatar | all finest detail 1.05x | n=6
+# matric_comparison
+gagavatar     pattern 0.035 = 1.00x gagavatar | all finest detail 1.00x | n=6
+ours_r6h      pattern 0.044 = 1.25x gagavatar | all finest detail 1.07x | n=6

@@ -1,0 +1,75 @@
+{
+ "speakers": [
+  "BobCasey",
+  "BrianSchatz",
+  "ChrisMurphy",
+  "CoryGardner",
+  "DickDurbin",
+  "HaleyStevens",
+  "JebHensarling",
+  "JeffMerkley",
+  "JohnYarmuth",
+  "LucilleRoybal-Allard",
+  "MattCartwright",
+  "PaulRyan",
+  "Radio23",
+  "Radio26",
+  "Radio37",
+  "Radio43",
+  "Radio5",
+  "RichardNeal",
+  "SeanCasten",
+  "ShelleyMooreCapito"
+ ],
+ "frames": 6720,
+ "bands": {
+  "0-10": {
+   "n_speakers": 20,
+   "ours_r7f": {
+    "dists": [
+     -11.258068389199838,
+     -12.219278767697814,
+     -10.280854691571967
+    ],
+    "lpips": [
+     -18.131706845184702,
+     -21.425607680846674,
+     -14.995827320485837
+    ],
+    "dists_better": 20
+   }
+  },
+  "10-25": {
+   "n_speakers": 6,
+   "ours_r7f": {
+    "dists": [
+     -7.936808789948502,
+     -10.499512384058596,
+     -4.628348635593616
+    ],
+    "lpips": [
+     -14.155366104293055,
+     -19.581798711378372,
+     -9.904878219656455
+    ],
+    "dists_better": 6
+   }
+  },
+  "0-90": {
+   "n_speakers": 20,
+   "ours_r7f": {
+    "dists": [
+     -11.121717475281889,
+     -12.050752506379943,
+     -10.195919109344702
+    ],
+    "lpips": [
+     -17.877328348879928,
+     -21.217781884114753,
+     -14.765140400582883
+    ],
+    "dists_better": 20
+   }
+  }
+ }
+}

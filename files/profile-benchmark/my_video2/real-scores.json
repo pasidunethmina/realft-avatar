@@ -1,0 +1,165 @@
+{
+  "all_side_views": {
+    "n": 76,
+    "gagavatar": {
+      "dists": 0.15529456734657288,
+      "lpips": 0.13303252348774358
+    },
+    "sparse": {
+      "dists": 0.1640321980965765,
+      "lpips": 0.1351208350572147
+    },
+    "lightweight": {
+      "dists": 0.16921918094158173,
+      "lpips": 0.14901027926488927
+    },
+    "semface": {
+      "dists": 0.16604453560553098,
+      "lpips": 0.13497255115132584
+    },
+    "personal": {
+      "dists": 0.17013644858410484,
+      "lpips": 0.15069854984942235
+    }
+  },
+  "negative_17_30": {
+    "n": 12,
+    "gagavatar": {
+      "dists": 0.14894637962182364,
+      "lpips": 0.12846196070313454
+    },
+    "sparse": {
+      "dists": 0.15554174284140268,
+      "lpips": 0.12532299011945724
+    },
+    "lightweight": {
+      "dists": 0.14497006932894388,
+      "lpips": 0.13248531023661295
+    },
+    "semface": {
+      "dists": 0.1578084578116735,
+      "lpips": 0.12575281659762064
+    },
+    "personal": {
+      "dists": 0.1427059123913447,
+      "lpips": 0.13251126868029436
+    }
+  },
+  "positive_17_30": {
+    "n": 11,
+    "gagavatar": {
+      "dists": 0.1357238455252214,
+      "lpips": 0.10953341085802425
+    },
+    "sparse": {
+      "dists": 0.14503604715520685,
+      "lpips": 0.11417728052897887
+    },
+    "lightweight": {
+      "dists": 0.15006907961585306,
+      "lpips": 0.12949295071038333
+    },
+    "semface": {
+      "dists": 0.1478848240592263,
+      "lpips": 0.11384746703234586
+    },
+    "personal": {
+      "dists": 0.15174304897134955,
+      "lpips": 0.13046406683596698
+    }
+  },
+  "negative_30_45": {
+    "n": 27,
+    "gagavatar": {
+      "dists": 0.16419937875535753,
+      "lpips": 0.14402515082447617
+    },
+    "sparse": {
+      "dists": 0.172610048894529,
+      "lpips": 0.1473237877642667
+    },
+    "lightweight": {
+      "dists": 0.1763883078539813,
+      "lpips": 0.157080195568226
+    },
+    "semface": {
+      "dists": 0.17534958433221887,
+      "lpips": 0.14777228788093286
+    },
+    "personal": {
+      "dists": 0.17743287925367002,
+      "lpips": 0.1585247731871075
+    }
+  },
+  "positive_30_45": {
+    "n": 26,
+    "gagavatar": {
+      "dists": 0.1572571167579064,
+      "lpips": 0.133668525574299
+    },
+    "sparse": {
+      "dists": 0.16707993470705473,
+      "lpips": 0.13583135490234083
+    },
+    "lightweight": {
+      "dists": 0.18106818199157715,
+      "lpips": 0.15651422165907347
+    },
+    "semface": {
+      "dists": 0.16786582194841826,
+      "lpips": 0.13487331454570478
+    },
+    "personal": {
+      "dists": 0.1830014563523806,
+      "lpips": 0.15952619050557798
+    }
+  },
+  "negative_45_60": {
+    "n": 0,
+    "gagavatar": null,
+    "sparse": null,
+    "lightweight": null,
+    "semface": null,
+    "personal": null
+  },
+  "positive_45_60": {
+    "n": 0,
+    "gagavatar": null,
+    "sparse": null,
+    "lightweight": null,
+    "semface": null,
+    "personal": null
+  },
+  "negative_60_75": {
+    "n": 0,
+    "gagavatar": null,
+    "sparse": null,
+    "lightweight": null,
+    "semface": null,
+    "personal": null
+  },
+  "positive_60_75": {
+    "n": 0,
+    "gagavatar": null,
+    "sparse": null,
+    "lightweight": null,
+    "semface": null,
+    "personal": null
+  },
+  "negative_75_91": {
+    "n": 0,
+    "gagavatar": null,
+    "sparse": null,
+    "lightweight": null,
+    "semface": null,
+    "personal": null
+  },
+  "positive_75_91": {
+    "n": 0,
+    "gagavatar": null,
+    "sparse": null,
+    "lightweight": null,
+    "semface": null,
+    "personal": null
+  }
+}
