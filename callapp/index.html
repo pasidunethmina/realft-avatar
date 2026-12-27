@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealFT Call</title>
+<style>
+  :root { --bg:#111417; --panel:#1b2026; --tile:#0b0d10; --line:#2b323b; --text:#e8ecf1; --muted:#97a3b0; --accent:#2f80ed; --red:#e5484d; --green:#30a46c; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font:inherit; color:var(--text); background:#2a313a; border:1px solid var(--line); border-radius:8px; padding:9px 16px; cursor:pointer; }
+  button:hover { background:#333b46; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.danger { background:var(--red); border-color:var(--red); color:#fff; }
+  button.off { background:#3a2326; border-color:#6b2d33; }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select { font:inherit; color:var(--text); background:#0f1317; border:1px solid var(--line); border-radius:8px; padding:9px 12px; width:100%; }
+  label { display:block; color:var(--muted); font-size:13px; margin:14px 0 6px; }
+  .screen { display:none; height:100%; }
+  .screen.on { display:flex; }
+  /* join + enrol */
+  .center { margin:auto; display:flex; gap:28px; align-items:center; padding:24px; flex-wrap:wrap; justify-content:center; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px; width:360px; }
+  .card h1 { margin:0 0 4px; font-size:22px; }
+  .card p { color:var(--muted); margin:6px 0 0; }
+  .preview { position:relative; width:480px; max-width:90vw; aspect-ratio:4/3; background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  .preview video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  .oval { position:absolute; left:50%; top:47%; width:38%; height:66%; transform:translate(-50%,-50%); border:3px dashed rgba(255,255,255,.55); border-radius:50%; pointer-events:none; }
+  .count { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:96px; font-weight:700; text-shadow:0 2px 12px #000; }
+  .status { margin-top:14px; color:var(--muted); min-height:22px; }
+  .status.err { color:#ff8b8f; }
+  .row { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--muted); border-top-color:transparent; border-radius:50%; animation:s 1s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  /* call */
+  #call { flex-direction:column; }
+  .top { display:flex; align-items:center; gap:14px; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .top .title { font-weight:600; }
+  .top .meta { color:var(--muted); font-size:13px; }
+  .top .stat { margin-left:auto; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+  .body { flex:1; display:flex; min-height:0; }
+  .grid { flex:1; display:grid; gap:12px; padding:12px; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); align-content:center; overflow:auto; }
+  .tile { position:relative; background:var(--tile); border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:1/1; max-height:calc(100vh - 150px); }
+  .tile canvas { width:100%; height:100%; display:block; }
+  .tile .name { position:absolute; left:10px; bottom:10px; background:rgba(0,0,0,.6); padding:4px 10px; border-radius:6px; font-size:13px; }
+  .tile .badge { position:absolute; right:10px; top:10px; background:rgba(0,0,0,.6); padding:3px 8px; border-radius:6px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .tile .wait { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:20px; }
+  .tile.speaking { outline:3px solid var(--green); }
+  .pip { position:absolute; right:10px; bottom:10px; width:30%; border-radius:8px; border:1px solid var(--line); transform:scaleX(-1); display:none; }
+  .side { width:300px; border-left:1px solid var(--line); background:var(--panel); display:none; flex-direction:column; }
+  .side.on { display:flex; }
+  .side h3 { margin:0; padding:12px 14px; font-size:14px; border-bottom:1px solid var(--line); }
+  .msgs { flex:1; overflow:auto; padding:10px 14px; font-size:14px; }
+  .msgs div { margin-bottom:8px; } .msgs b { color:#9cc3ff; }
+  .side form { display:flex; gap:6px; padding:10px; border-top:1px solid var(--line); }
+  .bar { display:flex; justify-content:center; gap:10px; padding:12px; border-top:1px solid var(--line); background:var(--panel); }
+  .modellbl { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:14px; }
+  .modellbl select { width:auto; padding:8px 10px; }
+  .chk { display:flex; gap:8px; align-items:flex-start; color:var(--text); font-size:14px; margin-top:16px; cursor:pointer; }
+  .chk input { width:auto; margin-top:3px; }
+  .chk small { display:block; color:var(--muted); font-size:12px; }
+  .toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:#000c; padding:8px 14px; border-radius:8px; display:none; }
+</style>
+</head>
+<body>
+<!-- the face tracker's own camera view: rendered (not display:none) for the whole session, so the browser keeps
+     updating its frames; the previews live on screens that are hidden during the call -->
+<video id="trk" autoplay playsinline muted style="position:fixed;right:0;bottom:0;width:4px;height:3px;opacity:0.01;pointer-events:none;z-index:9999"></video>
+
+<!-- 1. join -->
+<div id="join" class="screen on">
+  <div class="center">
+    <div class="preview"><video id="pv1" autoplay playsinline muted></video></div>
+    <div class="card">
+      <h1>RealFT Call</h1>
+      <p>A video call that sends only your face's motion, about 90 bytes a frame. Everyone's face is redrawn from one photo by our lightweight 3D head model.</p>
+      <label>Your name</label><input id="name" maxlength="30" placeholder="e.g. Pasidu">
+      <label>Room</label><input id="room" maxlength="40" placeholder="e.g. fyp">
+      <label>Camera</label><select id="camsel"></select>
+      <label>Microphone</label><select id="micsel"></select>
+      <label class="chk"><input type="checkbox" id="localchk" disabled><span>Draw faces on this computer
+        <small id="localhint">checking for the local renderer…</small></span></label>
+      <div class="row"><button class="primary" id="joinbtn" disabled>Loading face tracker…</button></div>
+      <div class="status" id="jstat"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. enrol -->
+<div id="enrol" class="screen">
+  <div class="center">
+    <div class="preview"><video id="pv2" autoplay playsinline muted></video><div class="oval"></div><div class="count" id="count"></div></div>
+    <div class="card">
+      <h1>Your photo</h1>
+      <p>Taken once and used to build your 3D head. Face the camera straight on, in good light, with a relaxed face and your mouth closed. Fit your face inside the oval.</p>
+      <div class="row">
+        <button class="primary" id="shoot">Take photo</button>
+        <button id="reuse" style="display:none">Use my earlier photo</button>
+      </div>
+      <div class="status" id="estat"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. call -->
+<div id="call" class="screen">
+  <div class="top">
+    <span class="title">RealFT Call</span><span class="meta" id="roomlabel"></span>
+    <span class="stat" id="stat"></span>
+  </div>
+  <div class="body">
+    <div class="grid" id="grid"></div>
+    <div class="side" id="side">
+      <h3>Chat</h3>
+      <div class="msgs" id="msgs"></div>
+      <form id="chatform"><input id="chatin" placeholder="Message"><button>Send</button></form>
+    </div>
+  </div>
+  <div class="bar">
+    <button id="mic">Mute</button>
+    <button id="cam">Stop video</button>
+    <button id="self">Show my camera</button>
+    <button id="chat">Chat</button>
+    <button id="invite">Copy invite link</button>
+    <label class="modellbl" title="Which model draws the faces. On this computer: only for you. Drawn by the server: for the whole room.">Model
+      <select id="modelsel"></select></label>
+    <button class="danger" id="leave">Leave</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+const MPV = "0.10.14";
+const $ = (id) => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const KEY = qs.get("k") || "";
+const keyq = KEY ? "?k=" + encodeURIComponent(KEY) : "";
+$("room").value = qs.get("room") || localStorage.getItem("rf_room") || "fyp";
+$("name").value = localStorage.getItem("rf_name") || "";
+
+let stream = null, landmarker = null, names = null, ws = null, myId = 0, fps = 25;
+let trackSame = 0, trackSeen = 0, trackMiss = 0;
+let micOn = true, camOn = true, lastRes = null, sentBytes = 0, sentFrames = 0, rtt = 0;
+const tiles = new Map();          // id -> {el, canvas, ctx, frames, last, name}
+// laptop-side drawing: local_renderer.py on this computer's GPU (ws://127.0.0.1:8791)
+const LOCAL_URL = "ws://127.0.0.1:" + (qs.get("lport") || "8791");
+let lws = null, localGpu = "", localMs = 0, localBuf = null, recvBytes = 0;
+let models = [], curModel = "";    // the Model menu: [{name, label}], from the local renderer if it draws, else from the server
+const modelLabel = (n) => (models.find(x => x.name === n) || { label: n || "?" }).label;
+function fillModels(list, cur) {
+  models = list || []; curModel = cur || "";
+  const sel = $("modelsel"); sel.innerHTML = "";
+  for (const m of models) { const o = document.createElement("option"); o.value = m.name; o.textContent = m.label; sel.appendChild(o); }
+  sel.value = curModel; sel.disabled = models.length < 2;
+}
+const localState = new Map();     // id -> "building" | "error" while the local renderer prepares that person
+const show = (id) => { for (const s of ["join", "enrol", "call"]) $(s).classList.toggle("on", s === id); };
+const toast = (t) => { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = "none", 2200); };
+
+// ---------- devices
+async function listDevices() {
+  const devs = await navigator.mediaDevices.enumerateDevices();
+  for (const [sel, kind] of [["camsel", "videoinput"], ["micsel", "audioinput"]]) {
+    const keep = $(sel).value || localStorage.getItem("rf_" + sel);
+    $(sel).innerHTML = "";
+    devs.filter(d => d.kind === kind).forEach((d, i) => {
+      const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label || `${kind} ${i + 1}`; $(sel).appendChild(o);
+    });
+    if (keep && [...$(sel).options].some(o => o.value === keep)) $(sel).value = keep;
+  }
+}
+async function openMedia() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  const cam = $("camsel").value, mic = $("micsel").value;
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: { deviceId: cam ? { exact: cam } : undefined, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+    audio: { deviceId: mic ? { exact: mic } : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  });
+  for (const v of ["pv1", "pv2", "trk"]) { $(v).srcObject = stream; $(v).play().catch(() => {}); }
+}
+$("camsel").onchange = $("micsel").onchange = async () => {
+  localStorage.setItem("rf_camsel", $("camsel").value); localStorage.setItem("rf_micsel", $("micsel").value); await openMedia();
+};
+
+// ---------- face tracker (runs in this browser)
+async function loadTracker() {
+  const { FilesetResolver, FaceLandmarker } = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/vision_bundle.mjs`);
+  const fileset = await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/wasm`);
+  const opts = (delegate) => ({ baseOptions: { modelAssetPath: "/face_landmarker.task" + keyq, delegate }, runningMode: "VIDEO", numFaces: 1,
+                                outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
+  try { landmarker = await FaceLandmarker.createFromOptions(fileset, opts("GPU")); }
+  catch (e) { landmarker = await FaceLandmarker.createFromOptions(fileset, opts("CPU")); }
+}
+function track(video) {
+  if (!landmarker || video.readyState < 2) return lastRes;
+  const r = landmarker.detectForVideo(video, performance.now());
+  if (r.faceBlendshapes && r.faceBlendshapes.length && r.facialTransformationMatrixes.length) {
+    const cats = r.faceBlendshapes[0].categories;
+    if (!names) names = cats.map(c => c.categoryName);
+    const scores = cats.map(c => c.score);
+    // a live camera never gives the same 52 scores twice; identical scores mean the tracker is reading a frozen picture
+    trackSame = lastRes && lastRes.scores.every((x, i) => x === scores[i]) ? trackSame + 1 : 0;
+    lastRes = { scores, m: Array.from(r.facialTransformationMatrixes[0].data) };
+    trackSeen++;
+  } else { lastRes = null; trackMiss++; }
+  return lastRes;
+}
+
+// ---------- join
+(async () => {
+  if (!window.isSecureContext) { $("jstat").innerHTML = "This page is not a secure context, so the browser will not give it the camera. Open it as <b>http://localhost:PORT</b> through an SSH tunnel or VS Code port forwarding, or use the https address."; $("jstat").className = "status err"; return; }
+  try { await openMedia(); await listDevices(); } catch (e) { $("jstat").textContent = "Camera/microphone: " + e.message; $("jstat").className = "status err"; }
+  try { await loadTracker(); } catch (e) { $("jstat").textContent = "Face tracker failed to load: " + e.message; $("jstat").className = "status err"; return; }
+  // warm up once so the category names are known before joining
+  const t0 = performance.now(); while (!names && performance.now() - t0 < 8000) { track($("pv1")); await new Promise(r => setTimeout(r, 120)); }
+  probeLocal();
+  $("joinbtn").disabled = false; $("joinbtn").textContent = "Join";
+  if (!names) $("jstat").textContent = "No face seen yet: make sure your face is in view.";
+})();
+$("joinbtn").onclick = () => {
+  const name = $("name").value.trim(), room = $("room").value.trim();
+  if (!name || !room) { $("jstat").textContent = "Enter your name and a room."; return; }
+  localStorage.setItem("rf_name", name); localStorage.setItem("rf_room", room);
+  if (!names) { $("jstat").textContent = "Waiting to see your face once…"; return; }
+  $("joinbtn").disabled = true;
+  if ($("localchk").checked) openLocal().then(() => connect(name, room, true)).catch((e) => {
+    toast("Local renderer not reachable: the server will draw the faces"); connect(name, room, false); });
+  else connect(name, room, false);
+};
+
+// ---------- local renderer
+function probeLocal() {
+  const w = new WebSocket(LOCAL_URL); let done = false;
+  const fin = (ok, gpu) => { if (done) return; done = true; try { w.close(); } catch (e) {}
+    $("localchk").disabled = !ok; $("localchk").checked = ok && localStorage.getItem("rf_local") !== "0";
+    $("localhint").textContent = ok ? `found on this computer: ${gpu}. Only face motion will reach you.`
+                                    : "not running (start local_renderer.py on a computer with an NVIDIA GPU). The server draws the faces."; };
+  w.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.state === "hello") fin(true, m.gpu); } catch (e) {} };
+  w.onerror = w.onclose = () => fin(false);
+  setTimeout(() => fin(false), 2500);
+}
+$("localchk").onchange = () => localStorage.setItem("rf_local", $("localchk").checked ? "1" : "0");
+function openLocal() {
+  return new Promise((ok, fail) => {
+    lws = new WebSocket(LOCAL_URL); lws.binaryType = "arraybuffer";
+    const timer = setTimeout(() => fail(new Error("timeout")), 4000);
+    lws.onmessage = (ev) => {
+      if (typeof ev.data !== "string") { drawFrame(ev.data); return; }
+      const m = JSON.parse(ev.data);
+      if (m.state === "hello") {
+        localGpu = m.gpu; fillModels(m.models, m.model); clearTimeout(timer); ok();
+        const want = localStorage.getItem("rf_model");          // the model you used last time on this computer
+        if (want && want !== m.model && models.some(x => x.name === want)) { $("modelsel").disabled = true; lws.send(JSON.stringify({ t: "model", name: want })); }
+      }
+      else if (m.state === "model") { curModel = m.name; $("modelsel").value = m.name; $("modelsel").disabled = false;
+        if (started) toast(`Faces now drawn by ${m.label} on this computer` + (m.secs > 0.3 ? ` (${m.secs} s to prepare)` : "")); }
+      else if (m.state === "building") { localState.set(m.id, "building"); refreshWait(m.id); }
+      else if (m.state === "ready") { localState.delete(m.id); refreshWait(m.id); }
+      else if (m.state === "error") { if (m.id) { localState.set(m.id, "error"); refreshWait(m.id); } $("modelsel").disabled = models.length < 2; $("modelsel").value = curModel; toast(m.msg); }
+      else if (m.state === "stats") { localMs = m.render_ms; localBuf = m.buffer_ms; if (m.model) curModel = m.model; }
+    };
+    lws.onerror = () => { clearTimeout(timer); fail(new Error("no local renderer")); };
+    lws.onclose = () => { if (started) toast("Local renderer stopped: faces will freeze until you rejoin"); lws = null; };
+  });
+}
+const toLocal = (ab) => { if (lws && lws.readyState === 1) lws.send(ab); };
+
+function connect(name, room, local) {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws" + keyq);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => ws.send(JSON.stringify({ t: "join", name, room, names, local: !!local }));
+  ws.onclose = () => { if ($("call").classList.contains("on") || $("enrol").classList.contains("on")) { toast("Disconnected from the server"); setTimeout(() => location.reload(), 1500); } };
+  ws.onmessage = (ev) => typeof ev.data === "string" ? onJson(JSON.parse(ev.data)) : onBinary(ev.data);
+  $("roomlabel").textContent = "room " + room;
+}
+
+function onJson(m) {
+  if (m.t === "welcome") {
+    myId = m.id; fps = m.fps || 25;
+    if (!lws) fillModels(m.models, m.model);
+    $("reuse").style.display = m.can_reuse ? "" : "none";
+    show("enrol");
+  } else if (m.t === "enroll") {
+    const s = $("estat");
+    s.className = "status" + (m.state === "error" ? " err" : "");
+    s.innerHTML = (m.state === "tracking" ? '<span class="spin"></span>' : "") + m.msg;
+    if (m.state === "error") $("shoot").disabled = $("reuse").disabled = false;
+    if (m.state === "ready") startCall();
+  } else if (m.t === "roster") {
+    roster(m.people);
+  } else if (m.t === "model") {             // the server draws the faces: the model is the room's choice
+    if (!lws) { curModel = m.name; $("modelsel").value = m.name; toast(`${m.by} switched everyone's faces to ${m.label}`); }
+  } else if (m.t === "chat") {
+    const d = document.createElement("div"); d.innerHTML = `<b></b> `; d.querySelector("b").textContent = m.from + ":"; d.append(m.text);
+    $("msgs").appendChild(d); $("msgs").scrollTop = 1e9;
+    if (!$("side").classList.contains("on")) toast(m.from + ": " + m.text);
+  }
+}
+
+// ---------- enrolment photo
+$("shoot").onclick = async () => {
+  $("shoot").disabled = $("reuse").disabled = true;
+  for (const n of [3, 2, 1]) { $("count").textContent = n; await new Promise(r => setTimeout(r, 700)); }
+  $("count").textContent = "";
+  const v = $("pv2"), c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
+  const res = track(v);
+  if (!res) { $("estat").textContent = "No face found: look at the camera and try again."; $("estat").className = "status err"; $("shoot").disabled = $("reuse").disabled = false; return; }
+  const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, "image/jpeg", 0.95))).arrayBuffer());
+  const meta = new TextEncoder().encode(JSON.stringify({ matrix: res.m }));
+  const buf = new Uint8Array(1 + 4 + meta.length + jpg.length);
+  buf[0] = 69; new DataView(buf.buffer).setUint32(1, meta.length, true); buf.set(meta, 5); buf.set(jpg, 5 + meta.length);
+  ws.send(buf);
+  $("estat").innerHTML = '<span class="spin"></span>Uploading…';
+};
+$("reuse").onclick = () => { $("shoot").disabled = $("reuse").disabled = true; ws.send(JSON.stringify({ t: "reuse" })); };
+
+// ---------- call
+let started = false;
+function startCall() {
+  if (started) return; started = true;
+  show("call");
+  motionLoop();
+  startAudio().catch(e => toast("Audio off: " + e.message));
+  setInterval(stats, 1000);
+}
+function motionLoop() {
+  // One motion packet per NEW camera frame (requestVideoFrameCallback), stamped with the frame's capture time, so the
+  // packets are evenly spaced in the sender's time and never repeat or skip a frame; the receiver's playout buffer
+  // relies on those stamps. Browsers without it, or a video element that stops reporting frames, fall back to the
+  // screen-refresh loop: a fixed schedule, next send due 1000/fps ms after the previous DUE time.
+  const v = $("trk"); let next = 0, lastSent = -1e9, lastFrame = -1e9;
+  const send = (stamp) => {
+    const r = track(v);
+    if (!r || ws.readyState !== 1 || ws.bufferedAmount > 32768) return;
+    const buf = new ArrayBuffer(1 + 4 + 52 + 36), dv = new DataView(buf), u8 = new Uint8Array(buf);
+    u8[0] = 77; dv.setUint32(1, Math.round(stamp) >>> 0, true);
+    for (let i = 0; i < 52; i++) u8[5 + i] = Math.max(0, Math.min(255, Math.round((r.scores[i] || 0) * 255)));
+    const m = r.m, R = [m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]];
+    R.forEach((x, i) => dv.setFloat32(57 + 4 * i, x, true));
+    ws.send(buf); sentBytes += buf.byteLength; sentFrames++;
+  };
+  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+    const onFrame = (now, md) => {
+      v.requestVideoFrameCallback(onFrame);
+      lastFrame = performance.now();
+      if (!camOn) return;
+      const cap = md && md.captureTime, stamp = cap && cap <= now && now - cap < 200 ? cap : now;
+      if (stamp - lastSent < 1000 / fps - 10) return;        // a camera faster than fps: send every other frame
+      lastSent = stamp; send(stamp);
+    };
+    v.requestVideoFrameCallback(onFrame);
+  }
+  const step = (now) => {
+    requestAnimationFrame(step);
+    if (!camOn || performance.now() - lastFrame < 500 || now < next) return;
+    next = Math.max(next + 1000 / fps, now - 1000 / fps);
+    send(now);
+  };
+  requestAnimationFrame(step);
+}
+function roster(people) {
+  const ids = new Set(people.map(p => p.id));
+  for (const [id, t] of tiles) if (!ids.has(id)) { t.el.remove(); tiles.delete(id); localState.delete(id); toLocal(JSON.stringify({ t: "drop", id })); }
+  for (const p of people) {
+    let t = tiles.get(p.id);
+    if (!t) {
+      const el = document.createElement("div"); el.className = "tile";
+      el.innerHTML = `<canvas width="512" height="512"></canvas><div class="wait"></div><span class="badge"></span><span class="name"></span>` + (p.id === myId ? `<video class="pip" autoplay playsinline muted></video>` : "");
+      const canvas = el.querySelector("canvas");
+      t = { el, canvas, ctx: canvas.getContext("2d"), frames: 0, fps: 0, last: 0 };
+      if (p.id === myId) { el.querySelector(".pip").srcObject = stream; $("grid").prepend(el); } else $("grid").appendChild(el);
+      tiles.set(p.id, t);
+    }
+    t.el.querySelector(".name").textContent = (p.id === myId ? p.name + " (you)" : p.name) + (p.mic ? "" : "  · muted");
+    t.p = p; refreshWait(p.id);
+    if (!p.cam && t.ctx) t.ctx.clearRect(0, 0, 512, 512);
+  }
+}
+function refreshWait(id) {
+  const t = tiles.get(id); if (!t || !t.p) return;
+  const p = t.p, ls = localState.get(id), wait = t.el.querySelector(".wait");
+  wait.textContent = p.state === "enrolling" ? "joining: building a 3D head…" : p.state === "lobby" ? "in the lobby" : !p.cam ? "video off"
+                   : ls === "building" ? "building this head on your GPU…" : ls === "error" ? "could not build this head locally" : "";
+  wait.style.display = wait.textContent ? "flex" : "none";
+}
+async function drawFrame(ab) {              // 'F' <u16 id> <u32 t_ms> <JPEG>, from the server or the local renderer
+  const dv = new DataView(ab), id = dv.getUint16(1, true), t_ms = dv.getUint32(3, true), t = tiles.get(id);
+  if (!t) return;
+  if (id === myId) rtt = 0.9 * rtt + 0.1 * (((Math.round(performance.now()) >>> 0) - t_ms) >>> 0);
+  try {
+    const bmp = await createImageBitmap(new Blob([new Uint8Array(ab, 7)], { type: "image/jpeg" }));
+    t.ctx.drawImage(bmp, 0, 0, 512, 512); bmp.close(); t.frames++;
+  } catch (e) {}
+}
+async function onBinary(ab) {
+  const dv = new DataView(ab), tag = dv.getUint8(0);
+  if (tag !== 65) recvBytes += ab.byteLength;  // video only (audio is the same in both modes)
+  if (tag === 70) drawFrame(ab);            // 'F' a face drawn by the server
+  else if (tag === 86) toLocal(ab);         // 'V' a person's avatar package, once -> local renderer
+  else if (tag === 77) toLocal(ab);         // 'M' a person's motion, 93 B -> local renderer
+  else if (tag === 65 && player) {          // 'A' audio
+    const id = dv.getUint16(1, true);
+    const pcm = new Int16Array(ab.slice(3));
+    player.port.postMessage({ id, pcm }, [pcm.buffer]);
+    const t = tiles.get(id); if (t) { t.el.classList.add("speaking"); clearTimeout(t.sp); t.sp = setTimeout(() => t.el.classList.remove("speaking"), 300); }
+  }
+}
+function trackText() {
+  if (!camOn) return "video stopped";
+  if (trackSame > 25) return "tracker: FROZEN camera picture";
+  if (!trackSeen) return trackMiss ? "tracker: no face in view" : "tracker: no camera frames";
+  if (!lastRes || !names) return "tracker: on";
+  const jaw = lastRes.scores[names.indexOf("jawOpen")] || 0, m = lastRes.m;
+  const yaw = Math.atan2(m[8], m[10]) * 180 / Math.PI;     // column-major 4x4: m[8] = R[0][2], m[10] = R[2][2]
+  return `tracker: mouth ${jaw.toFixed(2)}, turn ${yaw.toFixed(0)}°`;
+}
+function stats() {
+  for (const t of tiles.values()) { t.el.querySelector(".badge").textContent = t.frames ? t.frames + " fps" : ""; t.frames = 0; }
+  const kbps = (sentBytes * 8 / 1000).toFixed(1);
+  const rk = (recvBytes * 8 / 1000).toFixed(1);
+  $("stat").textContent = `you send motion ${kbps} kbps · you receive ${rk} kbps of video` +
+    (lws ? ` · faces drawn on this computer by ${modelLabel(curModel)} (${localGpu}${localMs ? ", " + localMs + " ms" : ""}${localBuf != null ? ", buffer " + localBuf + " ms" : ""})`
+         : ` · faces drawn by the server with ${modelLabel(curModel)}`) +
+    ` · round trip ${rtt ? rtt.toFixed(0) + " ms" : "–"}` + ` · ${trackText()}`;
+  trackSeen = 0; trackMiss = 0;
+  sentBytes = 0; sentFrames = 0; recvBytes = 0;
+}
+
+// ---------- audio: 16 kHz PCM through the server
+let actx = null, player = null, capNode = null;
+const worklet = `
+class Cap extends AudioWorkletProcessor {
+  constructor() { super(); this.step = sampleRate / 16000; this.phase = 0; this.sum = 0; this.cnt = 0;
+    this.out = new Int16Array(320); this.n = 0; this.on = true; this.port.onmessage = (e) => { this.on = e.data.on; }; }
+  process(inputs) {
+    const x = inputs[0][0]; if (!x) return true;
+    for (let i = 0; i < x.length; i++) {          // box-average down to 16 kHz (voice band is far below 8 kHz)
+      this.sum += x[i]; this.cnt++; this.phase += 1;
+      if (this.phase >= this.step) {
+        this.phase -= this.step;
+        this.out[this.n++] = Math.max(-32768, Math.min(32767, (this.sum / this.cnt) * 32767)); this.sum = 0; this.cnt = 0;
+        if (this.n === 320) { if (this.on) this.port.postMessage(this.out.slice(0)); this.n = 0; }
+      }
+    }
+    return true;
+  }
+}
+class Play extends AudioWorkletProcessor {
+  constructor() { super(); this.q = new Map(); this.step = 16000 / sampleRate;
+    this.port.onmessage = (e) => { const { id, pcm } = e.data; let s = this.q.get(id);
+      if (!s) { s = { buf: [], pos: 0, live: false }; this.q.set(id, s); }
+      s.buf.push(pcm); let total = s.buf.reduce((a, b) => a + b.length, 0) - s.pos;
+      while (total > 8000 && s.buf.length > 1) { total -= s.buf[0].length - s.pos; s.buf.shift(); s.pos = 0; }
+      if (!s.live && total >= 960) s.live = true; }; }
+  process(_, outputs) {
+    const out = outputs[0][0];
+    for (const s of this.q.values()) {
+      if (!s.live) continue;
+      for (let i = 0; i < out.length; i++) {
+        if (!s.buf.length) { s.live = false; break; }
+        const b = s.buf[0], k = Math.floor(s.pos);
+        out[i] += b[k] / 32768;
+        s.pos += this.step;
+        if (s.pos >= b.length) { s.pos -= b.length; s.buf.shift(); }
+      }
+    }
+    for (let c = 1; c < outputs[0].length; c++) outputs[0][c].set(out);
+    return true;
+  }
+}
+registerProcessor("cap", Cap); registerProcessor("play", Play);`;
+async function startAudio() {
+  actx = new AudioContext();
+  await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet], { type: "application/javascript" })));
+  player = new AudioWorkletNode(actx, "play", { outputChannelCount: [2] }); player.connect(actx.destination);
+  capNode = new AudioWorkletNode(actx, "cap");
+  actx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(capNode);
+  capNode.port.onmessage = (e) => { if (micOn && ws.readyState === 1 && ws.bufferedAmount < 65536) { const b = new Uint8Array(1 + e.data.byteLength); b[0] = 65; b.set(new Uint8Array(e.data.buffer), 1); ws.send(b); } };
+  if (actx.state !== "running") document.addEventListener("click", () => actx.resume(), { once: true });
+}
+
+// ---------- buttons
+const sendStatus = () => ws.send(JSON.stringify({ t: "status", mic: micOn, cam: camOn }));
+$("mic").onclick = () => { micOn = !micOn; $("mic").textContent = micOn ? "Mute" : "Unmute"; $("mic").classList.toggle("off", !micOn); if (capNode) capNode.port.postMessage({ on: micOn }); sendStatus(); };
+$("cam").onclick = () => { camOn = !camOn; $("cam").textContent = camOn ? "Stop video" : "Start video"; $("cam").classList.toggle("off", !camOn); sendStatus(); };
+$("self").onclick = () => { const p = document.querySelector(".pip"); if (!p) return; const on = p.style.display !== "block"; p.style.display = on ? "block" : "none"; $("self").textContent = on ? "Hide my camera" : "Show my camera"; };
+$("chat").onclick = () => $("side").classList.toggle("on");
+$("chatform").onsubmit = (e) => { e.preventDefault(); const t = $("chatin").value.trim(); if (t) ws.send(JSON.stringify({ t: "chat", text: t })); $("chatin").value = ""; };
+$("invite").onclick = async () => {
+  const url = location.origin + "/?room=" + encodeURIComponent($("room").value.trim()) + (KEY ? "&k=" + encodeURIComponent(KEY) : "");
+  try { await navigator.clipboard.writeText(url); toast("Invite link copied"); } catch { prompt("Invite link", url); }
+};
+$("leave").onclick = () => { ws.onclose = null; ws.close(); location.reload(); };
+$("modelsel").onchange = () => {
+  const name = $("modelsel").value;
+  localStorage.setItem("rf_model", name);
+  if (lws && lws.readyState === 1) {       // only your own view changes
+    $("modelsel").disabled = true; toast(`Switching to ${modelLabel(name)}…`);
+    lws.send(JSON.stringify({ t: "model", name }));
+  } else ws.send(JSON.stringify({ t: "model", name }));    // the server tells the whole room
+};
+</script>
+</body>
+</html>
