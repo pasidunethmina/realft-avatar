@@ -1,0 +1,47 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798327449.201609 1283122 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798327449.271532 1283122 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798327449.345053 1283164 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798327449.356842 1283125 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327449.390360 1283134 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327468.228950 1283338 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798327468.240846 1283338 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798327468.293865 1283380 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798327468.299879 1283340 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327468.331688 1283352 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327486.328144 1283505 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798327486.340523 1283505 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798327486.389538 1283547 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798327486.394188 1283509 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327486.428429 1283519 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327504.432752 1283683 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798327504.444717 1283683 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798327504.500606 1283725 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798327504.503906 1283686 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327504.535906 1283697 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327522.087319 1283853 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798327522.099402 1283853 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798327522.148877 1283895 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798327522.156076 1283855 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327522.187986 1283866 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327540.135590 1284026 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798327540.148151 1284026 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798327540.196437 1284068 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798327540.199899 1284029 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798327540.230862 1284041 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+  my_video2: 28 windows of 16, 452 frames for FID
+
+FVD (I3D logits, face crops, 16-frame windows): 1 bench(es), 28 windows; 95% CI by bootstrap over windows (one clip). Lower is better.
+  gagavatar      129.19 [  114.19,   175.17]
+  semface        162.95 [  145.89,   207.73]   vs gagavatar  +26.1% [ +14.1,  +33.6]
+  ours_r15       150.83 [  132.55,   191.60]   vs gagavatar  +16.8% [  +2.9,  +26.9]
+  ours_r15c      151.25 [  132.78,   189.96]   vs gagavatar  +17.1% [  +2.5,  +28.3]
+  ours_r17       152.03 [  132.28,   192.46]   vs gagavatar  +17.7% [  +3.8,  +28.2]
+
+FID (Inception-v3 pool3, face crops, every usable frame): 1 bench(es), 452 frames; 95% CI by bootstrap over frames (one clip). Lower is better.
+  gagavatar       62.84 [   60.55,    66.64]
+  semface         70.80 [   68.94,    73.93]   vs gagavatar  +12.7% [ +10.2,  +14.8]
+  ours_r15        73.38 [   71.24,    76.73]   vs gagavatar  +16.8% [ +14.1,  +19.7]
+  ours_r15c       73.86 [   71.40,    77.53]   vs gagavatar  +17.5% [ +14.5,  +20.6]
+  ours_r17        74.67 [   72.21,    78.14]   vs gagavatar  +18.8% [ +15.9,  +21.8]

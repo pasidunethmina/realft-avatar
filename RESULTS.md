@@ -3607,3 +3607,492 @@ HDTF test (20 speakers, SECOND LOOK — these speakers already scored r7f), % vs
 - Cross-reenactment (20 pairs): CSIM +0.9 ns; AED -3.0 ns; APD -7.6 [-14.2,-0.7] better.
 - r9 is worse than GAGAvatar on no metric. Whole-image LPIPS is level, not a win.
 Files: files/hdtf-bench/{hdtf_test_r9_report.txt, std_hdtf_test_r9.txt, cross_hdtf_test_r9.txt}. Studio final3 scoring follows.
+Studio final3 (20 new people, SECOND LOOK — already scored r7f), % vs GAGAvatar, DISTS / LPIPS [95% CI over people]:
+| yaw | r7f | r9 |
+|---|---|---|
+| 0-10 | -0.6 ns / -2.3 | +0.0 ns / -1.6 ns |
+| 10-25 | -4.9 / -4.5 | -4.4 / -4.2 |
+| 25-40 | -4.8 / -2.4 | -4.3 / -2.4 |
+| 40-55 | -6.1 / -1.7 | -5.2 / -1.4 ns |
+| 55-70 | -5.5 / +1.0 ns | -4.7 / +1.4 ns |
+| 70-95 | -6.2 / +3.6 worse | -5.3 / +4.0 worse |
+| all | -5.1 (19/20) / +0.2 ns | -4.4 (18/20) / +0.6 ns |
+r9 gives back about 0.5-1 DISTS point on studio vs r7f; same pattern (DISTS wins 10-95, LPIPS worse at 70-95). Scores: files/multiview-bench/scores_final3_r9.json.
+
+## Probe: tune the refiner on the one enrolment photo — REFUTED (24 Dec 2026)
+
+tools/probe_enrol_tune.py, r9 chosen.pt, 4 HDTF validation speakers only (no test person), lr 2e-5, LPIPS-VGG + L1
+against GAGAvatar's tracked, matted enrolment photo at its own camera. Head-crop DISTS vs GAGA on the speaker's
+real frames, step 0 -> 25 -> 200: AdamSchiff -9.4 -> +3.2 -> +3.0; ChrisVanHollen -4.0 -> +0.7 -> +3.0;
+Radio38 -1.3 -> -0.8 -> +0.1; Radio50 -9.6 -> +11.6 -> +16.2. Worse for all 4, within 25 steps.
+Why: the untuned render already matches the photo (enrolment LPIPS 0.02-0.06), so the photo has almost nothing
+left to teach; tuning to it only overfits one pose and expression. Not pursued (no protocol entry, no test use).
+Files: files/hdtf-bench/probe_enrol/.
+
+## r10: r9 + 147 more studio training people (24 Dec 2026)
+
+Protocol addendum (f). 178 studio people (31 before; ZKN852 failed to fetch). Prep lane 1 died on GPU 0 out of memory
+(another user's job) at 05:52; I stopped my chain and resumed in 5 lanes (r10_chain_b.sh); nothing else changed.
+Rule chose step 3500 (sha1 b1f0580dc9c6). Val: studio head DISTS -11.5, HDTF head DISTS -8.5 (r9: -4.9), full -0.8%.
+
+Studio final3 (20 people, SECOND LOOK), % vs GAGAvatar DISTS / LPIPS [95% CI]:
+| yaw | r9 | r10 |
+|---|---|---|
+| 0-10 | +0.0 ns / -1.6 ns | -2.4 / -4.3 |
+| 10-25 | -4.4 / -4.2 | -6.8 / -5.6 |
+| 25-40 | -4.3 / -2.4 | -6.5 / -4.2 |
+| 40-55 | -5.2 / -1.4 ns | -7.4 / -2.8 |
+| 55-70 | -4.7 / +1.4 ns | -6.5 / +0.0 ns |
+| 70-95 | -5.3 / +4.0 worse | -6.2 / +3.2 worse |
+| all | -4.4 (18/20) / +0.6 ns | -6.1 (20/20) / -0.8 ns |
+HDTF test (SECOND LOOK): face DISTS -4.3 / LPIPS -12.4 (16/20; r9 -4.2 / -12.4). Standard: PSNR +1.3 better, SSIM +0.4 ns,
+LPIPS +0.1 ns, CSIM -0.2 ns, AED -20.9 better, APD -6.5 ns, AKD -14.1 better. Cross: CSIM +1.1 ns, AED -3.9 ns, APD -8.0 better.
+More studio people helped studio at every angle (first frontal win, both metrics) and left HDTF unchanged. Still losing
+LPIPS at 70-95 deg (+3.2). Files: files/hdtf-bench/*_r10*, files/multiview-bench/scores_final3_r10.json.
+
+## Laptop speed: RTX 4050 Laptop GPU (25 Dec 2026)
+
+The user's ASUS TUF A16 (RTX 4050 Laptop, 6 GB, driver 621.47, Windows 11, torch 2.8.0+cu128, fp16),
+plugged in, performance mode. `tools/kit4050/bench_4050.py`: 300 frames per arm after 30 warm-up,
+arms interleaved per frame with the order rotated, per-stage sync. Same identity (HDTF val speaker
+AdamSchiff), same driving frames for every arm, 512 px. First timing of this project on a consumer laptop.
+
+| arm | splat ms | refiner ms | total median | P95 | fps (median) | x GAGAvatar (P95) |
+|---|---|---|---|---|---|---|
+| GAGAvatar | 5.43 | 30.17 | 35.62 | 37.47 | 28.1 | 1.00 |
+| SemFace | 5.72 | 4.12 | 9.87 | 10.74 | 101.3 | 3.49 |
+| **ours r10** | 4.93 | 4.48 | **9.45** | **10.26** | **105.8** | **3.65** |
+| full splat only | 5.56 | 0 | 5.56 | 6.17 | 180.0 | 6.07 |
+| sparse splat only | 4.80 | 0 | 4.80 | 5.59 | 208.5 | 6.71 |
+
+- r10 is 3.65x GAGAvatar at P95 on the laptop (server Quadro: ~3.5x), and over 100 fps, so the 2x and
+  20 fps floors both clear with wide margin. GAGAvatar itself runs 28 fps here, also above 20 fps.
+- Renderer only: tracking, MediaPipe and JPEG are not included. One run, one laptop.
+- The r10 copy in the kit was re-saved with Linux Path objects in its metadata turned into strings
+  (Windows cannot unpickle PosixPath); all 64 tensors identical to chosen.pt (sha1 b1f0580d...).
+- Not yet measured: the RTX 2050 (the original target).
+
+## RealFT Call: faces drawn on the receiving laptop (25 Dec 2026)
+
+`callapp/local_renderer.py` + server/page changes. Once per person the receiver gets an avatar package (tracked photo
+as 16-bit PNG + shape, camera, pose calibration: 0.61-0.66 MB); then only motion packets reach it.
+Headless check (`callapp/localtest.py`, my_video.mp4 150 frames and matric_comparison.mp4 200 frames, server Quadro):
+- receiver traffic while streaming: 95 B per frame, 19.0 kbps; server-drawn video to it: 0 B
+- local vs server drawing of the same motion: mean abs diff 0.07 and 0.06 /255, PSNR median 58.2 and 59.2 dB
+- motion sent -> face drawn locally: median 40-41 ms, p95 61-62 ms (no network in the loop)
+- head built on the receiver in 3.5 s from the package (vs ~60 s tracking, which stays on the server)
+Kit copy checked the same way importing only kit files. Pending: the real laptop + browser run.
+
+## RealFT Call: faces drawn on the laptop, real browser (25 Dec 2026)
+
+User's RTX 4050 laptop, Chrome, one person in the room (self tile), through the university server.
+After fixing the page's motion-send rule (it sent on every 3rd 60 Hz refresh, i.e. 20 fps):
+**24 fps on screen, send 18.6 kbps, receive 19.0 kbps (motion only, no video stream), 25.1 ms per
+face on the laptop, round trip 134 ms.** Before the fix: 17 fps, 29.3 ms, 163 ms. One run, one person;
+round trip includes the laptop-server-laptop network path. Details: callapp/README.md.
+
+## Ordinary phone video: test1.mp4 (25 Dec 2026)
+
+The user's own 15 s phone selfie (720x1280, 29.2 fps, 444 frames, near-frontal, talking; |yaw| < 10 deg throughout).
+Same pipeline as the HDTF/VFHQ tests (files/realvid/run_clip.sh): all frames, frame 0 = the photo, the video drives
+every arm, each render scored against the real frame at the same instant. One person, one clip: a realism check,
+not a benchmark; the person has been in earlier clips of this project (never in training).
+
+Face area (video_check.py, every 2nd frame after the first 25 = 210 frames; re-run on ALL 443 frames: r10 +0.0 [-1.8,+1.9] /
+-5.6 [-8.4,-2.5], r9 -0.9 / -4.3, SemFace +15.5 / +16.5 -- same result, files/realvid/test1_videocheck_allframes.txt.
+The 210-frame run: % vs GAGAvatar, DISTS / LPIPS, 95% CI block bootstrap over time):
+  r10 -0.1 [-1.8,+1.5] / -5.9 [-8.9,-2.6]   r9 -0.9 [-3.2,+1.4] / -4.6 [-7.5,-1.2]   SemFace +15.4 / +16.3 (worse)
+Whole image, standard scores (std_score.py, 443 frames; one speaker so no CI):
+  arm        PSNR    SSIM   LPIPS   CSIM    AED     APD     AKD
+  GAGAvatar  23.34  0.884  0.160  0.935  0.137  0.0092  4.75
+  SemFace    23.28  0.881  0.171  0.912  0.124  0.0135  5.22
+  r9         23.40  0.880  0.177  0.907  0.133  0.0099  4.52
+  r10        23.61  0.882  0.173  0.908  0.113  0.0119  4.57
+r10 vs GAGAvatar: better PSNR (+1.2%), expression error (-18%), landmarks (-3.9%), face LPIPS (-5.9%); level face DISTS;
+worse whole-image LPIPS (+8.3%), identity (-2.9%) and pose error (+29%, but on a near-still head: 0.0119 vs 0.0092 rad).
+Same pattern as HDTF before r9: the loss is outside the face (hair, neck, clothes) and in identity.
+Files: files/realvid/test1_*.txt, std_test1.json; bench /home/pasindu/realvid_bench/test1.
+
+## VFHQ-Test (public 50-clip release), GAGAvatar's 50-frame protocol (25 Dec 2026)
+
+FINAL_PROTOCOL addenda (g)/(h). 49 of 50 clips (1 left out for all arms: no face on frame 0); one clip per person,
+so 49 people; frame 0 = the photo, 49 frames drive. Models frozen and sha-checked (r10 b1f0580d, r9 e8a3a9b6).
+NOTE: GAGAvatar was TRAINED on VFHQ (train split; these test people are different), so this is its home ground.
+The public test package holds 50 clips, not the 100 videos of GAGAvatar's paper: compare arms side by side here,
+never against the numbers printed in their Table 1.
+
+Face area (hdtf_score.py, % vs GAGAvatar, DISTS / LPIPS, 95% CI over people):
+  all yaw, 49 people:  r10 +2.1 [+0.5,+3.7] / +0.1 ns     r9 +2.5 / +0.1 ns     SemFace +5.2 / +5.7
+  0-10 deg (11):  r10 -0.2 ns / -1.8 ns    10-25 (25): r10 +0.7 ns / -0.4 ns    25-90 (15): r10 +2.9 [+0.1,+6.0] / +0.1 ns
+Standard scores, whole image (std_score.py, 49 people):
+  arm        PSNR    SSIM   LPIPS   CSIM    AED     APD     AKD
+  GAGAvatar  19.84  0.780  0.199  0.858  0.195  0.0310  5.38
+  SemFace    19.91  0.782  0.208  0.858  0.186  0.0308  5.35
+  r9         19.83  0.774  0.214  0.847  0.165  0.0297  5.08
+  r10        19.90  0.776  0.212  0.851  0.164  0.0300  5.04
+  r10 vs GAGAvatar: expression -15.8% and landmarks -6.4% BETTER; SSIM -0.5% and LPIPS +6.5% WORSE; PSNR, identity,
+  pose not shown either way.
+Cross-reenactment (49 pairs): r10 identity +5.5% [+3.5,+8.0] BETTER; expression, pose not shown.
+
+Verdict: on GAGAvatar's own data r10 does NOT beat it on image quality (face DISTS 2% worse, whole-image LPIPS 6.5%
+worse, worst at 25-90 deg); it does beat it on expression, landmarks and cross-identity likeness. Same split as on
+HDTF/test1: motion and expression accuracy are ours, texture/appearance is GAGAvatar's.
+
+## FID and FVD (video realism), 25 Dec 2026
+
+tools/fvd_score.py, face-aligned masked crops (as video_check.py) of the real video and each arm. FID: Inception-v3
+pool3 (pytorch-fid weights) on every usable frame. FVD: Kinetics-400 I3D logits on non-overlapping 16-frame windows.
+Lower is better; % vs GAGAvatar with bootstrap CI (over people when >= 2 benches, else over frames/windows).
+
+test1.mp4 (one clip, indicative only): FID r10 52.7 vs GAGAvatar 55.4 = -4.8% [-5.9,-3.6] BETTER;
+  FVD r10 150.8 vs 83.7 = +80.1% [+65.3,+90.1] WORSE (27 windows). SemFace FID +16.1%, FVD +61.0%.
+HDTF 20 test speakers (830 windows): FVD GAGAvatar 67.0, SemFace 78.7 (+17.5% [+0.1,+33.8]), r9 94.1 (+40.5%
+  [+10.0,+53.5]), r10 97.7 (+45.9% [+17.0,+57.6]) WORSE.
+Reading: single frames are as realistic as GAGAvatar's or more (FID), but the video is not (FVD). On test1 the mouth
+changes between frames 1.07 (aligned-crop mean |diff|) for r10 against 1.68 for GAGAvatar and 2.38 real; the splat's
+own coarse RGB gives 0.60 for both sparse and full splats, so the flattening is in the refiner. -> r11 (addendum (i)).
+
+### VFHQ FID (26 Dec 2026, 49 clips, 2,401 frames; tools/fvd_score.py, same face crops as FVD)
+
+| arm | FID | vs GAGAvatar [95% CI over people] |
+|---|---|---|
+| GAGAvatar | 34.00 | |
+| SemFace | 38.49 | +13.2% [+7.0, +17.6] worse |
+| r9 | 36.00 | +5.9% [+0.8, +11.3] worse |
+| r10 | 35.81 | +5.3% [+0.2, +10.3] worse |
+
+On test1 r10's FID was 4.8% BETTER; on VFHQ (GAGAvatar's own kind of footage) it is 5% worse, narrowly. Note on the
+CIs of the raw FID/FVD values (not the % ones): resampling people with repeats leaves fewer distinct faces, which
+raises a Frechet distance, so those bootstrap intervals sit above the point value. Only the % difference CIs are used
+for verdicts. The Frechet code was also changed on 26 Dec from an N x N SVD to d x d covariances (identical result to
+12 digits, far faster on many frames).
+
+### r11: r10 + temporal pair loss (`--w-pair 4.0`), 26 Dec 2026, REJECTED
+
+FINAL_PROTOCOL addendum (i). Development sets only (HDTF 20 speakers + phone clip test1; VFHQ not used).
+
+| | r10 | r11 |
+|---|---|---|
+| scoreboard losses on HDTF + test1 (same 22 scores) | 7 | 9 |
+| HDTF FVD vs GAGAvatar | +45.9% | +52.2% |
+| HDTF FID vs GAGAvatar | +12.4% | +21.7% |
+| test1 FVD | +80.1% | +70.2% |
+| test1 mouth motion (real 2.38, GAGAvatar 1.68) | 1.07 | 1.03 |
+
+The pair loss did not raise mouth motion and made HDTF worse. Not promoted.
+
+**Where the mouth motion goes (test1, mean |frame change| in the mouth box):** raw splat 0.60 (full and 50k sparse
+alike), so the refiner draws most of the mouth change. GAGAvatar's refiner 1.68, SemFace 1.34, our pure-distilled
+`sparse50k_b5` 1.32, r10's starting point 1.13, r10 1.07, r12 (wide5) 1.16. Each round of real-frame fine-tuning
+flattened mouth motion further. **But FVD does not follow mouth motion:** test1 FVD vs GAGAvatar is +90.6% for
+`sparse50k_b5`, +88.8% r10 start, +80.1% r10, while SemFace (full splat) is +61.0%. So the FVD gap is not the mouth
+flattening; a frozen-frame FVD probe is checking whether FVD is judging appearance rather than motion.
+
+### r12 (wide5 refiner) and the frozen-frame FVD probe, 26 Dec 2026
+
+**r12** (r10 grown to wide5, 8.0 M, addendum (j)): 7 losses on the shared 22 HDTF + test1 scores, same as r10.
+Slightly better on HDTF (FVD +40.7% vs +45.9%, FID +9.0% vs +12.4%, SSIM now a win) but not a step change. Kept as a
+candidate, not promoted.
+
+**FVD probe** (HDTF 20 speakers, 830 windows, % vs GAGAvatar, 95% CI over speakers):
+
+| windows | SemFace | r10 | r12 |
+|---|---|---|---|
+| normal | +17.5 [+0.5, +34.7] | +45.9 [+17.0, +59.0] | +40.7 [+10.3, +54.5] |
+| static (middle frame x16) | +26.1 [+6.8, +37.7] | +22.7 [+0.5, +39.3] | +21.6 ns |
+| shuffled (same frames, random order) | +20.4 [+6.1, +32.5] | +43.1 [+17.1, +56.2] | +35.1 [+8.5, +47.9] |
+
+Per-frame appearance (static) is the same for ours and SemFace; the extra gap appears only when the frames vary,
+and survives shuffling, so it is frame-to-frame variation (flicker) rather than wrong motion order. Suspect: the hard
+cut-out of `:anchor` (binary splat coverage, dilated 9 px), which SemFace does not use. Tested by `anchor_probe.sh`
+(r10 with a soft cut-out `:anchorsoft`, and colour gain only `:gain`); r13 (addendum (k)) runs in parallel.
+
+**Cut-out refuted (anchor_probe, 26 Dec 09:41):** r10 with the hard cut-out, a soft one, or none: HDTF FVD +45.9 / +45.8 /
++46.0%, test1 +80.1 / +80.4 / +79.9%. The cut-out has no effect on FVD.
+
+**Flicker refuted, under-animation found (test1, `files/realvid/flicker.py`, face-aligned crops):**
+
+| | coarse change lf | fine change hf | acceleration | mouth motion |
+|---|---|---|---|---|
+| real | 0.386 | 0.448 | 0.972 | 2.38 |
+| GAGAvatar | 0.238 | 0.214 | 0.475 | 1.68 |
+| SemFace (full splat, distilled) | 0.211 | 0.201 | 0.441 | 1.34 |
+| sparse50k_b5 (sparse, distilled) | 0.214 | 0.191 | 0.433 | 1.32 |
+| r10 (b5 + real-frame fine-tuning) | 0.160 | 0.177 | 0.354 | 1.07 |
+| raw splat, full / sparse | 0.114 / 0.112 | 0.145 / 0.143 | 0.267 / 0.264 | 0.60 / 0.59 |
+
+Our refiners change LESS between frames than GAGAvatar, never more: no flicker. The distilled refiners move about as much
+as SemFace; real-frame fine-tuning cut coarse change by a quarter. Working hypothesis: the real target frame never matches
+the tracked driving exactly, so the real-frame loss is minimised by an averaged expression (regression to the mean), which
+damps motion, which FVD penalises. Raw splats: FVD +39.5% (full) / +50.3% (sparse) on test1, so the sparse splat costs
+about 10 points of FVD by itself. `b5_probe.sh` scores sparse50k_b5 on HDTF to check the hypothesis on 20 speakers.
+
+**Under-animation REFUTED as the FVD cause (b5_probe, HDTF 20 speakers, 26 Dec 11:12):** sparse50k_b5, the pure-distilled
+sparse refiner with SemFace-like motion (flicker.py on 4 speakers: coarse change within ~5% of SemFace, r10 20-25% lower),
+scores HDTF FVD +46.6% [+19.7, +62.4] vs GAGAvatar, the same as r10's +45.9%; SemFace +17.5%. So damping is not what FVD
+penalises. What b5 and r10 share and SemFace lacks is the 50k sparse splat (and b5's distillation run). Real-frame
+fine-tuning, meanwhile, is what gives r10 its FID: b5 +45.2% -> r10 +12.4%. r13 (full splat) tests the sparse splat.
+r14 (`--dyn-teacher`, addendum (l)) was launched on the refuted hypothesis; it still tests mouth motion, but its FVD
+motivation is gone.
+
+**r13 HDTF FVD/FID (26 Dec ~12:00):** FVD +18.5% [-6.5, +31.4] (level; r10 +45.9% loss, SemFace +17.5%), FID +3.9%
+[-3.3, +10.1] (level; r10 +12.4% loss). The full splat removes the FVD loss on HDTF: the 50k sparse splat was the cause.
+Soft vs hard cut-out identical again (r13s). test1 (one clip): FVD +75.1% (r10 +80.1%), FID +3.6% (r10 -4.8%).
+
+**r14 mask check (step 0, `r14/dyn_debug.jpg`):** the expression region covers both eyes and the mouth, 10.6% of the
+head crop. Alignment-accepted samples (HDTF 81%, Ava-256 44%; the rest carry zero real-frame weight) overlay GAGAvatar's
+render cleanly (`align_check.jpg`, 3 random samples). The overlay also shows the **driving signal under-reports mouth
+opening**: a real open mouth where GAGAvatar, driven by the tracked expression, barely opens. This damps every arm
+equally (all share drive.npz) and is why even GAGAvatar reaches only ~70% of real mouth motion on test1; better
+expression capture on the sender side is a separate lever for every real-frame metric.
+
+### r13: SemFace's refiner on the FULL splat + r10's real-frame recipe, 26 Dec 2026 (addendum (k)) -- NEW BEST
+
+HDTF 20 speakers vs GAGAvatar (95% CI over speakers): **9 wins, 0 losses, 2 level.** Face DISTS -8.0% WIN / LPIPS
+-18.0% WIN (r10 -4.3 / -12.4), whole-image LPIPS -5.7% WIN, PSNR +1.3, SSIM +0.6, CSIM +1.9, AED -25.0, APD -9.2,
+AKD -14.2 (all WIN), FID +3.9% [-3.3, +10.1] level (r10 +12.4 loss), FVD +18.5% [-6.5, +31.4] level (r10 +45.9 loss).
+
+test1 (one phone clip): losses are whole-image LPIPS +1.2% [+0.7, +2.1], APD +21.9% [+16.4, +28.0], FID +3.6%,
+FVD +75.1%. The APD excess is spread evenly over the clip (+2% to +34% in every 50-frame range), not at large turns;
+SemFace has it too (+47%), r13 wins APD on HDTF. Scoreboard on the shared 22 scores: **r13 4 losses, r10 7, r12 7.**
+Soft cut-out (r13s) identical within noise. Speed: same base5 refiner on the full splat as SemFace = 9.87 ms on the
+RTX 4050 (SemFace measured), r10 9.45 ms; to be re-measured with r13's own weights.
+
+**Scoreboard fix (26 Dec):** `std_score.py` on ONE clip produced a degenerate CI (bootstrap over one speaker = the point
+value), so the scoreboard counted any difference as WIN/LOSS (e.g. r13's CSIM -0.0% as a loss). It now uses a bootstrap
+over blocks of 16 consecutive frames for a single clip (video_check already did). test1 re-scored for all arms
+(`files/realvid/std_test1_blockci.json`): r13's SSIM and CSIM become level; r10's test1 verdicts are unchanged.
+
+**r13 cross-reenactment (HDTF 20 pairs):** CSIM +3.3% [+2.1, +4.6], AED -7.0% [-12.1, -2.4], APD -9.4% [-15.7, -2.9],
+all WIN (r10: APD only). r13 on HDTF: 12 wins, 0 losses, 2 level.
+
+### r14: r13 + `--dyn-teacher`, test1 (26 Dec, addendum (l)); HDTF pending
+
+Motion restored: mouth 1.37 (r13 1.13, SemFace 1.34, GAGAvatar 1.68), coarse change 0.211 (= SemFace), FVD +65.6%
+(r13 +75.1%). But appearance regressed across the board: FID +32.0% (r13 +3.6%), PSNR -2.7%, SSIM -1.4%, LPIPS +6.9%,
+CSIM -2.1%, APD +36.8%, AKD +4.9% worse. Frames show paler, greyer faces and haze around the eyes: compositing
+GAGAvatar's pixels into the real-frame target shifts the head's colour. Likely rejected.
+
+**r14 REJECTED (HDTF in, 26 Dec 15:07):** scoreboard 4 wins / 13 losses on 22 scores (r13: 4 losses on the same).
+HDTF: face DISTS/LPIPS +0.6 / +2.5 (level; r13 -8.0 / -18.0 WIN), CSIM -0.7 LOSS, FID +13.3 LOSS, FVD +13.0 LOSS
+(r13 level on both). Pasting the teacher into the real-frame target in the mouth/eye region costs far more appearance
+than the motion it restores. If motion is revisited, do it without compositing targets (e.g. a teacher-weighted loss
+term on the region, not a pasted target), and check colour first.
+
+### r15 = NEW BEST (26 Dec 2026, ALLDONE 18:49)
+
+r15 = r13 grown to wide5 (8.0 M params) + r13's recipe, step 6000 (FINAL_PROTOCOL addendum (m)). Width is confounded with
+6000 extra steps. Scoreboard: **19 wins, 2 losses, 4 level over 25 scores** (r13: 16 / 4 / 5).
+
+| vs GAGAvatar | r13 HDTF | r15 HDTF | r13 test1 | r15 test1 |
+|---|---|---|---|---|
+| face DISTS | -8.0 WIN | -8.4 WIN | -0.4 ~ | -3.3 WIN |
+| face LPIPS | -18.0 WIN | -18.3 WIN | -7.2 WIN | -8.1 WIN |
+| whole LPIPS | -5.7 WIN | -6.0 WIN | +1.2 LOSS | -0.3 ~ |
+| SSIM | +0.6 WIN | +0.8 WIN | -0.1 ~ | +0.1 WIN |
+| CSIM | +1.9 WIN | +1.8 WIN | -0.0 ~ | +0.4 WIN |
+| APD | -9.2 WIN | -9.3 WIN | +21.9 LOSS | +19.4 LOSS |
+| FID | +3.9 ~ | +1.3 ~ | +3.6 LOSS | +0.7 ~ |
+| FVD | +18.5 ~ | +16.6 ~ | +75.1 LOSS | +54.8 LOSS |
+| cross x-csim / x-aed / x-apd | +3.3 / -7.0 / -9.4 WIN | +3.2 / -7.7 / -9.4 WIN | | |
+
+PSNR, AED, AKD win everywhere for both. HDTF: no loss. Remaining losses: test1 APD and test1 FVD.
+
+**test1 APD** is a small systematic offset (mean 0.0110 vs 0.0092, worse on 79% of frames, spread over the whole clip;
+SemFace 0.0135). Not a pixel shift: phase correlation against the raw splat gives <0.4 px for every arm, inconsistent sign.
+
+**test1 FVD probe** (normal / frozen-frame / shuffled windows, vs GAGAvatar; GAGAvatar itself ~84 on all three):
+
+| arm | normal | frozen | shuffled |
+|---|---|---|---|
+| SemFace | +61.0 | +33.2 | +55.6 |
+| r13 | +75.1 | +38.5 | +78.9 |
+| r15 | +54.8 | +22.0 | +60.5 |
+| raw full splat | +39.5 | -8.1 (ns) | +44.5 |
+
+So on the phone clip about 60% of r15's FVD gap is temporal. motion_amp: whole-face change real 0.62, GAGAvatar 0.325,
+r15 0.241; mouth 2.38 / 1.68 / 1.06. Next: r16 = r15 + `--w-tpair 8.0` (copy GAGAvatar's frame-to-frame change, not its
+colour), addendum (n).
+
+### r16 stopped at step 2000; r16b started (26 Dec 2026, 20:12)
+
+r16 = r15 + `--w-tpair 8.0` (our frame-to-frame change must follow GAGAvatar's, full resolution). Validation 0-96
+DISTS/LPIPS vs GAGAvatar, r16 vs r15 at the same step:
+
+| step | r16 | r15 |
+|---|---|---|
+| 500 | -4.8 / -2.4 (full LPIPS +2.6) | -8.0 / -9.4 (-0.2) |
+| 1000 | -1.8 / +0.7 (+7.9) | -10.0 / -10.0 (-1.7) |
+| 2000 | -2.7 / -1.0 (+2.5) | -11.8 / -13.1 (-4.7) |
+
+The change loss barely fell (0.0140 -> 0.0134): at full resolution it mostly asks for GAGAvatar's frame-to-frame
+texture changes, which costs the real-frame look. Stopped, not scored. **r16b** = r15 + `--w-tpair 4.0 --tpair-pool 8`
+(coarse motion only, 32x32 cells of the head crop), with a pre-set early stop: validation 0-96 DISTS above -8.0% at
+step 2000 -> stop, not scored (FINAL_PROTOCOL addendum (o)).
+
+### Call app: Model menu (26 Dec 2026)
+
+RealFT Call now has a Model menu (r15 default, r13, r10, GAGAvatar). Laptop-drawn: per viewer; server-drawn: per room.
+`localtest.py --model r15|r13|gagavatar`: server and laptop drawings of the same motion agree at 43 dB for each model.
+On the server's Quadro RTX 5000 the local renderer's time per face, including the 512 px JPEG, was r15 21 ms, r10 21 ms,
+GAGAvatar 54 ms (not the paper's speed measurement, which is bench_4050.py on the RTX 4050).
+
+### r16b stopped at step 2000 (26 Dec 2026, 21:27): rule of addendum (o)
+
+r15 + `--w-tpair 4.0 --tpair-pool 8` (match GAGAvatar's frame-to-frame change on 8x8 blocks only). VAL, 0-96, % vs GAGAvatar
+(face DISTS / face LPIPS, then whole-image LPIPS):
+
+| step | r16b | r15 |
+|---|---|---|
+| 500 | -6.7 / -7.4 (+1.4) | -8.0 / -9.4 (-0.2) |
+| 1000 | -3.6 / -4.5 (+3.2) | -10.0 / -10.0 (-1.7) |
+| 1500 | -6.5 / -7.4 (-0.7) | -7.2 / -9.2 (-4.0) |
+| 2000 | **-6.0** / -6.9 (-1.3) | -11.8 / -13.1 (-4.7) |
+
+Above the -8.0 limit, so it stopped itself and is not scored. The pair loss hardly fell (0.0092 at 500 and at 2000):
+it fights the real-frame loss rather than being learned alongside it.
+
+**Working explanation for all three failed motion runs (r14, r16, r16b):** the tracked expression is a noisy
+measurement of the real face. Trained against real frames, the refiner learns the conditional mean, whose response to
+the code is flatter (regression dilution). That is the best per-frame answer, so per-frame VAL rewards damped motion,
+while FVD over whole clips penalises it. Next (addendum (p)): an inference-time expression gain for r15, chosen on the 4
+HDTF VAL speakers, no training. VAL benches rebuilt in ~/hdtf_bench_val (deleted in the earlier disk clean-up).
+
+### Expression gain on VAL (addendum (p), 26 Dec 2026 22:26): g = 1.3 kept
+
+4 HDTF VAL speakers, 600 frames each. Motion = mean frame-to-frame change of the face crop (whole / mouth), summed over speakers:
+
+| arm | motion whole | mouth | face DISTS | face LPIPS | FVD | FID |
+|---|---|---|---|---|---|---|
+| real | 5.09 | 25.77 | | | | |
+| GAGAvatar | 3.69 | 19.95 | base | base | 137.4 | 41.2 |
+| r15 | 2.74 | 13.94 | -11.4 | -25.4 | 145.7 (+6.1, ns) | 35.1 (-14.7) |
+| r15 g1.15 | 2.85 | 14.72 | -11.8 | -25.0 | 131.9 (-4.0, ns) | 34.4 |
+| **r15 g1.3** | 2.95 | 15.38 | -11.5 | -24.2 | **123.0 (-10.4, ns)** | 34.0 (-17.4) |
+| r15 g1.5 | 3.09 | 16.31 | -10.5 | -22.7 | 115.1 (-16.2, ns) | 33.7 |
+
+The gain raises motion and lowers FVD steadily, and FID improves too; per-frame scores barely move up to 1.3. Even at
+1.5, our faces still move less than GAGAvatar's. g = 1.3 passes the pre-set rule (FVD 15.6% below g = 1.0, LPIPS only
+1.2 points worse); 1.5 is excluded (LPIPS 2.7 points worse). Test scoring running (gain_test_chain.sh, G=1.3).
+
+### Jaw gain on VAL (addendum (q), 27 Dec 2026 01:06): expression 1.3 + jaw 2.0 kept
+
+| arm (4 HDTF VAL speakers) | motion whole / mouth | face DISTS | face LPIPS | FVD | FID |
+|---|---|---|---|---|---|
+| GAGAvatar | 3.69 / 19.95 | base | base | 137.4 | 41.2 |
+| r15 | 2.74 / 13.94 | -11.4 | -25.4 | 145.7 | 35.1 |
+| r15 g1.3 | 2.95 / 15.38 | -11.5 | -24.2 | 123.0 | 34.0 |
+| r15 g1.3 + jaw 1.6 | 2.99 / 15.60 | -10.9 | -24.0 | 115.6 | 33.6 |
+| **r15 g1.3 + jaw 2.0** | 3.05 / 16.10 | -10.0 | -23.5 | **111.0** | 33.4 |
+
+Kept by the pre-set rule (FVD 9.8% below g1.3, inside the 2-point quality budget). Test scoring running.
+
+### Phone VAL clip my_video2 (addendum (r)): first look
+
+Same person as test1, different room and day. r15 vs GAGAvatar, one clip (CI over frames/windows):
+
+| | r15 | r15 g1.3 |
+|---|---|---|
+| FVD | +16.8% [+2.9, +26.9] loss | +17.1% loss |
+| FID | +16.8% loss | +16.8% loss |
+| whole LPIPS | +2.5% loss | +2.8% loss |
+| SSIM | -0.2% loss | -0.2% loss |
+| APD (head pose) | **-9.0% win** | -9.2% win |
+| CSIM / AED / AKD | +1.7 / -29.9 / -7.8, all wins | similar |
+| motion whole / mouth | 0.437 / 1.785 (GAGAvatar 0.488 / 1.960, real 0.767 / 2.875) | 0.455 / 1.834 |
+
+Two lessons. (1) test1's head-pose loss does not repeat here, so it is clip-specific, not a phone problem. (2) On this
+clip the gap is appearance (FID, LPIPS), not motion; our motion is only 10% below GAGAvatar's here. Single-clip CIs
+understate clip-to-clip spread, so one phone clip is weak evidence either way.
+
+### Enrolment-time adaptation (addendum (s), 27 Dec 2026): rejected, but it moves the video scores
+
+tools/enrol_adapt.py tunes a copy of r15 for N steps to reproduce the enrolment photo (the only image every method gets)
+from the avatar at the photo's own codes, with a drift term on 8 other poses. 8.6 s (N=200) / 21 s (N=500) on the Quadro.
+
+| % vs GAGAvatar | r15 | N=200 | N=500 |
+|---|---|---|---|
+| HDTF VAL face DISTS / LPIPS | -11.4 / -25.4 | -4.1 / +4.4 | -6.8 / -1.4 |
+| HDTF VAL FVD / FID | +6.1 / -14.7 | -2.9 / -21.9 | -4.7 / -21.7 |
+| my_video2 FVD | **+16.8 (loss)** | **-13.8 (win)** | -15.1 (win) |
+| my_video2 FID | +16.8 | +11.0 | +13.8 |
+| my_video2 whole LPIPS / APD | +2.5 / -9.0 | +13.9 / +34.7 | +13.9 / +13.6 |
+| my_video2 CSIM | +1.7 | +3.7 | +3.1 |
+
+Rejected by its pre-set rule (per-frame face scores must improve). The pattern is the perception-distortion trade: the
+tuned refiner copies the photo's texture and shading onto every frame (phase correlation: no shift over 1 px), so video
+and identity look more real (FVD, FID, CSIM) while each frame matches its real frame less well (LPIPS, DISTS, APD).
+Follow-up (addendum (t)): a colour-only fit (no weights change) and a tighter adaptation (10x drift term, 16 poses).
+On my_video2 the colour fit came out almost identity: r15's colour already matches the photo, the gap is texture.
+
+### r15 + gain 1.3 on test (27 Dec 2026 02:01): no loss removed, r15 stays
+
+Scoreboard: r15 19 wins / 2 losses / 4 level; **r15+gain1.3 18 / 2 / 5** (HDTF CSIM +1.8 WIN -> +0.6 level). The two
+test1 losses stay (FVD +54.8 -> +48.2, APD +19.4 -> +18.8). HDTF FVD +16.6 -> -1.4 and FID +1.3 -> -3.0, both still
+level. Fairness check: GAGAvatar with the same gain moves 1.6% on HDTF FVD and 3.6% on test1 FVD (both ns), so the gain
+helps ours more than it helps GAGAvatar, but not enough to change any WIN/LOSS. Not adopted on its own; the jaw-gain
+variant (addendum (q)) is still being scored.
+
+### Safer enrolment variants (addendum (t), 27 Dec 02:44): both rejected; sharpness is not the phone gap
+
+Colour-only fit: HDTF VAL face LPIPS -25.4 -> -23.8, my_video2 FID +16.8 -> +11.4 but whole LPIPS +2.5 -> +3.2 (fails).
+Tight adaptation (10x drift): HDTF VAL face LPIPS -25.4 -> -8.0 (fails), though my_video2 FVD +16.8 -> -14.1 again.
+**Sharpness probe** (band-pass energy on the head, enrolment photo vs our render at the photo's codes, x1e4):
+my_video2 photo 1.00 / GAGAvatar 1.07 / r15 1.10; HDTF VAL photos 2.9-7.1 with r15 within -27..+19% of each. Phone
+footage is 3-7x softer than HDTF, but r15 already matches each photo's sharpness at enrolment, so "too sharp for phone
+video" is refuted as the cause of the phone FID gap.
+
+### r17: a refiner that sees the enrolment photo (addendum (v), started 27 Dec 2026 02:53)
+
+`lite/ref_refiner.py` RefRefiner wraps r15 with one 4-head cross-attention at encoder level 3 (32x32 tokens). Keys:
+r15's own encoder features of the splat rendered at the photo's codes; values: a new small encoder of the aligned photo;
+added through a zero-initialised projection, so it starts exactly at r15 (max |diff| 0 checked). +1.94 M params; on
+the Quadro 5.0 -> 5.7 ms per frame (level 2, 64x64 tokens, cost 12.5 ms and was not used). Keys and values are computed
+once at enrolment. Motivation: enrolment adaptation showed the photo holds the texture the phone clips miss, but copying
+it per person costs per-frame accuracy; trained across people against real frames, the attention should learn where the
+photo's detail belongs. r17 (+ --refcond 3) and r15c (control: same 3000 extra steps, no photo) train side by side from
+r15 at lr 5e-5 (set after a 20-step, 3-person dry run that caught an fp16 rasterizer error), then VAL scoring.
+
+### r15 on all four phone clips (addendum (u), 27 Dec 2026 03:27)
+
+Same person in all four; my_video2 is the phone VAL clip, the other three are tests. % vs GAGAvatar, CI over frames or
+windows within one clip (understates clip-to-clip spread):
+
+| r15 vs GAGAvatar | test1 | my_video (static) | matric_comparison (87 deg yaw) | my_video2 (VAL) |
+|---|---|---|---|---|
+| face DISTS / LPIPS | -3.3 WIN / -8.1 WIN | -1.7 ~ / -13.7 WIN | -3.8 ~ / -13.8 WIN | |
+| FVD | **+54.8 LOSS** | +2.9 ~ | **+11.5 LOSS** | **+16.8 LOSS** |
+| FID | +0.7 ~ | **+10.8 LOSS** | -13.5 WIN | **+16.8 LOSS** |
+| whole LPIPS | -0.3 ~ | +1.6 ~ | +1.4 ~ | **+2.5 LOSS** |
+| SSIM | +0.1 WIN | +0.6 WIN | **-1.1 LOSS** | **-0.2 LOSS** |
+| APD | **+19.4 LOSS** | +6.8 ~ | -8.1 WIN | -9.0 WIN |
+| CSIM / AED / AKD | wins | wins | ~ / wins | wins |
+| motion whole: ours / GAGAvatar / real | 0.241 / 0.325 / 0.622 | 0.334 / 0.430 / 0.779 | 0.521 / 0.570 / 1.066 | 0.437 / 0.488 / 0.767 |
+
+The consistent phone weakness is **FVD** (lost on 3 of 4 clips) together with motion that is 9-26% below GAGAvatar's on
+every clip. FID swings from a clear loss to a clear win between clips of the same person; APD's test1 loss does not
+repeat. Per-frame face scores, identity and expression win or tie everywhere.
+
+### Overnight 27 Dec: r17 (photo-aware refiner) and the jaw gain both fail to remove a loss
+
+**r17 vs its control r15c** (same 3000 extra steps from r15): indistinguishable on VAL. HDTF face DISTS/LPIPS (% vs
+GAGAvatar) r15 -11.4/-25.4, r15c -11.5/-24.9, r17 -11.4/-24.6; my_video2 FID +16.8 / +17.5 / +18.8, FVD +16.8 / +17.1 /
++17.7. The attention's output projection grew from 0 to norm 0.14 only, so the photo path barely switched on. Rejected.
+**r15 + expression 1.3 / jaw 2.0:** test1 FVD +54.8 -> +40.5 (still a loss), motion 0.241 -> 0.284 (GAGAvatar 0.325);
+HDTF FVD -1.5, FID -4.5 (level). GAGAvatar given the same gains also improves on test1 (-7.7% FVD, significant), so the
+gain partly fixes the shared driving signal. Scoreboard 18/2/5 vs r15 19/2/4: not adopted.
+**r15 remains the best model:** 19 wins, 2 losses (both test1: FVD, APD), 4 level.
+
+### r17b: the photo-aware refiner, switched on (27 Dec 2026), rejected
+
+r17 with the new parts learning at 1e-3 (r15's weights at 5e-5), 3000 steps; control r15c. The photo path now carries
+real weight (output projection norm 1.27 vs 0.14 in r17), but nothing moved on the phone validation clip:
+
+| VAL, vs GAGAvatar | r15 | r15c | r17b |
+|---|---|---|---|
+| HDTF face DISTS / LPIPS | -11.4 / -25.4 | -11.5 / -24.9 | -11.5 / -25.1 |
+| HDTF FVD / FID | +6.1 / -14.7 | +3.7 / -16.0 | +3.2 / -17.0 |
+| my_video2 FVD / FID | +16.8 / +16.8 | +17.1 / +17.5 | +17.0 / +19.4 |
+| my_video2 whole LPIPS | +2.5 | +3.2 | +2.8 |
+
+Rule (w) fails on (b). The photo path is dropped. r15 remains the best model (19 wins, 2 losses, 4 level).

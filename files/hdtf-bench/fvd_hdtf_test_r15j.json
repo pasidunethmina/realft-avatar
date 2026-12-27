@@ -1,0 +1,123 @@
+{
+ "benches": [
+  "/home/pasindu/hdtf_bench/BobCasey",
+  "/home/pasindu/hdtf_bench/BrianSchatz",
+  "/home/pasindu/hdtf_bench/ChrisMurphy",
+  "/home/pasindu/hdtf_bench/CoryGardner",
+  "/home/pasindu/hdtf_bench/DickDurbin",
+  "/home/pasindu/hdtf_bench/HaleyStevens",
+  "/home/pasindu/hdtf_bench/JebHensarling",
+  "/home/pasindu/hdtf_bench/JeffMerkley",
+  "/home/pasindu/hdtf_bench/JohnYarmuth",
+  "/home/pasindu/hdtf_bench/LucilleRoybal-Allard",
+  "/home/pasindu/hdtf_bench/MattCartwright",
+  "/home/pasindu/hdtf_bench/PaulRyan",
+  "/home/pasindu/hdtf_bench/Radio23",
+  "/home/pasindu/hdtf_bench/Radio26",
+  "/home/pasindu/hdtf_bench/Radio37",
+  "/home/pasindu/hdtf_bench/Radio43",
+  "/home/pasindu/hdtf_bench/Radio5",
+  "/home/pasindu/hdtf_bench/RichardNeal",
+  "/home/pasindu/hdtf_bench/SeanCasten",
+  "/home/pasindu/hdtf_bench/ShelleyMooreCapito"
+ ],
+ "window": 16,
+ "fvd": {
+  "rows": 830,
+  "ci_unit": "benches (people)",
+  "arms": {
+   "gagavatar": {
+    "value": 66.94616094587639,
+    "ci": [
+     61.84227391084911,
+     109.22438350452087
+    ]
+   },
+   "semface": {
+    "value": 78.68153074020313,
+    "ci": [
+     69.96144619508968,
+     126.18698874012794
+    ],
+    "pct_vs_base": 17.52956350075754,
+    "pct_ci": [
+     0.08851348496961872,
+     33.83565126495604
+    ]
+   },
+   "ours_r15": {
+    "value": 78.03029791491076,
+    "ci": [
+     69.32164022972717,
+     119.72018466394337
+    ],
+    "pct_vs_base": 16.5567925216735,
+    "pct_ci": [
+     -8.594414026739303,
+     32.6040839390194
+    ]
+   },
+   "ours_r15j": {
+    "value": 65.93057788109161,
+    "ci": [
+     62.599543912880534,
+     103.43444262051045
+    ],
+    "pct_vs_base": -1.5170146434622889,
+    "pct_ci": [
+     -15.528770964431564,
+     11.656640527701649
+    ]
+   }
+  }
+ },
+ "fid": {
+  "rows": 13423,
+  "ci_unit": "benches (people)",
+  "arms": {
+   "gagavatar": {
+    "value": 20.083689057587662,
+    "ci": [
+     18.499790335426923,
+     28.09036835940111
+    ]
+   },
+   "semface": {
+    "value": 26.210705220555397,
+    "ci": [
+     24.218062781573916,
+     34.76896215283834
+    ],
+    "pct_vs_base": 30.507423936903333,
+    "pct_ci": [
+     20.456259638404504,
+     38.21608989292627
+    ]
+   },
+   "ours_r15": {
+    "value": 20.337169657805973,
+    "ci": [
+     18.860560264366228,
+     27.6063212193794
+    ],
+    "pct_vs_base": 1.2621217122585682,
+    "pct_ci": [
+     -5.560827820059183,
+     9.168669393858362
+    ]
+   },
+   "ours_r15j": {
+    "value": 19.181980861152567,
+    "ci": [
+     17.693445889989476,
+     26.42144099482807
+    ],
+    "pct_vs_base": -4.489753818880338,
+    "pct_ci": [
+     -10.486365151226407,
+     0.875611525615553
+    ]
+   }
+  }
+ }
+}

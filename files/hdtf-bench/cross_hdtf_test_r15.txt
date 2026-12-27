@@ -1,0 +1,52 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798290589.953395 1117314 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798290590.035855 1117314 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798290590.138207 1117356 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798290590.143724 1117317 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798290590.178721 1117329 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798290590.194799 1117358 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798290590.236840 1117369 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798290590.292951 1117360 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+  BobCasey__BrianSchatz ours_r15: 100 frames
+  BrianSchatz__ChrisMurphy ours_r15: 100 frames
+  ChrisMurphy__CoryGardner ours_r15: 100 frames
+  CoryGardner__DickDurbin ours_r15: 100 frames
+  DickDurbin__HaleyStevens ours_r15: 100 frames
+  HaleyStevens__JebHensarling ours_r15: 100 frames
+  JebHensarling__JeffMerkley ours_r15: 100 frames
+  JeffMerkley__JohnYarmuth ours_r15: 100 frames
+  JohnYarmuth__LucilleRoybal-Allard ours_r15: 100 frames
+  LucilleRoybal-Allard__MattCartwright ours_r15: 100 frames
+  MattCartwright__PaulRyan ours_r15: 100 frames
+  PaulRyan__Radio23 ours_r15: 100 frames
+  Radio23__Radio26 ours_r15: 100 frames
+  Radio26__Radio37 ours_r15: 100 frames
+  Radio37__Radio43 ours_r15: 100 frames
+  Radio43__Radio5 ours_r15: 100 frames
+  Radio5__RichardNeal ours_r15: 100 frames
+  RichardNeal__SeanCasten ours_r15: 100 frames
+  SeanCasten__ShelleyMooreCapito ours_r15: 100 frames
+  ShelleyMooreCapito__BobCasey ours_r15: 100 frames
+
+20 pairs; mean over pairs. AED/APD EMICA-based, not the papers' scale.
+arm                CSIM↑      AED↓      APD↓
+gagavatar         0.8690    0.2987    0.0316
+semface           0.8738    0.3033    0.0314
+ours_r10          0.8788    0.2869    0.0291
+ours_r13          0.8973    0.2778    0.0287
+ours_r15          0.8971    0.2758    0.0286
+
+% vs gagavatar, [95% CI over pairs]
+semface        csim +0.6[-0.2,+1.4] ns  aed +1.5[-1.5,+4.3] ns  apd -0.6[-5.2,+4.1] ns
+ours_r10       csim +1.1[-0.2,+2.5] ns  aed -3.9[-10.1,+1.7] ns  apd -8.0[-15.4,-0.2] better
+ours_r13       csim +3.3[+2.1,+4.6] better  aed -7.0[-12.1,-2.4] better  apd -9.4[-15.7,-2.9] better
+ours_r15       csim +3.2[+2.0,+4.6] better  aed -7.7[-13.3,-2.3] better  apd -9.4[-15.8,-2.4] better

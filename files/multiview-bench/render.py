@@ -80,19 +80,52 @@ class Anchored(torch.nn.Module):
     - one RGB gain per person that gives its head GAGAvatar's colour, measured once at enrolment on three
       neutral poses rendered by both (no test frame, no real frame)."""
 
-    def __init__(self, model, px=9):
+    def __init__(self, model, px=9, mode="hard"):
         super().__init__()
-        self.model, self.gain, self.px = model, None, px
+        self.model, self.gain, self.px, self.mode = model, None, px, mode
 
     def forward(self, x):
         y = self.model(x)
-        cov = torch.nn.functional.max_pool2d((x[:, :3].amax(1, keepdim=True) > 4 / 255).to(y.dtype), 2 * self.px + 1, 1, self.px)
-        y = y * cov
+        if self.mode == "hard":
+            cov = torch.nn.functional.max_pool2d((x[:, :3].amax(1, keepdim=True) > 4 / 255).to(y.dtype), 2 * self.px + 1, 1, self.px)
+            y = y * cov
+        elif self.mode == "soft":   # 26 Dec: continuous coverage, dilated then blurred, so the cut-out edge cannot flicker
+            cov = (x[:, :3].amax(1, keepdim=True).float() * (255 / 16)).clamp(0, 1)
+            cov = torch.nn.functional.max_pool2d(cov, 2 * self.px + 1, 1, self.px)
+            cov = torch.nn.functional.avg_pool2d(cov, 2 * self.px + 1, 1, self.px, count_include_pad=False)
+            y = y * cov.to(y.dtype)
+        if getattr(self, "colour", None) is not None:       # addendum (t): photo colour fit, 3x3 + bias
+            M, c = self.colour
+            return torch.einsum("ij,bjhw->bihw", M.to(y.dtype), y) + c.to(y.dtype)[None, :, None, None] * (y.amax(1, keepdim=True) > 0)
         return y if self.gain is None else y * self.gain.to(y.dtype)
 
 
-def anchored(model, renderer, full, arm, args):
-    a = Anchored(model, args.anchor_px)
+def photo_colour(a, renderer, full, tracked, ridge=0.05):
+    """Addendum (t): replace the GAGAvatar-matched gain by a 3x3 + bias colour transform fitted, by ridge least squares
+    towards identity, so that our render at the enrolment photo's own codes matches the photo on the head (no test frame)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+    from enrol_adapt import ref_params
+    a.gain = None
+    renderer.student = a
+    y = renderer.render_flame_tensor(full, ref_params(tracked)).float()            # 3 x 512 x 512, cut-out applied
+    photo = torch.as_tensor(np.asarray(tracked["image"]), dtype=torch.float32, device=y.device)
+    photo = photo / 255 if photo.max() > 1.5 else photo
+    k = ((y.amax(0) > 12 / 255) & (photo.amax(0) > 12 / 255)).float()[None, None]
+    k = (1 - torch.nn.functional.max_pool2d(1 - k, 25, 1, 12))[0, 0]
+    k[330:, :] = 0
+    X = y[:, k > 0].T.double(); Y = photo[:, k > 0].T.double()                    # N x 3
+    Xa = torch.cat([X, torch.ones_like(X[:, :1])], 1)                               # N x 4
+    prior = torch.cat([torch.eye(3, dtype=Xa.dtype, device=Xa.device), torch.zeros(1, 3, dtype=Xa.dtype, device=Xa.device)])
+    lam = ridge * len(X)
+    W = torch.linalg.solve(Xa.T @ Xa + lam * torch.eye(4, dtype=Xa.dtype, device=Xa.device), Xa.T @ Y + lam * prior)   # 4 x 3
+    a.colour = (W[:3].T.float(), W[3].float())
+    print("photo colour fit: M", W[:3].T.cpu().numpy().round(3).tolist(), "bias", W[3].cpu().numpy().round(3).tolist(),
+          f"on {len(X)} px", flush=True)
+    return a
+
+
+def anchored(model, renderer, full, arm, args, mode="hard"):
+    a = Anchored(model, args.anchor_px, mode)
     gp = [view_poses(np.zeros((1, 3), np.float32), yaw, 0.0, args.yaw_sign, args.pitch_sign)[0] for yaw in (-20.0, 0.0, 20.0)]
     zero = dict(expression=np.zeros(100, np.float32), jaw_pose=np.zeros(3, np.float32), eye_pose=np.zeros(6, np.float32))
     num = den = 0
@@ -124,7 +157,22 @@ def main():
     ap.add_argument("--anchor-px", type=int, default=9, help=":anchor arms draw nothing more than this many px outside the splat")
     ap.add_argument("--refiner", action="append", default=[], metavar="NAME=CKPT[:sparse]",
                     help="extra arm: a refiner checkpoint on the full (default) or the 50k sparse splat; repeatable")
+    ap.add_argument("--gain", action="append", default=[], metavar="NAME=G",
+                    help="expression gain for one arm: expression and jaw become ref + G*(code - ref), ref = bench frame 0 "
+                         "(the enrolment frame); eyes unchanged (FINAL_PROTOCOL addendum (p), 26 Dec)")
+    ap.add_argument("--adapt", action="append", default=[], metavar="NAME=STEPS",
+                    help="enrolment-time adaptation of that arm's refiner to the reference photo (tools/enrol_adapt.py, "
+                         "FINAL_PROTOCOL addendum (s)), before the :anchor wrapper")
+    ap.add_argument("--photo-colour", action="append", default=[], metavar="NAME",
+                    help="that :anchor arm's colour comes from a 3x3+bias fit to the enrolment photo, not the GAGAvatar gain "
+                         "(FINAL_PROTOCOL addendum (t))")
     args = ap.parse_args()
+    ap2 = {k: v for k, v in (a.split("=", 1) for a in args.adapt)}
+    adapt_steps = {k: int(v.split(":")[0]) for k, v in ap2.items()}
+    adapt_keep = {k: float(v.split(":")[1]) for k, v in ap2.items() if ":" in v}
+    # NAME=G (expression and jaw) or NAME=G,J (jaw gain J; jaw opening kept >= 0, addendum (q))
+    gains = {k: tuple(float(x) for x in (v.split(",") * 2)[:2]) if "," in v else (float(v), float(v))
+             for k, v in (g.split("=", 1) for g in args.gain)}
     meta = json.loads((args.bench / "meta.json").read_text())
     with np.load(args.bench / "drive.npz") as z:
         drive = dict(z)
@@ -133,10 +181,13 @@ def main():
     extra = {}
     for spec in args.refiner:
         name, path = spec.split("=", 1)
-        anchor = path.endswith(":anchor")
-        path = path.removesuffix(":anchor")
+        anchor = False   # :anchor = hard cut-out + colour gain; :anchorsoft = soft cut-out + gain; :gain = colour gain only
+        for suf, mode in ((":anchorsoft", "soft"), (":anchor", "hard"), (":gain", "none")):
+            if path.endswith(suf):
+                anchor, path = mode, path.removesuffix(suf)
+                break
         on_sparse = path.endswith(":sparse")
-        extra[name] = (Path(path.removesuffix(":sparse")), on_sparse, anchor)
+        extra[name] = (None if path == "gagavatar" else Path(path.removesuffix(":sparse")), on_sparse, anchor)  # NAME=gagavatar: GAGAvatar's own refiner
         models.append(name)
 
     # One tracking file per bench: the shared one was lost when two programs wrote it at once (21 Dec 2026).
@@ -179,14 +230,36 @@ def main():
     student = None
     loaded = {}
 
+    def load_student(path, device, half=True):
+        """a FastRefiner, or a RefRefiner (addendum (v)) given this bench's enrolment photo as its reference"""
+        from lite.ref_refiner import load_any, RefRefiner
+        m = load_any(path, device, half=half)
+        if isinstance(m, RefRefiner):
+            sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+            from enrol_adapt import ref_params
+            im = torch.as_tensor(np.asarray(tracked["image"]), dtype=torch.float32, device=device)
+            m.set_reference(renderer.render_features(avatar, ref_params(tracked)), (im / 255 if im.max() > 1.5 else im)[None])
+            print("reference set (RefRefiner, level", m.level, ")", flush=True)
+        return m
+
     def refiner_for(name):
-        from semface.render.fast_refiner import load_student
         path = extra[name][0] if name in extra else REFINER
-        key = (path, name in extra and extra[name][2])
+        key = (path, name in extra and extra[name][2], adapt_steps.get(name, 0), adapt_keep.get(name, 1.0), name in args.photo_colour)
         if key not in loaded:
-            loaded[key] = load_student(path, device, half=True)
+            if key[2]:
+                sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+                from enrol_adapt import adapt
+                with torch.inference_mode(False):
+                    upper = avatar.state.get("upper")
+                    loaded[key] = adapt(renderer, avatar, tracked, load_student(path, device, half=True), steps=key[2],
+                                        w_keep=key[3], n_keep=8 if key[3] == 1.0 else 16, log=print)
+                    avatar.state["upper"] = upper
+            else:
+                loaded[key] = load_student(path, device, half=True)
             if key[1]:
-                loaded[key] = anchored(loaded[key], renderer, avatar, sparse if extra[name][1] else avatar, args)
+                loaded[key] = anchored(loaded[key], renderer, avatar, sparse if extra[name][1] else avatar, args, key[1])
+                if key[4]:
+                    loaded[key] = photo_colour(loaded[key], renderer, sparse if extra[name][1] else avatar, tracked)
         return loaded[key]
 
     for cam in cams:
@@ -213,9 +286,18 @@ def main():
                             **{k: drive[k] for k in ("kp_source", "rot_source", "ref_rgb", "avatar", "video")})
 
         for name in models:
-            renderer.student = None if name == "gagavatar" else refiner_for(name)
+            gaga = name == "gagavatar" or (name in extra and extra[name][0] is None)
+            renderer.student = None if gaga else refiner_for(name)
             arm = sparse if name == "sparse" or (name in extra and extra[name][1]) else avatar
-            frames = [renderer.render_flame_tensor(arm, {k: v[i] for k, v in params.items()})
+            p_arm = params
+            if name in gains:
+                g, gj = gains[name]
+                jaw = params["jaw_pose"][:1] + gj * (params["jaw_pose"] - params["jaw_pose"][:1])
+                if gj != g:
+                    jaw[:, 0] = np.maximum(jaw[:, 0], np.minimum(params["jaw_pose"][:, 0], 0.0))   # no closing past shut (or past the tracked value)
+                p_arm = dict(params, expression=params["expression"][:1] + g * (params["expression"] - params["expression"][:1]),
+                             jaw_pose=jaw.astype(np.float32))
+            frames = [renderer.render_flame_tensor(arm, {k: v[i] for k, v in p_arm.items()})
                       .permute(1, 2, 0).mul(255).round().byte().cpu().numpy() for i in range(n)]
             write(out / f"{name}.avi", frames)
         print(f"{cam} yaw {c['yaw']:+6.1f} pitch {c['pitch']:+5.1f}: {', '.join(models)}", flush=True)

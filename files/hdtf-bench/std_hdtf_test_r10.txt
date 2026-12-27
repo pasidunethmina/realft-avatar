@@ -1,0 +1,70 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798112776.705590 3750465 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798112776.789424 3750465 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798112776.881785 3750507 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798112776.889958 3750468 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798112776.927778 3750486 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798112776.962141 3750508 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798112777.009814 3750519 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798112777.095669 3750511 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+  BobCasey ours_r10: 100 frames, rigid fit 1.26 px
+BobCasey: 100 frames
+  BrianSchatz ours_r10: 100 frames, rigid fit 1.28 px
+BrianSchatz: 100 frames
+  ChrisMurphy ours_r10: 100 frames, rigid fit 2.03 px
+ChrisMurphy: 100 frames
+  CoryGardner ours_r10: 100 frames, rigid fit 1.41 px
+CoryGardner: 100 frames
+  DickDurbin ours_r10: 100 frames, rigid fit 1.56 px
+DickDurbin: 100 frames
+  HaleyStevens ours_r10: 100 frames, rigid fit 1.14 px
+HaleyStevens: 100 frames
+  JebHensarling ours_r10: 100 frames, rigid fit 1.16 px
+JebHensarling: 100 frames
+  JeffMerkley ours_r10: 100 frames, rigid fit 2.23 px
+JeffMerkley: 100 frames
+  JohnYarmuth ours_r10: 100 frames, rigid fit 1.14 px
+JohnYarmuth: 100 frames
+  LucilleRoybal-Allard ours_r10: 100 frames, rigid fit 1.45 px
+LucilleRoybal-Allard: 100 frames
+  MattCartwright ours_r10: 100 frames, rigid fit 2.09 px
+MattCartwright: 100 frames
+  PaulRyan ours_r10: 100 frames, rigid fit 1.01 px
+PaulRyan: 100 frames
+  Radio23 ours_r10: 100 frames, rigid fit 3.66 px
+Radio23: 100 frames
+  Radio26 ours_r10: 100 frames, rigid fit 1.10 px
+Radio26: 100 frames
+  Radio37 ours_r10: 100 frames, rigid fit 2.02 px
+Radio37: 100 frames
+  Radio43 ours_r10: 100 frames, rigid fit 1.07 px
+Radio43: 100 frames
+  Radio5 ours_r10: 100 frames, rigid fit 1.36 px
+Radio5: 100 frames
+  RichardNeal ours_r10: 100 frames, rigid fit 1.74 px
+RichardNeal: 100 frames
+  SeanCasten ours_r10: 100 frames, rigid fit 1.51 px
+SeanCasten: 100 frames
+  ShelleyMooreCapito ours_r10: 100 frames, rigid fit 1.57 px
+ShelleyMooreCapito: 100 frames
+
+20 speakers; mean over speakers (paper style). AED/APD are EMICA-based, not the papers' scale.
+arm               PSNR↑    SSIM↑   LPIPS↓    CSIM↑     AED↓     APD↓     AKD↓
+gagavatar       22.9241   0.8223   0.1649   0.9001   0.2268   0.0195   4.8196
+semface         22.9312   0.8236   0.1706   0.8966   0.2100   0.0200   4.8621
+ours_r9         23.1810   0.8250   0.1645   0.8950   0.1826   0.0177   4.1982
+ours_r10        23.2298   0.8258   0.1650   0.8982   0.1793   0.0183   4.1401
+
+% vs gagavatar (negative = lower), [95% CI over speakers]; 'better' = better for that metric's direction
+semface        psnr +0.0[-0.4,+0.6] ns  ssim +0.2[-0.1,+0.5] ns  lpips +3.4[+1.9,+5.0] worse  csim -0.4[-0.8,+0.1] ns  aed -7.4[-10.5,-4.5] better  apd +2.4[-2.7,+6.8] ns  akd +0.9[-0.6,+2.4] ns
+ours_r9        psnr +1.1[+0.3,+2.0] better  ssim +0.3[-0.2,+1.0] ns  lpips -0.2[-4.1,+3.9] ns  csim -0.6[-1.3,+0.2] ns  aed -19.5[-25.4,-12.7] better  apd -9.4[-17.6,-0.1] better  akd -12.9[-16.4,-9.0] better
+ours_r10       psnr +1.3[+0.5,+2.1] better  ssim +0.4[-0.1,+1.0] ns  lpips +0.1[-3.8,+4.2] ns  csim -0.2[-0.9,+0.6] ns  aed -20.9[-26.6,-14.4] better  apd -6.5[-14.7,+3.5] ns  akd -14.1[-18.1,-10.1] better

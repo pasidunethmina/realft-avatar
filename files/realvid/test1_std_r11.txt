@@ -1,0 +1,32 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798226943.437065  809935 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798226943.510864  809935 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798226943.592499  809977 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798226943.604279  809939 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798226943.637944  809953 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798226943.653555  809978 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798226943.693588  809989 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798226943.747755  809983 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+  test1 ours_r11: 443 frames, rigid fit 1.50 px
+test1: 443 frames
+
+1 speakers; mean over speakers (paper style). AED/APD are EMICA-based, not the papers' scale.
+arm               PSNR↑    SSIM↑   LPIPS↓    CSIM↑     AED↓     APD↓     AKD↓
+gagavatar       23.3398   0.8841   0.1597   0.9346   0.1374   0.0092   4.7487
+semface         23.2816   0.8811   0.1713   0.9120   0.1241   0.0135   5.2238
+ours_r10        23.6142   0.8815   0.1730   0.9077   0.1126   0.0119   4.5658
+ours_r11        23.3141   0.8776   0.1783   0.9136   0.1114   0.0126   4.7704
+
+% vs gagavatar (negative = lower), [95% CI over speakers]; 'better' = better for that metric's direction
+semface        psnr -0.2[-0.2,-0.2] worse  ssim -0.3[-0.3,-0.3] worse  lpips +7.2[+7.2,+7.2] worse  csim -2.4[-2.4,-2.4] worse  aed -9.7[-9.7,-9.7] better  apd +46.6[+46.6,+46.6] worse  akd +10.0[+10.0,+10.0] worse
+ours_r10       psnr +1.2[+1.2,+1.2] better  ssim -0.3[-0.3,-0.3] worse  lpips +8.3[+8.3,+8.3] worse  csim -2.9[-2.9,-2.9] worse  aed -18.1[-18.1,-18.1] better  apd +29.3[+29.3,+29.3] worse  akd -3.9[-3.9,-3.9] better
+ours_r11       psnr -0.1[-0.1,-0.1] worse  ssim -0.7[-0.7,-0.7] worse  lpips +11.7[+11.7,+11.7] worse  csim -2.2[-2.2,-2.2] worse  aed -18.9[-18.9,-18.9] better  apd +37.6[+37.6,+37.6] worse  akd +0.5[+0.5,+0.5] worse

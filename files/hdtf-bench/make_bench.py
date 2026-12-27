@@ -12,7 +12,10 @@ from hdtf_common import choose_ref, square_crop
 FF = "/mnt/pasindu_drive/ffmpeg/bin/ffmpeg"
 split = json.loads(Path(__file__).with_name("split.json").read_text())
 out = Path(sys.argv[1]); only = sys.argv[2].split(",") if len(sys.argv) > 2 else None
-for s, f in split[os.environ.get("SET", "test")].items():      # SET=val: dry runs on the VAL speakers
+sel = split[os.environ.get("SET", "test")]                    # SET=val: the VAL speakers
+if isinstance(sel, list):   # val is stored as names only: each speaker's first raw clip (26 Dec 2026)
+    sel = {s: str(sorted(Path("/mnt/pasindu_drive/hdtf_raw").glob(f"{s}*_0.mp4"))[0]) for s in sel}
+for s, f in sel.items():
     if only and s not in only:
         continue
     d = out / s

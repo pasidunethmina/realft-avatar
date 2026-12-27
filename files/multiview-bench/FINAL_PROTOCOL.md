@@ -215,3 +215,309 @@ r8's rule chose step 0 (RESULTS.md, "r8"). r9 = r8's exact command with ONE chan
 term only outside the head mask eroded by 6 px (hair edge, background, the band around the head); the head stays with
 the head-crop loss alone. Same checkpoint rule as addendum (d) (base = step 0 = r7f, 1.0 point tolerance in both
 groups, lowest HDTF whole-frame LPIPS), same single test use afterwards.
+
+## Addendum (f), 24 Dec 2026, written BEFORE any r10 data is fetched
+
+r9's rule chose step 3500; on both test sets (second look) r9 wins DISTS from 10 deg up on studio but still loses LPIPS
+at 70-95 deg, the views only real multi-camera footage teaches. r9 trained on 31 studio people.
+
+r10 = r9's exact command with ONE change: the studio data folder (~/ava256/realft) also holds the 148 remaining Ava-256
+captures that are in none of test_ids.txt, spent_ava_ids.txt, final3_candidates.txt (list: ~/ava256/train_ids_extra.txt,
+appended to train_ids.txt), fetched and prepared exactly as the 31 (slim_fetch.py --frames 80, prep_realft.py --frames 80).
+People that fail to fetch or prepare are left out and counted in the log. Same init (r7/final.pt), steps, seed, validation
+people (AdamSchiff, ChrisVanHollen, Radio38, Radio50, AJR151, BLY735), studio/HDTF 50/50 group mix.
+Same checkpoint rule as addendum (d)/(e); if it chooses step 0 the chain stops. Same single test use afterwards
+(HDTF test: hdtf/std/cross; third studio set), again a second look; arms gagavatar, semface, ours_r9, ours_r10.
+
+## Addendum (g), 24 Dec 2026, written BEFORE VFHQ-Test is on this machine: the clean test
+
+VFHQ is approved for TESTING ONLY (never trained on, never used to choose a model or a setting). No model of ours has
+seen any VFHQ frame; GAGAvatar trained on VFHQ's TRAIN split only, so its test split is fresh for every arm.
+Frozen models: r10 = lite_runs/realft/r10/chosen.pt (sha1 b1f0580dc9c6126eeb2ae17f3f4278c9c5d60305, step 3500 by addendum (f)'s rule) is the main model;
+r9 chosen.pt as the previous one; GAGAvatar and SemFace as published. Inference as on HDTF (:sparse:anchor, 9 px,
+--calib photo).
+Setup, paper style: every VFHQ-Test clip that GAGAvatar_track can track; the clip's FIRST frame is the enrolment photo
+(as GAGAvatar/GPAvatar evaluate), the rest of the clip drives; the head crop is fixed per clip from the first frame as
+make_bench.py does. Scored ONCE with the existing scorers, unchanged: hdtf_score.py (face DISTS/LPIPS by yaw),
+std_score.py (PSNR/SSIM/LPIPS/CSIM/AED/APD/AKD), cross_score.py on pairs made by make_cross.py's rule.
+Clips that fail to track are listed and left out for every arm alike. No re-run with other settings after seeing results.
+
+## Addendum (h), 25 Dec 2026, written BEFORE any VFHQ file is on this machine: how VFHQ-Test is turned into benches
+
+Fixes the details addendum (g) left open, following GAGAvatar's own VFHQ protocol (its paper, appendix A.2:
+"we uniformly sample 50 frames from each clip ... 5,000 frames from 100 videos ... the first frame of each video
+serves as the source image").
+- Frames: round(linspace(0, n-1, 50)) of each clip; frame 0 is the enrolment photo, the other 49 drive and are scored.
+  (This replaces (g)'s "the rest of the clip drives", to match the published protocol; decided before any data.)
+- Crop: one square per clip from MediaPipe on frame 0 (hdtf_common.square_crop, 3.2 face heights, clipped to the frame).
+- Input: whatever the download holds; archives unpacked with bsdtar; a folder of >= 10 frame images, or a video file,
+  is one clip. No clip is chosen or dropped by looking at it. Clips with no face on frame 0, an unreadable frame, a
+  tracking failure, or any arm failing to render are listed (_skipped.txt, _failed.txt) and left out for every arm.
+- Cross-reenactment: one clip per person (VFHQ name Clip+<video>+P<person>+...; first clip by name), then make_cross.py's
+  neighbour rule unchanged, so nobody drives themself.
+- Code: files/vfhq-bench/ (make_bench_vfhq.py, cross_pairs.py, vfhq_chain.sh). The chain checks the r10 and r9 sha1s
+  (r9 chosen.pt = e8a3a9b6149d3c007c0a39057a8e89d7e962d83e) and refuses to write scores twice.
+- The code was dry-run end to end on 3 stand-in clips cut from the user's own two test videos (not VFHQ), to test the
+  code only; those numbers are not results and are deleted.
+- Clarification to (h), 25 Dec 2026, from the file NAMES only, before any frame was unpacked or looked at: the download
+  holds Interval1_512x512_LANCZOS4.zip (the 512x512 ground-truth frames), Interval5_BlindLR_128x128_LANCZOS4_paper.zip
+  (degraded 128 px copies made for super-resolution) and two scripts that make such copies. Only the 512x512 archive is
+  used (make_bench_vfhq.py, VFHQ_ARCHIVE_MATCH=512x512); the 128 px archive is ignored and the scripts are never run.
+  Laptop-side total 2,541,146,531 bytes in 4 files; the chain starts only once that total is on the server and the zip
+  passes `unzip -t`.
+
+Note, 25 Dec 2026 18:10, after unpacking and before any render or score: the downloadable VFHQ-Test
+512x512 package holds 50 clips (51 dirs incl. the parent), not the 100 videos GAGAvatar's appendix
+describes (5,000 frames). So this test is the 50-clip public release, not necessarily GAGAvatar's exact
+frame set; report it as "VFHQ-Test (public 50-clip release), GAGAvatar's 50-frame protocol".
+1 clip (Clip_moIOVVEIffQ_P0_C1_F25505-25726) skipped by the pre-set rule: no face on frame 0. 49 scored.
+
+## Addendum (i), 25 Dec 2026, before r11 trains: the expression-change loss (realistic-video target)
+
+Motivation (measured before this run): FVD is worse than GAGAvatar for r10 on test1 (+80%) and on the 20 HDTF test
+speakers (+45.9% [+17.0,+57.6]); on test1 the refiner turns the splat's mouth motion 0.60 into 1.07 vs GAGAvatar's 1.68
+(real 2.38), so the flattening is in the refiner. r11 = r10's exact recipe (r10_chain_b.sh flags), init r10/chosen.pt,
+plus ONE change: --w-pair 4.0 (each micro-batch is one person; L1 between the render's and the real frame's change
+across two aligned real samples of the same camera; samples still drawn as before). 6000 steps, seed 0, same val people.
+Checkpoint: the FINAL step (6000) is r11, fixed now, because the validation set cannot see temporal quality; the
+log's per-step validation is reported beside it. Evaluation (development checks, NOT a clean test: both sets were
+used before): HDTF 20 test speakers (face DISTS/LPIPS, standard scores, FVD) and test1.mp4 (face, standard, FVD,
+motion amplitude), arms gagavatar, semface, ours_r10, ours_r11. A clean realistic confirmation needs new clips.
+
+## Addendum (j), 26 Dec 2026 00:34, before r12 trains: a bigger refiner (appearance gap)
+
+Motivation (tools/scoreboard.py, r10 vs GAGAvatar): losses on whole-image LPIPS and SSIM (VFHQ, test1), VFHQ face
+DISTS, test1 CSIM, and FVD on all three sets. Hypothesis: the 3.1 M refiner lacks capacity for texture and identity.
+r12 = r10 grown to the "wide5" preset (widths 48/96/160/192/256, 8.01 M params) with tools/grow_refiner.py, which
+reproduces r10 exactly at the start (max difference 0 on a random input); init file
+lite_runs/realft/r10_wide5_init.pt, sha1 2a1c528bedac7c18ec41cf8acb07838f209a8181. Then r10's EXACT recipe (same data,
+flags, 6000 steps, seed 0, same val people); no --w-pair, so the only change is capacity. Speed: on the server's Quadro,
+interleaved fp16 512 px, refiner P95 3.81 ms against base5's 3.28 ms (+16%); projected under 12 ms per frame on the RTX
+4050, inside the 17 ms budget. Checkpoint fixed to the FINAL step 6000. Evaluation as addendum (i): development only,
+HDTF 20 test speakers + test1, arms gagavatar,semface,ours_r10,ours_r12; judged by the scoreboard's loss count. VFHQ is
+not used to choose.
+
+## Addendum (k), 26 Dec 2026 08:15, before r13 trains
+
+**Results that motivate it:** r11 (pair loss) rejected, 9 vs r10's 7 losses on the shared 22 scores. r12 (wide5) ties
+r10 at 7. A frozen-frame FVD probe on the 20 HDTF speakers (RESULTS.md) shows the per-frame I3D gap of r10 equals
+SemFace's (+22.7% vs +26.1% vs GAGAvatar), but with motion r10 is +45.9% and SemFace +17.5%: our extra gap is
+temporal. SemFace's refiner has the same architecture (base5, 3.1 M) but runs on the FULL splat, unanchored.
+
+**r13** = SemFace's `weights/refiner/student_base.pt` (read-only; copied to `lite_runs/realft/semface_base_init.pt`,
+sha1 b03ed4710ccc9b6e1161d44e34fef8895bfba85b) trained with r10's exact recipe, on the FULL GAGAvatar splat
+(new `train_realft.py --full-splat`), final = step 6000. Rendered on the full splat with the hard anchor (arm
+`ours_r13`, the scored arm) and, as a side arm, the soft anchor (`ours_r13s`, render.py `:anchorsoft`).
+Speed: SemFace's refiner on the full splat measured 9.87 ms on the RTX 4050 (r10 9.45 ms): same refiner, so r13 costs
+the same. Development evaluation on HDTF 20 + test1, judged by the scoreboard's loss count. VFHQ not used to choose.
+A parallel probe (anchor_probe.sh) renders r10 with a soft cut-out and with none, to test the cut-out as the flicker source.
+
+## Addendum (l), 26 Dec 2026 11:20, before r14 trains
+
+**Motivation:** the cut-out was refuted as the FVD cause (anchor_probe). `flicker.py` on test1 and 4 HDTF speakers shows
+no flicker but under-animation: the distilled refiners (SemFace, sparse50k_b5) change between frames about as much as
+each other, and real-frame fine-tuning (r10) cuts coarse change by 20-25%. Hypothesis: the real frame never matches the
+tracked expression exactly, so the real-frame loss is minimised by an averaged expression.
+
+**r14** = r13's exact recipe (init `semface_base_init.pt` sha1 b03ed471..., `--full-splat`, r10's flags) plus ONE new
+switch, `--dyn-teacher` (defaults `--dyn-thr 0.03 --dyn-grow 12`): inside the region where the splat changes between the
+sample's expression and a neutral one (mouth, jaw, eyes), the head-crop target is GAGAvatar's render instead of the real
+frame. Final = step 6000. Rendered on the full splat, hard anchor (`ours_r14`). Development evaluation on HDTF 20 + test1,
+judged by the scoreboard's loss count against r13 (its parent) and r10; plus mouth motion and flicker.py. VFHQ not used.
+Started before r13's HDTF scores are in; if r13 loses to r10 there, r14's comparison is still against r13 (its parent).
+
+## Addendum (m), 26 Dec 2026 14:35, before r15 trains
+
+**State:** r13 is the best model (scoreboard: HDTF 12 wins / 0 losses / 2 level incl. cross-reenactment; test1 losses
+whole-image LPIPS, APD, FID, FVD). r14 (`--dyn-teacher`) on test1 restores motion (mouth 1.37 = SemFace) but regresses
+appearance (FID +32%, PSNR -2.7%, paler faces); its HDTF scores are pending and do not affect r15.
+
+**r15** = r13 (`r13/final.pt`, sha1 5bc5605a9d46...) grown to wide5 with `tools/grow_refiner.py` (8.01 M params, max
+difference to r13 = 0 on a random input; init `lite_runs/realft/r13_wide5_init.pt`, sha1 d6bbea1089a0...), then r13's
+exact recipe (`--full-splat`, r10's flags, no `--dyn-teacher`), final = step 6000. Like r12 vs r10, this confounds width
+with 6000 extra steps; state that wherever r15 is compared with r13. Rendered on the full splat, hard anchor
+(`ours_r15`). Development evaluation on HDTF 20 (incl. cross-reenactment) + test1, by the scoreboard's loss count vs r13.
+Speed must stay under ~17 ms on the RTX 4050 (wide5 refiner measured 3.56 ms vs base5 2.88 ms median on the server).
+VFHQ not used to choose.
+
+## Addendum (n), 26 Dec 2026 18:54, before r16 trains
+
+**State:** r15 is the best model (scoreboard: 19 wins / 2 losses / 4 level over 25 scores; HDTF incl. cross-reenactment
+has no loss; the two losses are on the phone clip test1: APD +19.4%, FVD +54.8%). r14 rejected (13 losses).
+FVD probe on test1 (normal / frozen-frame / shuffled windows, `scratchpad/fvd_static_probe.py`): r15 +54.8 / +22.0 / +60.5%
+vs GAGAvatar, while GAGAvatar itself scores the same on all three. So about 60% of r15's test1 FVD gap is temporal.
+motion_amp on test1: whole-face change real 0.62, GAGAvatar 0.325, r15 0.241; mouth 2.38 / 1.68 / 1.06.
+
+**r16** = r15's exact recipe (init `r13_wide5_init.pt` sha1 d6bbea1089a0..., `--full-splat`, same flags, step 6000) plus ONE
+new term, `--w-tpair 8.0`: each micro-batch is one person (as `--w-pair` does), and for every two samples from the same
+camera, L1 between the change of our render and the change of GAGAvatar's render inside both head masks. A constant
+colour offset from GAGAvatar costs nothing (unlike r14's pasted targets), and the target change has no tracking mismatch
+(unlike r11's `--w-pair` on real frames). Side effect to state: one person per micro-batch (2 people per step, not 4).
+Rendered on the full splat, hard anchor (`ours_r16`). Development evaluation on HDTF 20 (incl. cross) + test1, judged by
+the scoreboard's loss count against r15 (same init, same steps: a clean one-change comparison) plus test1 motion_amp.
+VFHQ not used to choose.
+
+## Addendum (o), 26 Dec 2026 20:12, r16 stopped; r16b before it trains
+
+**r16 stopped by hand at step 2000** (`--w-tpair 8.0`, full resolution): validation 0-96 DISTS/LPIPS vs GAGAvatar
+-2.7/-1.0% against r15's -11.8/-13.1% at the same step, full LPIPS +2.5 vs -4.7%, and the change loss barely fell
+(0.0140 -> 0.0134): it mostly chases GAGAvatar's frame-to-frame texture changes. r16 is not scored.
+
+**r16b** = r15's exact recipe plus `--w-tpair 4.0 --tpair-pool 8`: the same change loss, computed after 8x8 averaging of
+the 256 px head crops (32x32 cells; only cells wholly inside both head masks), so only coarse motion (jaw, mouth
+opening, head) has to follow GAGAvatar. Early-stop rule, fixed now: if validation 0-96 DISTS vs GAGAvatar at step 2000
+is above -8.0% (r15: -11.8%), the run stops and is not scored. Otherwise final = step 6000, rendered `ours_r16b`, scored
+on HDTF 20 (incl. cross) + test1 and judged by the scoreboard's loss count against r15. VFHQ not used to choose.
+
+## Addendum (p), 26 Dec 2026 21:31: r16b stopped; expression-gain test on VAL, rule fixed before any render
+
+**r16b** (r15 + `--w-tpair 4.0 --tpair-pool 8`) hit the early-stop rule of addendum (o): step-2000 VAL 0-96 DISTS
+-6.0% vs GAGAvatar (r15 at the same step -11.8%; rule: stop if above -8.0). Not scored. Three motion-transfer runs
+(r14, r16, r16b) have now cost per-frame fidelity.
+
+**Why (working explanation):** the tracked expression is a noisy measurement of the true face. Training against real
+frames then learns the conditional mean, whose response to the code is flatter (regression dilution). That is the best
+answer per frame, so per-frame VAL prefers damped motion, but FVD (whole clips) penalises it.
+
+**Test:** an inference-time expression gain for r15, no training. For one arm, FLAME expression and jaw become
+`ref + g * (code - ref)`, where ref = the bench's frame 0 (the enrolment frame; a live call has it too). Eyes are
+unchanged. g ∈ {1.0, 1.15, 1.3, 1.5}.
+- **Data:** the 4 HDTF VAL speakers (AdamSchiff, ChrisVanHollen, Radio38, Radio50); benches rebuilt in
+  ~/hdtf_bench_val exactly as the test benches (make_bench.py SET=val, video_to_kp, render --calib photo, :anchor).
+- **Rule:** keep the g with the lowest VAL FVD among those whose VAL face DISTS and face LPIPS (% vs GAGAvatar) are each
+  no more than 2.0 points worse than g = 1.0. If that g's FVD is not at least 10% lower than g = 1.0's, the gain is
+  rejected and r15 stays as it is.
+- **If kept:** "r15+gain" is scored once on HDTF test (+cross) and test1 with the usual scorers, and GAGAvatar with the
+  same gain is reported beside it for fairness.
+
+**Addendum (p) outcome, 26 Dec 22:26:** VAL (4 speakers, 0-90 band), % vs GAGAvatar:
+
+| g | face DISTS | face LPIPS | FVD | FID |
+|---|---|---|---|---|
+| 1.0 | -11.4 | -25.4 | 145.7 | 35.1 |
+| 1.15 | -11.8 | -25.0 | 131.9 | 34.4 |
+| 1.3 | -11.5 | -24.2 (1.2 worse) | **123.0** | 34.0 |
+| 1.5 | -10.5 | -22.7 (2.7 worse: excluded) | 115.1 | 33.7 |
+
+Lowest FVD among eligible gains: **g = 1.3**, 15.6% below g = 1.0, passing the 10% bar. "r15+gain1.3" (arm ours_r15g)
+goes to the one scoring on HDTF test (+cross) and test1, with GAGAvatar at the same gain beside it (gain_test_chain.sh).
+
+## Addendum (q), 27 Dec 2026 00:14: a stronger jaw gain on VAL, rule fixed before any render
+
+g = 1.3 left mouth motion well below GAGAvatar's (VAL mouth 15.4 vs 20.0; test1 1.20 vs 1.68). Test: expression gain 1.3
+as in (p), jaw gain J ∈ {1.6, 2.0} (jaw opening never pushed past shut or past the tracked value). Same 4 VAL speakers.
+**Rule:** keep the J with the lowest VAL FVD among those whose VAL face DISTS and face LPIPS are each no more than 2.0
+points worse than g = 1.0 (the same budget as (p)), and only if its FVD is at least 5% below g = 1.3's (123.0).
+Otherwise g = 1.3 stays as it is. A kept J goes to one test scoring like (p).
+
+## Addendum (r), 27 Dec 2026 00:33: a phone VALIDATION clip
+
+The user offered my_video2.mp4, matric_comparison.mp4 and my_video.mp4. All show the same person as test1 (the user).
+**my_video2.mp4** (15 s, phone, 30 fps, not a designated test clip; used for development in v3.4-v3.6) becomes the
+phone VAL clip: built exactly like test1 (files/realvid/run_clip.sh pipeline) in ~/realvid_bench/my_video2, and used
+to diagnose and choose fixes for the phone-only losses (APD, FVD). test1 and matric_comparison stay test clips.
+**Caveat, stated in any claim:** phone VAL and phone test share one person, so phone results are not person-disjoint.
+A phone clip of a different, consenting person is still wanted for a clean phone test.
+
+**Addendum (q) outcome, 27 Dec 01:06:** VAL 0-90 (% vs GAGAvatar): J = 1.6 DISTS -10.9 / LPIPS -24.0, FVD 115.6;
+**J = 2.0** DISTS -10.0 (1.4 worse than g = 1.0) / LPIPS -23.5 (1.9 worse), FVD **111.0** = 9.8% below g = 1.3. Both
+inside the 2-point budget; J = 2.0 has the lowest FVD and clears the 5% bar: kept. Test scoring (jaw_test_chain.sh,
+arm ours_r15j = expression 1.3, jaw 2.0; GAGAvatar at the same gains beside it on HDTF test and test1, not on cross).
+
+**Phone VAL first look (my_video2, before any choice made on it):** r15 vs GAGAvatar: APD -9.0% (win, unlike test1's
++19.4%), FVD +16.8% (loss), FID +16.8% (loss; level on test1), whole LPIPS +2.5% (loss). Gain 1.3 changes none of
+these. So the test1 APD loss does not repeat on a second phone clip of the same person, and single-clip CIs (over
+frames or windows) understate how much one clip differs from the next.
+
+## Addendum (s), 27 Dec 2026 01:09: enrolment-time adaptation, VAL rule fixed before any VAL render
+
+**Idea:** at enrolment every arm gets the same photo. tools/enrol_adapt.py tunes a copy of the refiner for N steps to
+reproduce that photo from the avatar rendered at the photo's own tracked codes (L1 + LPIPS-VGG on random 320 crops),
+plus a drift term keeping its output on 8 seeded other poses/expressions close to the untouched refiner. No test frame
+is used. Then the usual :anchor wrapper. Prototype (one VAL speaker, AdamSchiff, ref photo only): photo reconstruction
+L1 0.0187 -> 0.0064 (GAGAvatar 0.0169), 8.6 s for 200 steps on the Quadro.
+**Test:** r15 with N ∈ {200, 500} (arms ours_r15a200, ours_r15a500) against r15, no gain, on the 4 HDTF VAL speakers
+and the phone VAL clip my_video2.
+**Rule:** keep the N with the better mean of HDTF VAL face DISTS and LPIPS (% vs GAGAvatar), only if all hold:
+(a) HDTF VAL face DISTS and face LPIPS each at least 1.0 point better than r15;
+(b) HDTF VAL FVD and FID no more than 5% worse than r15's;
+(c) on my_video2, FID and whole-image LPIPS no worse than r15's, and no standard score that is a win or level for
+    r15 becomes a loss.
+Otherwise adaptation is rejected. A kept N goes to one test scoring (HDTF test + cross, test1).
+
+**Addendum (s) outcome, 27 Dec 01:56: rejected.** HDTF VAL 0-90, % vs GAGAvatar (face DISTS / LPIPS): r15 -11.4 / -25.4,
+N=200 -4.1 / +4.4, N=500 -6.8 / -1.4 (rule (a) fails). It did help the distribution scores: HDTF VAL FID -14.7 -> -21.9,
+FVD +6.1 -> -2.9 (ns); my_video2 FVD +16.8% (loss) -> -13.8% (win), FID +16.8 -> +11.0; but my_video2 whole LPIPS
++2.5 -> +13.9 and APD -9.0 -> +34.7. Phase correlation shows no real shift (under 1 px, mixed sign): the tuned refiner
+copies the photo's texture and shading onto every frame. Realistic as video, less faithful per frame.
+
+## Addendum (t), 27 Dec 2026 02:00: two safer enrolment variants, VAL rule fixed before any render
+
+- **ours_r15pc (colour only):** the :anchor gain (matched to GAGAvatar's colour) is replaced by a 3x3 + bias colour
+  transform fitted by ridge least squares (pulled towards identity) so that r15 at the photo's own codes matches the
+  photo on the head (render.py --photo-colour). No weights change; nothing spatial is learned.
+- **ours_r15ak (tight adaptation):** as (s) with N = 200 but the drift term 10x stronger over 16 anchor poses
+  (--adapt NAME=200:10).
+**Rule:** same data as (s). Keep the variant with the better mean HDTF VAL face DISTS and LPIPS, only if all hold:
+(a) HDTF VAL face DISTS and LPIPS each no more than 0.5 points worse than r15;
+(b) HDTF VAL FVD and FID no more than 5% worse than r15's;
+(c) on my_video2, FID at least 3 points (of % vs GAGAvatar) better than r15's, whole LPIPS no worse, and no standard
+    score that is a win or level for r15 becomes a loss.
+Otherwise both are rejected. A kept variant goes to one test scoring.
+
+**Addendum (t) outcome, 27 Dec 02:44: both rejected.** HDTF VAL face DISTS / LPIPS (% vs GAGAvatar): r15 -11.4 / -25.4;
+colour fit (pc) -11.9 / -23.8 (LPIPS 1.6 worse > 0.5: fails (a); also my_video2 whole LPIPS +2.5 -> +3.2, fails (c));
+tight adaptation (ak) -10.4 / -8.0 (fails (a)). For the record: ak still moved my_video2 FVD +16.8 -> -14.1 and HDTF
+VAL FID -14.7 -> -24.2; pc moved my_video2 FID +16.8 -> +11.4 with a nearly identity fit (|M - I| < 0.02, bias +0.01-0.04).
+
+## Addendum (u), 27 Dec 2026 02:46: the other two designated phone test clips, scored once for information
+
+my_video.mp4 (static) and matric_comparison.mp4 (87 deg yaw), designated by the user on 11 Dec, built and scored like
+test1 for GAGAvatar, SemFace and r15 (files/realvid/phone_test_chain.sh). Information only: no model or setting is
+chosen on them. Same person as test1 and my_video2. Score files are named phone_*.json so the scoreboard's test1
+patterns do not pick them up; they are reported beside test1.
+
+## Addendum (v), 27 Dec 2026 02:49: a refiner that sees the enrolment photo (r17), with a same-steps control (r15c)
+
+**Change:** lite/ref_refiner.py RefRefiner wraps r15: one 4-head cross-attention at encoder level 3 (32x32 tokens);
+keys = r15's own encoder features of the splat at the photo's codes, values = a small new encoder of the aligned
+photo; added through a zero-initialised projection, so step 0 is exactly r15 (checked: max |diff| 0). +1.94 M params,
++0.7 ms per frame on the Quadro (5.0 -> 5.7 ms); keys/values are computed once at enrolment. Trained against real
+frames across all training people, so it should learn where the photo's detail belongs instead of pasting it (what
+enrolment adaptation, addenda (s)/(t), did).
+**Runs (same data, flags and seed as r15, init r15 final.pt, 3000 steps, cosine lr 5e-5: a gentler restart for a continuation, set after a 20-step dry run on 3 people and before either run):** r17 = + `--refcond 3`;
+r15c = no other change (control for the extra steps). Final weights = step 3000 for both (no checkpoint picking).
+Guard: a run whose step-2000 VAL 0-96 DISTS is above -9.0% vs GAGAvatar stops and is not scored (r15 ended at -12.2).
+**VAL rule (4 HDTF VAL speakers + my_video2):** r17 is kept only if, against r15c:
+(a) HDTF VAL face DISTS and LPIPS each no more than 0.5 points worse;
+(b) on my_video2, FID or FVD at least 3 points (of % vs GAGAvatar) better, and whole LPIPS no more than 0.5 points worse;
+(c) HDTF VAL FVD and FID no more than 5% worse.
+If r17 is not kept, r15c goes to test only if it passes (a)-(c) against r15. A kept model goes to one test scoring and
+replaces r15 only with fewer scoreboard losses (or as many losses and more wins).
+
+**Addendum (q) test outcome, 27 Dec 05:02:** r15 + expression 1.3 / jaw 2.0 (ours_r15j): scoreboard 18 wins / 2 losses / 5
+level (r15: 19 / 2 / 4). test1 FVD +54.8 -> +40.5 (still LOSS), APD +18.0 (LOSS); HDTF FVD -1.5, FID -4.5 (level); HDTF
+CSIM WIN -> level. Fairness: GAGAvatar with the same gains improves test1 FVD by 7.7% (significant) and HDTF by 4.2% (ns),
+so part of the gain is a better driving signal for any renderer. Removes no loss: r15 stays.
+
+**Addendum (v) outcome, 27 Dec 05:21: r17 rejected, r15c not promoted.** VAL, % vs GAGAvatar: HDTF face DISTS / LPIPS
+r15 -11.4 / -25.4, r15c -11.5 / -24.9, r17 -11.4 / -24.6; HDTF FVD +6.1 / +3.7 / +3.9; FID -14.7 / -16.0 / -15.6;
+my_video2 FVD +16.8 / +17.1 / +17.7, FID +16.8 / +17.5 / +18.8. r17 fails (b) against r15c; r15c fails (b) against r15.
+The attention's output projection grew only to norm 0.14 (base head 0.37): it learned little in 3000 steps at lr 5e-5,
+and changed nothing measurable.
+
+## Addendum (w), 27 Dec 2026 10:13: r17b, the photo path with a learning rate that lets it switch on
+
+r17's new parts barely trained (output projection norm 0.14 after 3000 steps at 5e-5), so (v) did not really test the
+idea. **r17b** = r17 exactly, but the new parts (photo encoder, attention; 1.94 M params) learn at 1e-3 while r15's own
+weights stay at 5e-5 (`--lr-new 1e-3`). Same data, seed, steps (3000) and final-step rule. The control is the existing
+r15c (same steps, same base lr, no photo path). **VAL rule:** exactly (v)'s (a)-(c), r17b against r15c; kept only if all
+hold, then one test scoring.
+
+**Addendum (w) outcome, 27 Dec 12:14:** r17b (sha1 88910b6f5a05) trained 3000 steps (step-2000 val 0-96 DISTS -13.0%,
+same as r15c's -13.1). The photo path did switch on this time: output projection norm 1.27 (r17: 0.14; the base head
+0.37). Against r15c: (a) HDTF VAL face DISTS -11.5 vs -11.5, LPIPS -25.1 vs -24.9: holds. (b) my_video2 FVD +17.0 vs
++17.1 (0.1 points better), FID +19.4 vs +17.5 (1.9 points worse), whole LPIPS +2.8 vs +3.2: **fails** (neither FID
+nor FVD 3 points better). (c) HDTF VAL FVD 141.8 vs 142.4, FID 34.2 vs 34.6: holds. **r17b rejected; the photo path
+(cross-attention to the enrolment photo at encoder level 3) is dropped**, as planned in (w). A switched-on photo path
+leaves the phone gap where it was, so the gap is not missing photo detail that the splat fails to pass on.

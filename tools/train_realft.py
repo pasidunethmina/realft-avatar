@@ -64,6 +64,9 @@ def move(avatar, dev):
     return out
 
 
+FULL_SPLAT = False   # set from --full-splat in main()
+
+
 class Person:
     def __init__(self, d, r, mapping):
         info = json.loads((d / "samples.json").read_text())
@@ -77,7 +80,12 @@ class Person:
         ref = cv2.cvtColor(cv2.imread(str(d / "ref.png")), cv2.COLOR_BGR2RGB)
         tracked, _, _ = r.track(ref)
         avatar = r.build_from_tracked(tracked)
-        self.sparse, _ = mv.sparse_avatar(avatar, 50000)
+        im = torch.as_tensor(np.asarray(tracked["image"]), dtype=torch.float32)
+        self.photo = (im / 255 if im.max() > 1.5 else im).half()          # aligned enrolment photo (--refcond)
+        pc = np.asarray(tracked["posecode"], np.float32)
+        self.refp = dict(expression=np.asarray(tracked["expcode"], np.float32), jaw_pose=pc[3:6].copy(),
+                         eye_pose=np.asarray(tracked["eyecode"], np.float32), global_pose=np.zeros(3, np.float32))
+        self.sparse = avatar if FULL_SPLAT else mv.sparse_avatar(avatar, 50000)[0]   # --full-splat (26 Dec): GAGAvatar's whole splat
         del avatar
         self.gp = {}
         self.outside_px = None
@@ -196,12 +204,42 @@ def main():
     ap.add_argument("--val-every", type=int, default=500)
     ap.add_argument("--val-n", type=int, default=400)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--lr-new", type=float, default=0.0,
+                    help="learning rate for the RefRefiner's new parts (photo encoder, attention); default = --lr (addendum (w))")
+    ap.add_argument("--refcond", type=int, default=0, metavar="LEVEL",
+                    help="27 Dec, addendum (v): wrap the refiner in lite.ref_refiner.RefRefiner (cross-attention to the "
+                         "enrolment photo at this encoder level; zero-initialised, so step 0 = the init refiner)")
     ap.add_argument("--real-frac", type=float, default=0.0,
                     help="if > 0 and a person has teacher-only samples (prep_hdtf.py), draw a real sample with this probability")
     ap.add_argument("--track-cache", type=Path, default=Path.home() / ".cache/lightweight-model/gagavatar_track.pt")
+    ap.add_argument("--dyn-teacher", action="store_true",
+                    help="inside the expression-driven region (where the splat changes between this sample's expression and a "
+                         "neutral one: mouth, jaw, eyes), the head-crop target is GAGAvatar's render, not the real frame; the real "
+                         "frame supervises everything else. The real frame never matches the tracked expression exactly, and "
+                         "averaging over that mismatch damps motion (RESULTS.md, 26 Dec 2026)")
+    ap.add_argument("--dyn-thr", type=float, default=0.03, help="splat RGB change that counts as expression-driven")
+    ap.add_argument("--dyn-grow", type=int, default=12, help="px the expression region is dilated and then softened by, at 512")
+    ap.add_argument("--full-splat", action="store_true", help="train on the full GAGAvatar splat instead of the 50k sparse one")
+    ap.add_argument("--w-pair", type=float, default=0.0,
+                    help="weight of the expression-CHANGE loss: each micro-batch is one person, and for every two of its real, "
+                         "photometrically aligned samples from the same camera, L1 between the change of the render and the "
+                         "change of the real frame inside both head masks. Penalises errors that vary with expression, i.e. a "
+                         "refiner that flattens the mouth between frames (RESULTS.md, test1 FVD, 25 Dec 2026)")
+    ap.add_argument("--w-tpair", type=float, default=0.0,
+                    help="weight of the TEACHER expression-change loss: each micro-batch is one person, and for every two of its "
+                         "samples from the same camera, L1 between the change of our render and the change of GAGAvatar's render, "
+                         "inside both head masks. A constant colour or style offset from GAGAvatar costs nothing; only motion that "
+                         "differs from GAGAvatar's does, so the real-frame look stays while the amount of motion follows GAGAvatar "
+                         "(RESULTS.md, test1 FVD probe, 26 Dec 2026). Unlike --w-pair, the target change has no tracking mismatch")
+    ap.add_argument("--tpair-pool", type=int, default=1,
+                    help="compare the two changes after averaging over blocks of this many px of the 256 px head crop (8 -> 32x32 "
+                         "cells): coarse motion only, not GAGAvatar's frame-to-frame texture changes. Only cells wholly inside "
+                         "both head masks count. r16 (pool 1, weight 8) mostly chased texture and lost 9 points of validation")
     ap.add_argument("--all-alignments", dest="ecc_only", action="store_false",
                     help="also supervise with real frames whose photometric alignment was rejected")
     args = ap.parse_args()
+    global FULL_SPLAT
+    FULL_SPLAT = args.full_splat
     test = set()
     if (AVA / "test_ids.txt").is_file():         # deleted with ~/ava256 by the admin, 22 Dec 2026
         test = {l.strip().split("--")[-1] for l in (AVA / "test_ids.txt").read_text().splitlines()
@@ -244,10 +282,20 @@ def main():
     vset = vrng.sample(vset, min(args.val_n, len(vset)))
 
     ckpt = torch.load(args.init, map_location="cpu", weights_only=False)
-    model = FastRefiner(FastRefinerConfig(**ckpt["config"]))
-    model.load_state_dict(ckpt.get("ema") or ckpt["model"])
+    from lite.ref_refiner import RefRefiner, build as build_refiner, ref_config
+    model = build_refiner(ckpt)
+    if args.refcond and not isinstance(model, RefRefiner):
+        model = RefRefiner(model, level=args.refcond)
     model = model.to(dev).train()
-    opt = torch.optim.Adam(model.parameters(), lr=args.lr)
+    refcond = isinstance(model, RefRefiner)
+    print("refiner:", type(model).__name__, sum(q.numel() for q in model.parameters()), "params", flush=True)
+    if refcond and args.lr_new:
+        new = [q for n, q in model.named_parameters() if not n.startswith("base.")]
+        old = [q for n, q in model.named_parameters() if n.startswith("base.")]
+        opt = torch.optim.Adam([{"params": old, "lr": args.lr}, {"params": new, "lr": args.lr_new}])
+        print(f"lr {args.lr} for {sum(q.numel() for q in old)} base params, {args.lr_new} for {sum(q.numel() for q in new)} new", flush=True)
+    else:
+        opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.steps)
     scaler = torch.amp.GradScaler()
     vgg = lpips.LPIPS(net="vgg", verbose=False).to(dev).eval()
@@ -264,13 +312,37 @@ def main():
             return torch.cat([r.render_features(move(p.sparse, dev), p.params(s)) for p, s in batch])
         return torch.cat([r.render_features(p.sparse, p.params(s)) for p, s in batch])
 
+    def ref_inputs(batch):
+        """the splat at each item's photo codes and the aligned photo (--refcond); rendered in fp32, outside autocast"""
+        with torch.no_grad(), torch.autocast("cuda", enabled=False):
+            xr = torch.cat([r.render_features(move(p.sparse, dev) if args.avatars_on_cpu else p.sparse, p.refp) for p, _ in batch])
+        return xr, torch.stack([p.photo for p, _ in batch]).to(dev).float()
+
+    def reference(batch):
+        """keys/values of each item's enrolment photo (None without --refcond); differentiable"""
+        return model.reference(*ref_inputs(batch)) if refcond else None
+
+    def dyn_mask(batch, x):
+        """(B,1,512,512) soft mask of where the expression moves the splat, from a second, neutral-expression splat render"""
+        neutral = []
+        for p, s in batch:
+            q = p.params(s)
+            q = dict(q, expression=np.zeros_like(q["expression"]), jaw_pose=np.zeros_like(q["jaw_pose"]),
+                     eye_pose=np.zeros_like(q["eye_pose"]))
+            neutral.append(r.render_features(move(p.sparse, dev) if args.avatars_on_cpu else p.sparse, q))
+        d = (x[:, :3].float() - torch.cat(neutral)[:, :3].float()).abs().amax(1, keepdim=True)
+        m = (d > args.dyn_thr).float()
+        g = args.dyn_grow
+        m = F.max_pool2d(m, 2 * g + 1, 1, g)
+        return F.avg_pool2d(m, 2 * g + 1, 1, g, count_include_pad=False)
+
     @torch.no_grad()
     def validate():
         model.eval()
         rows, hf, col, fulls = [], [], [], []
         for k in range(0, len(vset), 8):
             b = vset[k:k + 8]
-            pred = model(features(b)).float().clamp(0, 1)
+            pred = model(features(b), reference(b)).float().clamp(0, 1) if refcond else model(features(b)).float().clamp(0, 1)
             tg = [p.targets(s) for p, s in b]
             real = torch.stack([t[0] for t in tg]).to(dev)
             mask = torch.stack([t[1] for t in tg]).to(dev)
@@ -331,12 +403,25 @@ def main():
     log = (args.run_dir / "log.jsonl").open("a")
     best = None
     t0 = time.time()
-    run = {"loss": 0.0, "real": 0.0, "teacher": 0.0, "n": 0}
+    run = {"loss": 0.0, "real": 0.0, "teacher": 0.0, "pair": 0.0, "n": 0}
+
+    def draw_like(p, s):
+        """a second sample of person p drawn as draw() would, preferring the same camera and kind (real / teacher-only)"""
+        pool = [x for x in p.samples if x is not s and x["cam"] == s["cam"] and bool(x.get("teacher_only")) == bool(s.get("teacher_only"))]
+        if s.get("ecc") is not None and any(x.get("ecc") is not None for x in pool):    # so the change loss can apply
+            pool = [x for x in pool if x.get("ecc") is not None]
+        return rng.choice(pool) if pool else draw(p)
+
+    def micro_batch(n):
+        if not (args.w_pair or args.w_tpair):
+            return [(p, draw(p)) for p in (pick_person() for _ in range(n))]
+        p = pick_person(); s0 = draw(p)            # one person per micro-batch; each sample still drawn as draw() would
+        return [(p, s0)] + [(p, draw_like(p, s0)) for _ in range(n - 1)]
     for step in range(args.steps + 1):
         if step % args.val_every == 0:
             v = validate()
             all_ = v["0-96"]
-            line = {"step": step, "val": v, "train": {k: run[k] / max(run["n"], 1) for k in ("loss", "real", "teacher")},
+            line = {"step": step, "val": v, "train": {k: run[k] / max(run["n"], 1) for k in ("loss", "real", "teacher", "pair")},
                     "min": round((time.time() - t0) / 60, 1)}
             log.write(json.dumps(line) + "\n"); log.flush()
             print(f"step {step:5d}  " + "  ".join(f"{b}: {x['dists_vs_gaga_pct']:+.1f}%/{x['lpips_vs_gaga_pct']:+.1f}%"
@@ -344,13 +429,15 @@ def main():
                   "".join(f"  {b}: {x['dists_vs_gaga_pct']:+.1f}%/{x['lpips_vs_gaga_pct']:+.1f}%" for b, x in v.items() if b.startswith("group")) +
                   (f"  full LPIPS {v['full']['lpips_vs_gaga_pct']:+.1f}%" if "full" in v else "") + f"  hf x{v['hf_ratio']:.2f} glow {v['glow']} tint {v['tint_rgb_pct']}" + f"  (DISTS/LPIPS vs GAGAvatar) "
                   f"train {line['train']['loss']:.4f}  {line['min']} min", flush=True)
-            run = {"loss": 0.0, "real": 0.0, "teacher": 0.0, "n": 0}
+            run = {"loss": 0.0, "real": 0.0, "teacher": 0.0, "pair": 0.0, "n": 0}
             if args.keep_all or best is None or all_["dists"] < best:
                 is_best = best is None or all_["dists"] < best
                 best = all_["dists"] if is_best else best
                 out = deepcopy(ckpt)
                 out["model"] = {k: v.detach().cpu() for k, v in model.state_dict().items()}
                 out.pop("ema", None)
+                if refcond:
+                    out["refcond"] = ref_config(model)
                 out["meta"] = {**{k: ckpt["meta"].get(k) for k in ("preset",)}, "realft": vars(args) | {
                     "data": [str(x) for x in args.data], "init": str(args.init), "run_dir": str(args.run_dir)},
                     "step": step, "val": v}
@@ -362,18 +449,27 @@ def main():
             break
         opt.zero_grad(set_to_none=True)
         for micro in range(args.accum):       # gradient accumulation: same batch, less memory
-            batch = [(p, draw(p)) for p in (pick_person() for _ in range(args.batch // args.accum))]
+            batch = micro_batch(args.batch // args.accum)
             with torch.no_grad():
                 x = features(batch)
                 tg = [p.targets(s) for p, s in batch]
                 real = torch.stack([t[0] for t in tg]).to(dev)
                 mask = torch.stack([t[1] for t in tg]).to(dev)
                 gaga = torch.stack([t[2] for t in tg]).to(dev)
+            xr = ref_inputs(batch) if refcond else None
             with torch.autocast("cuda", dtype=torch.float16):
-                pred = model(x).float()
+                pred = (model(x, model.reference(*xr)) if refcond else model(x)).float()
             pc = crop(see(pred), [s["box"] for _, s in batch], mask)
             if args.match_colour:
                 real = match_colour(real, crop(gaga, [s["box"] for _, s in batch], mask), mask)
+            if args.dyn_teacher:
+                with torch.no_grad():
+                    mc = crop(dyn_mask(batch, x), [s["box"] for _, s in batch], mask)
+                    real = real * (1 - mc) + crop(gaga, [s["box"] for _, s in batch], mask) * mc
+                    if step == 0 and micro == 0:
+                        dbg = torch.cat([torch.cat([real[i], mc[i].expand(3, -1, -1), pc[i].detach()], 2) for i in range(len(batch))], 1)
+                        cv2.imwrite(str(args.run_dir / "dyn_debug.jpg"), (dbg.permute(1, 2, 0).cpu().numpy()[..., ::-1] * 255).clip(0, 255).astype(np.uint8))
+                        print(f"dyn-teacher: mean masked share of the head crop {float(mc.sum() / mask.sum().clamp(min=1)):.3f}", flush=True)
             # real-frame loss only where the photometric alignment was accepted (prep_realft.py "ecc");
             # silhouette-only alignments are too loose on profiles to supervise pixels with
             w = torch.tensor([1.0 if (s.get("ecc") is not None or not args.ecc_only) else 0.0 for _, s in batch], device=dev)
@@ -397,6 +493,36 @@ def main():
                 p256, g256 = F.interpolate(pred, size=256, mode="area"), F.interpolate(gaga, size=256, mode="area")
             l_teach = vgg(p256 * 2 - 1, g256 * 2 - 1).mean() + args.w_l1 * (p256 - g256).abs().mean()
             loss = l_real + args.w_teacher * l_teach
+            l_pair = torch.zeros((), device=dev)
+            if args.w_pair:
+                terms = []
+                for i in range(len(batch)):
+                    for j in range(i + 1, len(batch)):
+                        (pi, si), (pj, sj) = batch[i], batch[j]
+                        if pi is pj and si["cam"] == sj["cam"] and si is not sj and w[i] > 0 and w[j] > 0 \
+                                and not si.get("teacher_only") and not sj.get("teacher_only"):
+                            k = mask[i] * mask[j]
+                            terms.append(((pc[i] - pc[j]) - (real[i] - real[j])).abs().mul(k).sum() / (3 * k.sum()).clamp(min=1))
+                if terms:
+                    l_pair = torch.stack(terms).mean()
+                    loss = loss + args.w_pair * l_pair
+            if args.w_tpair:
+                gcp = crop(gaga, [s["box"] for _, s in batch], mask)
+                terms = []
+                for i in range(len(batch)):
+                    for j in range(i + 1, len(batch)):
+                        (pi, si), (pj, sj) = batch[i], batch[j]
+                        if pi is pj and si["cam"] == sj["cam"] and si is not sj:
+                            k, dp, dg = mask[i] * mask[j], pc[i] - pc[j], gcp[i] - gcp[j]
+                            if args.tpair_pool > 1:
+                                q = args.tpair_pool
+                                dp, dg = F.avg_pool2d(dp[None], q)[0], F.avg_pool2d(dg[None], q)[0]
+                                k = (F.avg_pool2d(k[None], q)[0] > 0.999).float()
+                            terms.append((dp - dg).abs().mul(k).sum() / (3 * k.sum()).clamp(min=1))
+                if terms:
+                    l_tp = torch.stack(terms).mean()
+                    l_pair = l_pair + l_tp
+                    loss = loss + args.w_tpair * l_tp
             if args.w_hf:
                 e = pred - gaga
                 loss = loss + args.w_hf * (e - lowpass(e)).abs().mean()
@@ -412,7 +538,7 @@ def main():
         scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         scaler.step(opt); scaler.update(); sched.step()
-        run["loss"] += float(loss); run["real"] += float(l_real); run["teacher"] += float(l_teach); run["n"] += 1
+        run["loss"] += float(loss); run["real"] += float(l_real); run["teacher"] += float(l_teach); run["pair"] += float(l_pair); run["n"] += 1
     print(f"TRAIN DONE best val DISTS {best:.4f}", flush=True)
 
 

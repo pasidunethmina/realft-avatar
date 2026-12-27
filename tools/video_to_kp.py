@@ -87,8 +87,9 @@ def track_reference(renderer, rgb):
     present on this machine (third_party/GAGAvatar/gagavatar/libs/
     GAGAvatar_track, with its assets), it was just never exercised. One call
     costs ~60s uncached; GAGAvatarRenderer caches by image hash afterwards."""
-    CACHE.mkdir(parents=True, exist_ok=True)
-    with (CACHE / "gagavatar_track.lock").open("a") as lock:
+    cache = Path(renderer.cfg.track_cache or CACHE / "gagavatar_track.pt")
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with cache.with_suffix(".lock").open("a") as lock:        # one lock per cache file
         fcntl.flock(lock, fcntl.LOCK_EX)
         tracked, dt, cached = renderer.track(rgb)
     print(f"  tracked the reference image in {dt:.1f}s"
@@ -167,6 +168,9 @@ def main():
     ap.add_argument("--save-real-lips", action="store_true",
                     help="save source inner-lip landmarks in pixel coordinates for real-video training")
     ap.add_argument("--max-frames", type=int, default=0)
+    ap.add_argument("--track-cache", type=Path, default=CACHE / "gagavatar_track.pt",
+                    help="GAGAvatar_track cache file (default: the shared one, now ~2 GB and loaded/saved whole on "
+                         "every call; give a per-video file to skip that)")
     ap.add_argument("--map", default=MAP)
     ap.add_argument("--ablation-blur", type=float, default=0.,
                     help="Gaussian sigma in source pixels for an ablation tracking stress test")
@@ -341,7 +345,7 @@ def main():
               np.percentile(correction_ms, (50, 95)).round(3))
 
     # ---- FLAME -> keypoints, the same path tools/gaga_keypoints.py takes ----
-    r = GAGAvatarRenderer(device=args.device, fp16=True, track_cache=CACHE / "gagavatar_track.pt")
+    r = GAGAvatarRenderer(device=args.device, fp16=True, track_cache=args.track_cache)
     r.load()
     dev = r.device
     if args.track_ref:

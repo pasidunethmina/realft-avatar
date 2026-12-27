@@ -175,6 +175,7 @@ def main():
     arms = args.arms.split(",")
     M = Models("cuda:0")
     per = {}                                              # per[arm][metric] = list over speakers
+    frames1 = {}                                          # one bench only: per-frame values, for a block bootstrap
     names = []
     for b in sorted(args.benches):
         h = score_bench(b, arms, args.frames, M)
@@ -186,20 +187,33 @@ def main():
                 xs = [h["arms"][a][i].get(m) for i in common]
                 xs = [x for x in xs if x is not None]
                 per.setdefault(a, {}).setdefault(m, []).append(float(np.mean(xs)) if xs else np.nan)
+                frames1.setdefault(a, {})[m] = [h["arms"][a][i].get(m) for i in sorted(common, key=int)]
     rng = np.random.default_rng(0)
     print(f"\n{len(names)} speakers; mean over speakers (paper style). AED/APD are EMICA-based, not the papers' scale.")
     print(f"{'arm':14s} " + " ".join(f"{m.upper()+('↑' if m in HIGHER else '↓'):>8s}" for m in METRICS))
     for a in arms:
         print(f"{a:14s} " + " ".join(f"{np.nanmean(per[a][m]):8.4f}" for m in METRICS))
-    print(f"\n% vs {args.base} (negative = lower), [95% CI over speakers]; 'better' = better for that metric's direction")
+    one = len(names) == 1
+    print(f"\n% vs {args.base} (negative = lower), [95% CI " + ("by bootstrap over blocks of 16 consecutive frames: one clip, "
+          "says how stable the number is within that clip only" if one else "over speakers") + "]; 'better' = better for that metric's direction")
     out = {"speakers": names, "per_speaker": per, "vs_base": {}}
     for a in arms:
         if a == args.base:
             continue
         row = []
         for m in METRICS:
-            X, Y = np.array(per[a][m]), np.array(per[args.base][m]); ok = ~(np.isnan(X) | np.isnan(Y)); X, Y = X[ok], Y[ok]
-            boot = [100 * (X[s].mean() / Y[s].mean() - 1) for s in (rng.choice(len(X), len(X)) for _ in range(4000))]
+            if one:   # 26 Dec 2026: a bootstrap over one speaker is degenerate (CI = the point); resample 16-frame blocks instead
+                pr = [(x, y) for x, y in zip(frames1[a][m], frames1[args.base][m]) if x is not None and y is not None]
+                X, Y = np.array([q[0] for q in pr], float), np.array([q[1] for q in pr], float)
+                nb = max(len(X) // 16, 1)
+                blocks = [np.arange(i * 16, min((i + 1) * 16, len(X))) for i in range(nb)]
+                boot = []
+                for _ in range(4000):
+                    idx = np.concatenate([blocks[j] for j in rng.choice(nb, nb)])
+                    boot.append(100 * (X[idx].mean() / Y[idx].mean() - 1))
+            else:
+                X, Y = np.array(per[a][m]), np.array(per[args.base][m]); ok = ~(np.isnan(X) | np.isnan(Y)); X, Y = X[ok], Y[ok]
+                boot = [100 * (X[s].mean() / Y[s].mean() - 1) for s in (rng.choice(len(X), len(X)) for _ in range(4000))]
             v, (lo, hi) = 100 * (X.mean() / Y.mean() - 1), np.percentile(boot, [2.5, 97.5])
             good = (lo > 0) if m in HIGHER else (hi < 0); bad = (hi < 0) if m in HIGHER else (lo > 0)
             row.append(f"{m} {v:+.1f}[{lo:+.1f},{hi:+.1f}]{' better' if good else (' worse' if bad else ' ns')}")

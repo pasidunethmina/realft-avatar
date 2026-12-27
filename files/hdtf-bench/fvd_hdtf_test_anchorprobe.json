@@ -1,0 +1,147 @@
+{
+ "benches": [
+  "/home/pasindu/hdtf_bench/BobCasey",
+  "/home/pasindu/hdtf_bench/BrianSchatz",
+  "/home/pasindu/hdtf_bench/ChrisMurphy",
+  "/home/pasindu/hdtf_bench/CoryGardner",
+  "/home/pasindu/hdtf_bench/DickDurbin",
+  "/home/pasindu/hdtf_bench/HaleyStevens",
+  "/home/pasindu/hdtf_bench/JebHensarling",
+  "/home/pasindu/hdtf_bench/JeffMerkley",
+  "/home/pasindu/hdtf_bench/JohnYarmuth",
+  "/home/pasindu/hdtf_bench/LucilleRoybal-Allard",
+  "/home/pasindu/hdtf_bench/MattCartwright",
+  "/home/pasindu/hdtf_bench/PaulRyan",
+  "/home/pasindu/hdtf_bench/Radio23",
+  "/home/pasindu/hdtf_bench/Radio26",
+  "/home/pasindu/hdtf_bench/Radio37",
+  "/home/pasindu/hdtf_bench/Radio43",
+  "/home/pasindu/hdtf_bench/Radio5",
+  "/home/pasindu/hdtf_bench/RichardNeal",
+  "/home/pasindu/hdtf_bench/SeanCasten",
+  "/home/pasindu/hdtf_bench/ShelleyMooreCapito"
+ ],
+ "window": 16,
+ "fvd": {
+  "rows": 830,
+  "ci_unit": "benches (people)",
+  "arms": {
+   "gagavatar": {
+    "value": 66.94614166308963,
+    "ci": [
+     61.84226072917568,
+     109.22434254821
+    ]
+   },
+   "semface": {
+    "value": 78.68153137224101,
+    "ci": [
+     69.96144414472408,
+     126.18698510100822
+    ],
+    "pct_vs_base": 17.529598297405123,
+    "pct_ci": [
+     0.0885453476124898,
+     33.8356973931007
+    ]
+   },
+   "ours_r10": {
+    "value": 97.69238127142984,
+    "ci": [
+     82.03700902270164,
+     150.27098733037587
+    ],
+    "pct_vs_base": 45.92682840942865,
+    "pct_ci": [
+     16.984736402385142,
+     57.59529216039308
+    ]
+   },
+   "ours_r10s": {
+    "value": 97.59211804352111,
+    "ci": [
+     81.98011385940771,
+     150.28648564988288
+    ],
+    "pct_vs_base": 45.77706140954194,
+    "pct_ci": [
+     16.851712939636588,
+     57.43214140162315
+    ]
+   },
+   "ours_r10g": {
+    "value": 97.70879328705854,
+    "ci": [
+     82.04641166566392,
+     150.2939144608749
+    ],
+    "pct_vs_base": 45.95134366187039,
+    "pct_ci": [
+     17.02303268121227,
+     57.597478698115886
+    ]
+   }
+  }
+ },
+ "fid": {
+  "rows": 13423,
+  "ci_unit": "benches (people)",
+  "arms": {
+   "gagavatar": {
+    "value": 20.08369378253299,
+    "ci": [
+     18.499794281876703,
+     28.09037503255335
+    ]
+   },
+   "semface": {
+    "value": 26.210708940324054,
+    "ci": [
+     24.218067794648558,
+     34.768967729482355
+    ],
+    "pct_vs_base": 30.507411754703195,
+    "pct_ci": [
+     20.456239494854636,
+     38.21608980320574
+    ]
+   },
+   "ours_r10": {
+    "value": 22.57720091323,
+    "ci": [
+     20.77544048623074,
+     30.370570730046925
+    ],
+    "pct_vs_base": 12.415580309562579,
+    "pct_ci": [
+     3.9914113883935833,
+     22.920455309280012
+    ]
+   },
+   "ours_r10s": {
+    "value": 22.579559961756758,
+    "ci": [
+     20.774858807878996,
+     30.373089953092286
+    ],
+    "pct_vs_base": 12.427326398465866,
+    "pct_ci": [
+     3.976910275938794,
+     22.92813021532482
+    ]
+   },
+   "ours_r10g": {
+    "value": 22.578805043988396,
+    "ci": [
+     20.7755219567788,
+     30.36956013514323
+    ],
+    "pct_vs_base": 12.4235675392812,
+    "pct_ci": [
+     3.988617021012223,
+     22.947587182759857
+    ]
+   }
+  }
+ }
+}

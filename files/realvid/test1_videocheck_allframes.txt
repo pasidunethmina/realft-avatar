@@ -1,0 +1,11 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+clip.mp4: scored 443 of 443 frames (face found in all)
+% vs GAGAvatar, DISTS / LPIPS [95% CI, block bootstrap over time]
+|yaw|  0-10  n=443
+   ours_r10  +0.0 [ -1.9, +1.8] /  -5.6 [ -8.4, -2.4]
+   ours_r9  -0.9 [ -3.2, +1.5] /  -4.3 [ -7.1, -1.0]
+   semface +15.5 [+14.6,+16.6] / +16.5 [+14.8,+18.5]
+|yaw|  0-90  n=443
+   ours_r10  +0.0 [ -1.8, +1.9] /  -5.6 [ -8.4, -2.5]
+   ours_r9  -0.9 [ -3.3, +1.5] /  -4.3 [ -7.1, -1.2]
+   semface +15.5 [+14.5,+16.5] / +16.5 [+14.8,+18.5]

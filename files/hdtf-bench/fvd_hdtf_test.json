@@ -1,0 +1,72 @@
+{
+ "benches": [
+  "/home/pasindu/hdtf_bench/BobCasey",
+  "/home/pasindu/hdtf_bench/BrianSchatz",
+  "/home/pasindu/hdtf_bench/ChrisMurphy",
+  "/home/pasindu/hdtf_bench/CoryGardner",
+  "/home/pasindu/hdtf_bench/DickDurbin",
+  "/home/pasindu/hdtf_bench/HaleyStevens",
+  "/home/pasindu/hdtf_bench/JebHensarling",
+  "/home/pasindu/hdtf_bench/JeffMerkley",
+  "/home/pasindu/hdtf_bench/JohnYarmuth",
+  "/home/pasindu/hdtf_bench/LucilleRoybal-Allard",
+  "/home/pasindu/hdtf_bench/MattCartwright",
+  "/home/pasindu/hdtf_bench/PaulRyan",
+  "/home/pasindu/hdtf_bench/Radio23",
+  "/home/pasindu/hdtf_bench/Radio26",
+  "/home/pasindu/hdtf_bench/Radio37",
+  "/home/pasindu/hdtf_bench/Radio43",
+  "/home/pasindu/hdtf_bench/Radio5",
+  "/home/pasindu/hdtf_bench/RichardNeal",
+  "/home/pasindu/hdtf_bench/SeanCasten",
+  "/home/pasindu/hdtf_bench/ShelleyMooreCapito"
+ ],
+ "windows": 830,
+ "window": 16,
+ "ci_unit": "benches (people)",
+ "arms": {
+  "gagavatar": {
+   "fvd": 66.9461609499159,
+   "ci": [
+    61.842273909506886,
+    109.2243834761082
+   ]
+  },
+  "semface": {
+   "fvd": 78.68153073858969,
+   "ci": [
+    69.9614461940729,
+    126.18698878161311
+   ],
+   "pct_vs_base": 17.52956349125576,
+   "pct_ci": [
+    0.08851347320361805,
+    33.83565127337693
+   ]
+  },
+  "ours_r9": {
+   "fvd": 94.08539919913574,
+   "ci": [
+    78.88929690453078,
+    143.42858650127928
+   ],
+   "pct_vs_base": 40.53890150552974,
+   "pct_ci": [
+    10.016692094903329,
+    53.483308173766424
+   ]
+  },
+  "ours_r10": {
+   "fvd": 97.69238224626571,
+   "ci": [
+    82.03700281422567,
+    150.27100784273554
+   ],
+   "pct_vs_base": 45.926787824849,
+   "pct_ci": [
+    16.98471244125418,
+    57.59526059997996
+   ]
+  }
+ }
+}

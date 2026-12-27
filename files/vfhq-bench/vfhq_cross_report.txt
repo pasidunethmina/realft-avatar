@@ -1,0 +1,226 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798211255.531675  614976 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798211255.618516  614976 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798211255.708560  615018 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798211255.722096  614979 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798211255.759309  614990 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798211255.775667  615025 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798211255.817790  615036 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798211255.881653  615027 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+  Clip_-1Jouc19Ixo_P0_C1_F4196-4320__Clip_1L2d-mQA-Gc_P0_C0_F5084-5295 gagavatar: 49 frames
+  Clip_-1Jouc19Ixo_P0_C1_F4196-4320__Clip_1L2d-mQA-Gc_P0_C0_F5084-5295 semface: 49 frames
+  Clip_-1Jouc19Ixo_P0_C1_F4196-4320__Clip_1L2d-mQA-Gc_P0_C0_F5084-5295 ours_r9: 49 frames
+  Clip_-1Jouc19Ixo_P0_C1_F4196-4320__Clip_1L2d-mQA-Gc_P0_C0_F5084-5295 ours_r10: 49 frames
+  Clip_1L2d-mQA-Gc_P0_C0_F5084-5295__Clip_1qf8dZpLED0_P2_C1_F5731-5855 gagavatar: 49 frames
+  Clip_1L2d-mQA-Gc_P0_C0_F5084-5295__Clip_1qf8dZpLED0_P2_C1_F5731-5855 semface: 49 frames
+  Clip_1L2d-mQA-Gc_P0_C0_F5084-5295__Clip_1qf8dZpLED0_P2_C1_F5731-5855 ours_r9: 49 frames
+  Clip_1L2d-mQA-Gc_P0_C0_F5084-5295__Clip_1qf8dZpLED0_P2_C1_F5731-5855 ours_r10: 49 frames
+  Clip_1qf8dZpLED0_P2_C1_F5731-5855__Clip_2W7Bk7EcRMg_P0_C1_F3663-3770 gagavatar: 49 frames
+  Clip_1qf8dZpLED0_P2_C1_F5731-5855__Clip_2W7Bk7EcRMg_P0_C1_F3663-3770 semface: 49 frames
+  Clip_1qf8dZpLED0_P2_C1_F5731-5855__Clip_2W7Bk7EcRMg_P0_C1_F3663-3770 ours_r9: 49 frames
+  Clip_1qf8dZpLED0_P2_C1_F5731-5855__Clip_2W7Bk7EcRMg_P0_C1_F3663-3770 ours_r10: 49 frames
+  Clip_2W7Bk7EcRMg_P0_C1_F3663-3770__Clip_3M1fHfKenTM_P0_C0_F5239-5350 gagavatar: 49 frames
+  Clip_2W7Bk7EcRMg_P0_C1_F3663-3770__Clip_3M1fHfKenTM_P0_C0_F5239-5350 semface: 49 frames
+  Clip_2W7Bk7EcRMg_P0_C1_F3663-3770__Clip_3M1fHfKenTM_P0_C0_F5239-5350 ours_r9: 49 frames
+  Clip_2W7Bk7EcRMg_P0_C1_F3663-3770__Clip_3M1fHfKenTM_P0_C0_F5239-5350 ours_r10: 49 frames
+  Clip_3M1fHfKenTM_P0_C0_F5239-5350__Clip_5FRSvDOczJ8_P0_C0_F302-415 gagavatar: 49 frames
+  Clip_3M1fHfKenTM_P0_C0_F5239-5350__Clip_5FRSvDOczJ8_P0_C0_F302-415 semface: 49 frames
+  Clip_3M1fHfKenTM_P0_C0_F5239-5350__Clip_5FRSvDOczJ8_P0_C0_F302-415 ours_r9: 49 frames
+  Clip_3M1fHfKenTM_P0_C0_F5239-5350__Clip_5FRSvDOczJ8_P0_C0_F302-415 ours_r10: 49 frames
+  Clip_5FRSvDOczJ8_P0_C0_F302-415__Clip_6SNHQfBQ6yk_P0_C1_F22194-22322 gagavatar: 49 frames
+  Clip_5FRSvDOczJ8_P0_C0_F302-415__Clip_6SNHQfBQ6yk_P0_C1_F22194-22322 semface: 49 frames
+  Clip_5FRSvDOczJ8_P0_C0_F302-415__Clip_6SNHQfBQ6yk_P0_C1_F22194-22322 ours_r9: 49 frames
+  Clip_5FRSvDOczJ8_P0_C0_F302-415__Clip_6SNHQfBQ6yk_P0_C1_F22194-22322 ours_r10: 49 frames
+  Clip_6SNHQfBQ6yk_P0_C1_F22194-22322__Clip_6fU_dX14pk0_P1_C0_F3670-3774 gagavatar: 49 frames
+  Clip_6SNHQfBQ6yk_P0_C1_F22194-22322__Clip_6fU_dX14pk0_P1_C0_F3670-3774 semface: 49 frames
+  Clip_6SNHQfBQ6yk_P0_C1_F22194-22322__Clip_6fU_dX14pk0_P1_C0_F3670-3774 ours_r9: 49 frames
+  Clip_6SNHQfBQ6yk_P0_C1_F22194-22322__Clip_6fU_dX14pk0_P1_C0_F3670-3774 ours_r10: 49 frames
+  Clip_6fU_dX14pk0_P1_C0_F3670-3774__Clip_7ktK5y0qlKk_P0_C0_F501-619 gagavatar: 49 frames
+  Clip_6fU_dX14pk0_P1_C0_F3670-3774__Clip_7ktK5y0qlKk_P0_C0_F501-619 semface: 49 frames
+  Clip_6fU_dX14pk0_P1_C0_F3670-3774__Clip_7ktK5y0qlKk_P0_C0_F501-619 ours_r9: 49 frames
+  Clip_6fU_dX14pk0_P1_C0_F3670-3774__Clip_7ktK5y0qlKk_P0_C0_F501-619 ours_r10: 49 frames
+  Clip_7ktK5y0qlKk_P0_C0_F501-619__Clip_88B87CPb6qo_P0_C0_F10741-10848 gagavatar: 49 frames
+  Clip_7ktK5y0qlKk_P0_C0_F501-619__Clip_88B87CPb6qo_P0_C0_F10741-10848 semface: 49 frames
+  Clip_7ktK5y0qlKk_P0_C0_F501-619__Clip_88B87CPb6qo_P0_C0_F10741-10848 ours_r9: 49 frames
+  Clip_7ktK5y0qlKk_P0_C0_F501-619__Clip_88B87CPb6qo_P0_C0_F10741-10848 ours_r10: 49 frames
+  Clip_88B87CPb6qo_P0_C0_F10741-10848__Clip_8vcxTHoDadk_P3_C0_F27918-28036 gagavatar: 49 frames
+  Clip_88B87CPb6qo_P0_C0_F10741-10848__Clip_8vcxTHoDadk_P3_C0_F27918-28036 semface: 49 frames
+  Clip_88B87CPb6qo_P0_C0_F10741-10848__Clip_8vcxTHoDadk_P3_C0_F27918-28036 ours_r9: 49 frames
+  Clip_88B87CPb6qo_P0_C0_F10741-10848__Clip_8vcxTHoDadk_P3_C0_F27918-28036 ours_r10: 49 frames
+  Clip_8vcxTHoDadk_P3_C0_F27918-28036__Clip_AuI55Kk5tgw_P0_C1_F3481-3760 gagavatar: 49 frames
+  Clip_8vcxTHoDadk_P3_C0_F27918-28036__Clip_AuI55Kk5tgw_P0_C1_F3481-3760 semface: 49 frames
+  Clip_8vcxTHoDadk_P3_C0_F27918-28036__Clip_AuI55Kk5tgw_P0_C1_F3481-3760 ours_r9: 49 frames
+  Clip_8vcxTHoDadk_P3_C0_F27918-28036__Clip_AuI55Kk5tgw_P0_C1_F3481-3760 ours_r10: 49 frames
+  Clip_AuI55Kk5tgw_P0_C1_F3481-3760__Clip_D4BdpI6h1As_P1_C0_F809-925 gagavatar: 49 frames
+  Clip_AuI55Kk5tgw_P0_C1_F3481-3760__Clip_D4BdpI6h1As_P1_C0_F809-925 semface: 49 frames
+  Clip_AuI55Kk5tgw_P0_C1_F3481-3760__Clip_D4BdpI6h1As_P1_C0_F809-925 ours_r9: 49 frames
+  Clip_AuI55Kk5tgw_P0_C1_F3481-3760__Clip_D4BdpI6h1As_P1_C0_F809-925 ours_r10: 49 frames
+  Clip_D4BdpI6h1As_P1_C0_F809-925__Clip_DrjdXDaPHgk_P0_C2_F1009-1110 gagavatar: 49 frames
+  Clip_D4BdpI6h1As_P1_C0_F809-925__Clip_DrjdXDaPHgk_P0_C2_F1009-1110 semface: 49 frames
+  Clip_D4BdpI6h1As_P1_C0_F809-925__Clip_DrjdXDaPHgk_P0_C2_F1009-1110 ours_r9: 49 frames
+  Clip_D4BdpI6h1As_P1_C0_F809-925__Clip_DrjdXDaPHgk_P0_C2_F1009-1110 ours_r10: 49 frames
+  Clip_DrjdXDaPHgk_P0_C2_F1009-1110__Clip_G0DGRma_p48_P0_C0_F11208-11383 gagavatar: 49 frames
+  Clip_DrjdXDaPHgk_P0_C2_F1009-1110__Clip_G0DGRma_p48_P0_C0_F11208-11383 semface: 49 frames
+  Clip_DrjdXDaPHgk_P0_C2_F1009-1110__Clip_G0DGRma_p48_P0_C0_F11208-11383 ours_r9: 49 frames
+  Clip_DrjdXDaPHgk_P0_C2_F1009-1110__Clip_G0DGRma_p48_P0_C0_F11208-11383 ours_r10: 49 frames
+  Clip_G0DGRma_p48_P0_C0_F11208-11383__Clip_JSzFNdp7ruw_P1_C1_F18304-18430 gagavatar: 49 frames
+  Clip_G0DGRma_p48_P0_C0_F11208-11383__Clip_JSzFNdp7ruw_P1_C1_F18304-18430 semface: 49 frames
+  Clip_G0DGRma_p48_P0_C0_F11208-11383__Clip_JSzFNdp7ruw_P1_C1_F18304-18430 ours_r9: 49 frames
+  Clip_G0DGRma_p48_P0_C0_F11208-11383__Clip_JSzFNdp7ruw_P1_C1_F18304-18430 ours_r10: 49 frames
+  Clip_JSzFNdp7ruw_P1_C1_F18304-18430__Clip_KSF3tPr9zAk_P0_C2_F8769-8880 gagavatar: 49 frames
+  Clip_JSzFNdp7ruw_P1_C1_F18304-18430__Clip_KSF3tPr9zAk_P0_C2_F8769-8880 semface: 49 frames
+  Clip_JSzFNdp7ruw_P1_C1_F18304-18430__Clip_KSF3tPr9zAk_P0_C2_F8769-8880 ours_r9: 49 frames
+  Clip_JSzFNdp7ruw_P1_C1_F18304-18430__Clip_KSF3tPr9zAk_P0_C2_F8769-8880 ours_r10: 49 frames
+  Clip_KSF3tPr9zAk_P0_C2_F8769-8880__Clip_NZpbTldv8Rk_P2_C0_F34338-34466 gagavatar: 49 frames
+  Clip_KSF3tPr9zAk_P0_C2_F8769-8880__Clip_NZpbTldv8Rk_P2_C0_F34338-34466 semface: 49 frames
+  Clip_KSF3tPr9zAk_P0_C2_F8769-8880__Clip_NZpbTldv8Rk_P2_C0_F34338-34466 ours_r9: 49 frames
+  Clip_KSF3tPr9zAk_P0_C2_F8769-8880__Clip_NZpbTldv8Rk_P2_C0_F34338-34466 ours_r10: 49 frames
+  Clip_NZpbTldv8Rk_P2_C0_F34338-34466__Clip_RUcLuQ17UV8_P0_C1_F29582-29745 gagavatar: 49 frames
+  Clip_NZpbTldv8Rk_P2_C0_F34338-34466__Clip_RUcLuQ17UV8_P0_C1_F29582-29745 semface: 49 frames
+  Clip_NZpbTldv8Rk_P2_C0_F34338-34466__Clip_RUcLuQ17UV8_P0_C1_F29582-29745 ours_r9: 49 frames
+  Clip_NZpbTldv8Rk_P2_C0_F34338-34466__Clip_RUcLuQ17UV8_P0_C1_F29582-29745 ours_r10: 49 frames
+  Clip_RUcLuQ17UV8_P0_C1_F29582-29745__Clip_RfHY644z7aI_P0_C1_F2537-2828 gagavatar: 49 frames
+  Clip_RUcLuQ17UV8_P0_C1_F29582-29745__Clip_RfHY644z7aI_P0_C1_F2537-2828 semface: 49 frames
+  Clip_RUcLuQ17UV8_P0_C1_F29582-29745__Clip_RfHY644z7aI_P0_C1_F2537-2828 ours_r9: 49 frames
+  Clip_RUcLuQ17UV8_P0_C1_F29582-29745__Clip_RfHY644z7aI_P0_C1_F2537-2828 ours_r10: 49 frames
+  Clip_RfHY644z7aI_P0_C1_F2537-2828__Clip_VjvX4tzzlbo_P2_C0_F5669-5935 gagavatar: 49 frames
+  Clip_RfHY644z7aI_P0_C1_F2537-2828__Clip_VjvX4tzzlbo_P2_C0_F5669-5935 semface: 49 frames
+  Clip_RfHY644z7aI_P0_C1_F2537-2828__Clip_VjvX4tzzlbo_P2_C0_F5669-5935 ours_r9: 49 frames
+  Clip_RfHY644z7aI_P0_C1_F2537-2828__Clip_VjvX4tzzlbo_P2_C0_F5669-5935 ours_r10: 49 frames
+  Clip_VjvX4tzzlbo_P2_C0_F5669-5935__Clip_WDN72QkW5KQ_P3_C0_F95232-95342 gagavatar: 49 frames
+  Clip_VjvX4tzzlbo_P2_C0_F5669-5935__Clip_WDN72QkW5KQ_P3_C0_F95232-95342 semface: 49 frames
+  Clip_VjvX4tzzlbo_P2_C0_F5669-5935__Clip_WDN72QkW5KQ_P3_C0_F95232-95342 ours_r9: 49 frames
+  Clip_VjvX4tzzlbo_P2_C0_F5669-5935__Clip_WDN72QkW5KQ_P3_C0_F95232-95342 ours_r10: 49 frames
+  Clip_WDN72QkW5KQ_P3_C0_F95232-95342__Clip_Y-Mi5-dACwA_P0_C2_F26876-27075 gagavatar: 49 frames
+  Clip_WDN72QkW5KQ_P3_C0_F95232-95342__Clip_Y-Mi5-dACwA_P0_C2_F26876-27075 semface: 49 frames
+  Clip_WDN72QkW5KQ_P3_C0_F95232-95342__Clip_Y-Mi5-dACwA_P0_C2_F26876-27075 ours_r9: 49 frames
+  Clip_WDN72QkW5KQ_P3_C0_F95232-95342__Clip_Y-Mi5-dACwA_P0_C2_F26876-27075 ours_r10: 49 frames
+  Clip_Y-Mi5-dACwA_P0_C2_F26876-27075__Clip__HebIzK_LP4_P2_C1_F16589-16715 gagavatar: 49 frames
+  Clip_Y-Mi5-dACwA_P0_C2_F26876-27075__Clip__HebIzK_LP4_P2_C1_F16589-16715 semface: 49 frames
+  Clip_Y-Mi5-dACwA_P0_C2_F26876-27075__Clip__HebIzK_LP4_P2_C1_F16589-16715 ours_r9: 49 frames
+  Clip_Y-Mi5-dACwA_P0_C2_F26876-27075__Clip__HebIzK_LP4_P2_C1_F16589-16715 ours_r10: 49 frames
+  Clip__HebIzK_LP4_P2_C1_F16589-16715__Clip_floa2dStBxA_P2_C1_F5423-5539 gagavatar: 49 frames
+  Clip__HebIzK_LP4_P2_C1_F16589-16715__Clip_floa2dStBxA_P2_C1_F5423-5539 semface: 49 frames
+  Clip__HebIzK_LP4_P2_C1_F16589-16715__Clip_floa2dStBxA_P2_C1_F5423-5539 ours_r9: 49 frames
+  Clip__HebIzK_LP4_P2_C1_F16589-16715__Clip_floa2dStBxA_P2_C1_F5423-5539 ours_r10: 49 frames
+  Clip_floa2dStBxA_P2_C1_F5423-5539__Clip_g7Dd3DFXE9I_P0_C0_F8141-8266 gagavatar: 49 frames
+  Clip_floa2dStBxA_P2_C1_F5423-5539__Clip_g7Dd3DFXE9I_P0_C0_F8141-8266 semface: 49 frames
+  Clip_floa2dStBxA_P2_C1_F5423-5539__Clip_g7Dd3DFXE9I_P0_C0_F8141-8266 ours_r9: 49 frames
+  Clip_floa2dStBxA_P2_C1_F5423-5539__Clip_g7Dd3DFXE9I_P0_C0_F8141-8266 ours_r10: 49 frames
+  Clip_g7Dd3DFXE9I_P0_C0_F8141-8266__Clip_gsHu2fb3aj0_P0_C0_F17563-17742 gagavatar: 49 frames
+  Clip_g7Dd3DFXE9I_P0_C0_F8141-8266__Clip_gsHu2fb3aj0_P0_C0_F17563-17742 semface: 49 frames
+  Clip_g7Dd3DFXE9I_P0_C0_F8141-8266__Clip_gsHu2fb3aj0_P0_C0_F17563-17742 ours_r9: 49 frames
+  Clip_g7Dd3DFXE9I_P0_C0_F8141-8266__Clip_gsHu2fb3aj0_P0_C0_F17563-17742 ours_r10: 49 frames
+  Clip_gsHu2fb3aj0_P0_C0_F17563-17742__Clip_iXkIoBhIoTI_P0_C2_F10574-10683 gagavatar: 49 frames
+  Clip_gsHu2fb3aj0_P0_C0_F17563-17742__Clip_iXkIoBhIoTI_P0_C2_F10574-10683 semface: 49 frames
+  Clip_gsHu2fb3aj0_P0_C0_F17563-17742__Clip_iXkIoBhIoTI_P0_C2_F10574-10683 ours_r9: 49 frames
+  Clip_gsHu2fb3aj0_P0_C0_F17563-17742__Clip_iXkIoBhIoTI_P0_C2_F10574-10683 ours_r10: 49 frames
+  Clip_iXkIoBhIoTI_P0_C2_F10574-10683__Clip_ka64cyDltpI_P0_C2_F2883-3062 gagavatar: 49 frames
+  Clip_iXkIoBhIoTI_P0_C2_F10574-10683__Clip_ka64cyDltpI_P0_C2_F2883-3062 semface: 49 frames
+  Clip_iXkIoBhIoTI_P0_C2_F10574-10683__Clip_ka64cyDltpI_P0_C2_F2883-3062 ours_r9: 49 frames
+  Clip_iXkIoBhIoTI_P0_C2_F10574-10683__Clip_ka64cyDltpI_P0_C2_F2883-3062 ours_r10: 49 frames
+  Clip_ka64cyDltpI_P0_C2_F2883-3062__Clip_l30AYDH4IR0_P0_C0_F832-966 gagavatar: 49 frames
+  Clip_ka64cyDltpI_P0_C2_F2883-3062__Clip_l30AYDH4IR0_P0_C0_F832-966 semface: 49 frames
+  Clip_ka64cyDltpI_P0_C2_F2883-3062__Clip_l30AYDH4IR0_P0_C0_F832-966 ours_r9: 49 frames
+  Clip_ka64cyDltpI_P0_C2_F2883-3062__Clip_l30AYDH4IR0_P0_C0_F832-966 ours_r10: 49 frames
+  Clip_l30AYDH4IR0_P0_C0_F832-966__Clip_luUVGQKCglM_P0_C1_F4387-4513 gagavatar: 49 frames
+  Clip_l30AYDH4IR0_P0_C0_F832-966__Clip_luUVGQKCglM_P0_C1_F4387-4513 semface: 49 frames
+  Clip_l30AYDH4IR0_P0_C0_F832-966__Clip_luUVGQKCglM_P0_C1_F4387-4513 ours_r9: 49 frames
+  Clip_l30AYDH4IR0_P0_C0_F832-966__Clip_luUVGQKCglM_P0_C1_F4387-4513 ours_r10: 49 frames
+  Clip_luUVGQKCglM_P0_C1_F4387-4513__Clip_mLtmeRnjoyA_P1_C1_F73150-73337 gagavatar: 49 frames
+  Clip_luUVGQKCglM_P0_C1_F4387-4513__Clip_mLtmeRnjoyA_P1_C1_F73150-73337 semface: 49 frames
+  Clip_luUVGQKCglM_P0_C1_F4387-4513__Clip_mLtmeRnjoyA_P1_C1_F73150-73337 ours_r9: 49 frames
+  Clip_luUVGQKCglM_P0_C1_F4387-4513__Clip_mLtmeRnjoyA_P1_C1_F73150-73337 ours_r10: 49 frames
+  Clip_mLtmeRnjoyA_P1_C1_F73150-73337__Clip_miRoh8eMVkw_P0_C0_F3323-3463 gagavatar: 49 frames
+  Clip_mLtmeRnjoyA_P1_C1_F73150-73337__Clip_miRoh8eMVkw_P0_C0_F3323-3463 semface: 49 frames
+  Clip_mLtmeRnjoyA_P1_C1_F73150-73337__Clip_miRoh8eMVkw_P0_C0_F3323-3463 ours_r9: 49 frames
+  Clip_mLtmeRnjoyA_P1_C1_F73150-73337__Clip_miRoh8eMVkw_P0_C0_F3323-3463 ours_r10: 49 frames
+  Clip_miRoh8eMVkw_P0_C0_F3323-3463__Clip_nxMHEN-lqqY_P0_C1_F805-936 gagavatar: 49 frames
+  Clip_miRoh8eMVkw_P0_C0_F3323-3463__Clip_nxMHEN-lqqY_P0_C1_F805-936 semface: 49 frames
+  Clip_miRoh8eMVkw_P0_C0_F3323-3463__Clip_nxMHEN-lqqY_P0_C1_F805-936 ours_r9: 49 frames
+  Clip_miRoh8eMVkw_P0_C0_F3323-3463__Clip_nxMHEN-lqqY_P0_C1_F805-936 ours_r10: 49 frames
+  Clip_nxMHEN-lqqY_P0_C1_F805-936__Clip_o8-8YWCDJt0_P0_C0_F5209-5360 gagavatar: 49 frames
+  Clip_nxMHEN-lqqY_P0_C1_F805-936__Clip_o8-8YWCDJt0_P0_C0_F5209-5360 semface: 49 frames
+  Clip_nxMHEN-lqqY_P0_C1_F805-936__Clip_o8-8YWCDJt0_P0_C0_F5209-5360 ours_r9: 49 frames
+  Clip_nxMHEN-lqqY_P0_C1_F805-936__Clip_o8-8YWCDJt0_P0_C0_F5209-5360 ours_r10: 49 frames
+  Clip_o8-8YWCDJt0_P0_C0_F5209-5360__Clip_oVkChb9DyoA_P0_C0_F5884-6070 gagavatar: 49 frames
+  Clip_o8-8YWCDJt0_P0_C0_F5209-5360__Clip_oVkChb9DyoA_P0_C0_F5884-6070 semface: 49 frames
+  Clip_o8-8YWCDJt0_P0_C0_F5209-5360__Clip_oVkChb9DyoA_P0_C0_F5884-6070 ours_r9: 49 frames
+  Clip_o8-8YWCDJt0_P0_C0_F5209-5360__Clip_oVkChb9DyoA_P0_C0_F5884-6070 ours_r10: 49 frames
+  Clip_oVkChb9DyoA_P0_C0_F5884-6070__Clip_okx7B5ggBvo_P0_C0_F3046-3157 gagavatar: 49 frames
+  Clip_oVkChb9DyoA_P0_C0_F5884-6070__Clip_okx7B5ggBvo_P0_C0_F3046-3157 semface: 49 frames
+  Clip_oVkChb9DyoA_P0_C0_F5884-6070__Clip_okx7B5ggBvo_P0_C0_F3046-3157 ours_r9: 49 frames
+  Clip_oVkChb9DyoA_P0_C0_F5884-6070__Clip_okx7B5ggBvo_P0_C0_F3046-3157 ours_r10: 49 frames
+  Clip_okx7B5ggBvo_P0_C0_F3046-3157__Clip_pBV-jfnfxKM_P0_C1_F5267-5439 gagavatar: 49 frames
+  Clip_okx7B5ggBvo_P0_C0_F3046-3157__Clip_pBV-jfnfxKM_P0_C1_F5267-5439 semface: 49 frames
+  Clip_okx7B5ggBvo_P0_C0_F3046-3157__Clip_pBV-jfnfxKM_P0_C1_F5267-5439 ours_r9: 49 frames
+  Clip_okx7B5ggBvo_P0_C0_F3046-3157__Clip_pBV-jfnfxKM_P0_C1_F5267-5439 ours_r10: 49 frames
+  Clip_pBV-jfnfxKM_P0_C1_F5267-5439__Clip_phGD1zdQ_sQ_P0_C0_F6922-7087 gagavatar: 49 frames
+  Clip_pBV-jfnfxKM_P0_C1_F5267-5439__Clip_phGD1zdQ_sQ_P0_C0_F6922-7087 semface: 49 frames
+  Clip_pBV-jfnfxKM_P0_C1_F5267-5439__Clip_phGD1zdQ_sQ_P0_C0_F6922-7087 ours_r9: 49 frames
+  Clip_pBV-jfnfxKM_P0_C1_F5267-5439__Clip_phGD1zdQ_sQ_P0_C0_F6922-7087 ours_r10: 49 frames
+  Clip_phGD1zdQ_sQ_P0_C0_F6922-7087__Clip_sD5-dLeO8UY_P1_C0_F11734-11915 gagavatar: 49 frames
+  Clip_phGD1zdQ_sQ_P0_C0_F6922-7087__Clip_sD5-dLeO8UY_P1_C0_F11734-11915 semface: 49 frames
+  Clip_phGD1zdQ_sQ_P0_C0_F6922-7087__Clip_sD5-dLeO8UY_P1_C0_F11734-11915 ours_r9: 49 frames
+  Clip_phGD1zdQ_sQ_P0_C0_F6922-7087__Clip_sD5-dLeO8UY_P1_C0_F11734-11915 ours_r10: 49 frames
+  Clip_sD5-dLeO8UY_P1_C0_F11734-11915__Clip_sgjIxRD_eSQ_P0_C1_F586-744 gagavatar: 49 frames
+  Clip_sD5-dLeO8UY_P1_C0_F11734-11915__Clip_sgjIxRD_eSQ_P0_C1_F586-744 semface: 49 frames
+  Clip_sD5-dLeO8UY_P1_C0_F11734-11915__Clip_sgjIxRD_eSQ_P0_C1_F586-744 ours_r9: 49 frames
+  Clip_sD5-dLeO8UY_P1_C0_F11734-11915__Clip_sgjIxRD_eSQ_P0_C1_F586-744 ours_r10: 49 frames
+  Clip_sgjIxRD_eSQ_P0_C1_F586-744__Clip_syGpm7DM-4g_P0_C0_F15419-15555 gagavatar: 49 frames
+  Clip_sgjIxRD_eSQ_P0_C1_F586-744__Clip_syGpm7DM-4g_P0_C0_F15419-15555 semface: 49 frames
+  Clip_sgjIxRD_eSQ_P0_C1_F586-744__Clip_syGpm7DM-4g_P0_C0_F15419-15555 ours_r9: 49 frames
+  Clip_sgjIxRD_eSQ_P0_C1_F586-744__Clip_syGpm7DM-4g_P0_C0_F15419-15555 ours_r10: 49 frames
+  Clip_syGpm7DM-4g_P0_C0_F15419-15555__Clip_syGpm7DM-4g_P3_C2_F20443-20604 gagavatar: 49 frames
+  Clip_syGpm7DM-4g_P0_C0_F15419-15555__Clip_syGpm7DM-4g_P3_C2_F20443-20604 semface: 49 frames
+  Clip_syGpm7DM-4g_P0_C0_F15419-15555__Clip_syGpm7DM-4g_P3_C2_F20443-20604 ours_r9: 49 frames
+  Clip_syGpm7DM-4g_P0_C0_F15419-15555__Clip_syGpm7DM-4g_P3_C2_F20443-20604 ours_r10: 49 frames
+  Clip_syGpm7DM-4g_P3_C2_F20443-20604__Clip_t5bcnvOMizI_P1_C1_F65074-65320 gagavatar: 49 frames
+  Clip_syGpm7DM-4g_P3_C2_F20443-20604__Clip_t5bcnvOMizI_P1_C1_F65074-65320 semface: 49 frames
+  Clip_syGpm7DM-4g_P3_C2_F20443-20604__Clip_t5bcnvOMizI_P1_C1_F65074-65320 ours_r9: 49 frames
+  Clip_syGpm7DM-4g_P3_C2_F20443-20604__Clip_t5bcnvOMizI_P1_C1_F65074-65320 ours_r10: 49 frames
+  Clip_t5bcnvOMizI_P1_C1_F65074-65320__Clip_uUG7S-4OivU_P1_C0_F7173-7340 gagavatar: 49 frames
+  Clip_t5bcnvOMizI_P1_C1_F65074-65320__Clip_uUG7S-4OivU_P1_C0_F7173-7340 semface: 49 frames
+  Clip_t5bcnvOMizI_P1_C1_F65074-65320__Clip_uUG7S-4OivU_P1_C0_F7173-7340 ours_r9: 49 frames
+  Clip_t5bcnvOMizI_P1_C1_F65074-65320__Clip_uUG7S-4OivU_P1_C0_F7173-7340 ours_r10: 49 frames
+  Clip_uUG7S-4OivU_P1_C0_F7173-7340__Clip_v5GmF7zLPCo_P0_C2_F1874-2015 gagavatar: 49 frames
+  Clip_uUG7S-4OivU_P1_C0_F7173-7340__Clip_v5GmF7zLPCo_P0_C2_F1874-2015 semface: 49 frames
+  Clip_uUG7S-4OivU_P1_C0_F7173-7340__Clip_v5GmF7zLPCo_P0_C2_F1874-2015 ours_r9: 49 frames
+  Clip_uUG7S-4OivU_P1_C0_F7173-7340__Clip_v5GmF7zLPCo_P0_C2_F1874-2015 ours_r10: 49 frames
+  Clip_v5GmF7zLPCo_P0_C2_F1874-2015__Clip_x9klsDwglJM_P0_C1_F3802-3955 gagavatar: 49 frames
+  Clip_v5GmF7zLPCo_P0_C2_F1874-2015__Clip_x9klsDwglJM_P0_C1_F3802-3955 semface: 49 frames
+  Clip_v5GmF7zLPCo_P0_C2_F1874-2015__Clip_x9klsDwglJM_P0_C1_F3802-3955 ours_r9: 49 frames
+  Clip_v5GmF7zLPCo_P0_C2_F1874-2015__Clip_x9klsDwglJM_P0_C1_F3802-3955 ours_r10: 49 frames
+  Clip_x9klsDwglJM_P0_C1_F3802-3955__Clip_y59gJXBBXp0_P0_C0_F2590-2709 gagavatar: 49 frames
+  Clip_x9klsDwglJM_P0_C1_F3802-3955__Clip_y59gJXBBXp0_P0_C0_F2590-2709 semface: 49 frames
+  Clip_x9klsDwglJM_P0_C1_F3802-3955__Clip_y59gJXBBXp0_P0_C0_F2590-2709 ours_r9: 49 frames
+  Clip_x9klsDwglJM_P0_C1_F3802-3955__Clip_y59gJXBBXp0_P0_C0_F2590-2709 ours_r10: 49 frames
+  Clip_y59gJXBBXp0_P0_C0_F2590-2709__Clip_y5OFsRIRkwc_P0_C0_F9797-9938 gagavatar: 49 frames
+  Clip_y59gJXBBXp0_P0_C0_F2590-2709__Clip_y5OFsRIRkwc_P0_C0_F9797-9938 semface: 49 frames
+  Clip_y59gJXBBXp0_P0_C0_F2590-2709__Clip_y5OFsRIRkwc_P0_C0_F9797-9938 ours_r9: 49 frames
+  Clip_y59gJXBBXp0_P0_C0_F2590-2709__Clip_y5OFsRIRkwc_P0_C0_F9797-9938 ours_r10: 49 frames
+  Clip_y5OFsRIRkwc_P0_C0_F9797-9938__Clip_-1Jouc19Ixo_P0_C1_F4196-4320 gagavatar: 49 frames
+  Clip_y5OFsRIRkwc_P0_C0_F9797-9938__Clip_-1Jouc19Ixo_P0_C1_F4196-4320 semface: 49 frames
+  Clip_y5OFsRIRkwc_P0_C0_F9797-9938__Clip_-1Jouc19Ixo_P0_C1_F4196-4320 ours_r9: 49 frames
+  Clip_y5OFsRIRkwc_P0_C0_F9797-9938__Clip_-1Jouc19Ixo_P0_C1_F4196-4320 ours_r10: 49 frames
+
+49 pairs; mean over pairs. AED/APD EMICA-based, not the papers' scale.
+arm                CSIM↑      AED↓      APD↓
+gagavatar         0.6729    0.2698    0.0686
+semface           0.7028    0.2664    0.0694
+ours_r9           0.7074    0.2721    0.0680
+ours_r10          0.7101    0.2701    0.0681
+
+% vs gagavatar, [95% CI over pairs]
+semface        csim +4.4[+2.7,+6.5] better  aed -1.2[-3.0,+0.6] ns  apd +1.2[-1.1,+3.5] ns
+ours_r9        csim +5.1[+3.1,+7.5] better  aed +0.9[-3.9,+5.8] ns  apd -0.9[-4.1,+2.4] ns
+ours_r10       csim +5.5[+3.5,+8.0] better  aed +0.1[-4.9,+5.0] ns  apd -0.8[-4.0,+2.6] ns
