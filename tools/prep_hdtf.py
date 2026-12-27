@@ -53,7 +53,11 @@ def head_mask(seg, rgb):
 @torch.inference_mode()
 def build(sp, src, d, args, r, mapping, seg):
     (d / "t").mkdir(parents=True, exist_ok=True)
-    got_ref = choose_ref(src)
+    cap = cv2.VideoCapture(src); n_all, fps = int(cap.get(7)), cap.get(5) or 25.0; cap.release()
+    # HDTF clips run for minutes: reference from the first 10 s, targets after it. VFHQ clips last 5-15 s (--ref-frac):
+    # reference from the clip's first part, targets over the whole clip except next to the reference
+    ref_s = args.ref_frac * n_all / fps if args.ref_frac else 10.0
+    got_ref = choose_ref(src, seconds=ref_s)
     if got_ref is None:
         print(f"{sp}: no face in the first 10 s, skipped", flush=True); return
     ri, ref_full, cx, cy, fh = got_ref
@@ -61,8 +65,10 @@ def build(sp, src, d, args, r, mapping, seg):
     x0, y0, side = square_crop(*ref_full.shape[:2], cx, cy, fh)
     crop = lambda a: a[y0:y0 + side, x0:x0 + side]
     ref = crop(ref_full)
-    first = int(10 * fps)
+    first = 0 if args.ref_frac else int(10 * fps)
     pick = np.linspace(first, n_all - 2, args.frames).round().astype(int).tolist()
+    if args.ref_frac:
+        pick = [i for i in pick if abs(i - ri) > 3]
     frames = []
     for i in pick:
         cap.set(cv2.CAP_PROP_POS_FRAMES, i)
@@ -147,10 +153,14 @@ def main():
     ap.add_argument("--min-iou", type=float, default=0.6)
     ap.add_argument("--lane", default="0/1", help="k/n: this process takes every n-th speaker from k")
     ap.add_argument("--only", default="")
+    ap.add_argument("--clips", type=Path, default=None,
+                    help="JSON {name: video} to prepare instead of split.json's HDTF train/val speakers (VFHQ subset)")
+    ap.add_argument("--ref-frac", type=float, default=0.0,
+                    help="short clips: pick the reference in this first fraction of the clip, targets anywhere else")
     args = ap.parse_args()
     args.side_yaws = [float(x) for x in args.side_yaws.split(",") if x]
     split = json.loads((HB / "split.json").read_text())
-    todo = sorted({**split["train"], **split["val"]}.items())
+    todo = sorted(json.loads(args.clips.read_text()).items()) if args.clips else sorted({**split["train"], **split["val"]}.items())
     assert not set(split["test"]) & {s for s, _ in todo}
     k, nl = map(int, args.lane.split("/"))
     todo = todo[k::nl]
