@@ -1,0 +1,33 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798410080.861137 2154319 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798410080.928983 2154319 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798410081.011686 2154361 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798410081.024089 2154322 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410081.051072 2154335 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410093.979407 2154472 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798410093.991330 2154472 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798410094.032684 2154514 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798410094.038218 2154475 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410094.069741 2154489 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410106.774286 2154588 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798410106.786782 2154588 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798410106.829352 2154630 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798410106.833697 2154592 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410106.867384 2154604 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410118.902686 2154695 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798410118.913967 2154695 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798410118.969893 2154737 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798410118.973803 2154698 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410118.997700 2154709 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410130.940561 2154812 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798410130.955160 2154812 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798410131.004686 2154854 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798410131.009955 2154814 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798410131.030984 2154830 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+my_video: 319 frame pairs
+  real         motion whole 0.779  mouth 2.868
+  gagavatar    motion whole 0.430  mouth 1.607
+  gagavatar_lf motion whole 0.474  mouth 1.859
+  ours_r15     motion whole 0.334  mouth 1.246
+  ours_r15lf   motion whole 0.364  mouth 1.377

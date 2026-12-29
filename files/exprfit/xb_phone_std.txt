@@ -1,0 +1,34 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798548388.362479 3216994 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798548388.430818 3216994 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798548388.497673 3217079 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798548388.508297 3217000 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798548388.542801 3217030 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798548388.557324 3217135 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798548388.596807 3217146 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798548388.661255 3217138 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+  my_video2 ours_r23axb: 452 frames, rigid fit 1.57 px
+my_video2: 452 frames
+
+1 speakers; mean over speakers (paper style). AED/APD are EMICA-based, not the papers' scale.
+arm               PSNR↑    SSIM↑   LPIPS↓    CSIM↑     AED↓     APD↓     AKD↓
+gagavatar       23.8543   0.8755   0.1733   0.8911   0.1315   0.0198   4.6050
+ours_r23ale     23.8802   0.8747   0.1691   0.9141   0.0981   0.0178   4.0865
+ours_r23axf     23.9867   0.8772   0.1672   0.9157   0.0930   0.0178   3.9495
+ours_r23axb     23.9044   0.8759   0.1687   0.9156   0.0947   0.0174   4.0056
+liveportrait    24.0906   0.8791   0.1152   0.9273   0.0598   0.0059   3.1321
+
+% vs gagavatar (negative = lower), [95% CI by bootstrap over blocks of 16 consecutive frames: one clip, says how stable the number is within that clip only]; 'better' = better for that metric's direction
+ours_r23ale    psnr +0.1[-0.5,+0.7] ns  ssim -0.1[-0.3,+0.1] ns  lpips -2.4[-3.2,-1.7] better  csim +2.6[+1.7,+3.6] better  aed -25.4[-33.5,-16.7] better  apd -10.0[-17.1,-0.5] better  akd -11.3[-14.2,-8.0] better
+ours_r23axf    psnr +0.6[-0.1,+1.1] ns  ssim +0.2[-0.0,+0.4] ns  lpips -3.5[-4.6,-2.4] better  csim +2.8[+1.7,+3.9] better  aed -29.2[-37.6,-20.2] better  apd -10.0[-16.1,-1.2] better  akd -14.2[-16.8,-11.6] better
+ours_r23axb    psnr +0.2[-0.4,+0.8] ns  ssim +0.0[-0.2,+0.3] ns  lpips -2.7[-3.6,-1.7] better  csim +2.7[+1.8,+3.9] better  aed -28.0[-36.3,-19.0] better  apd -11.8[-18.1,-3.8] better  akd -13.0[-15.9,-10.2] better
+liveportrait   psnr +1.0[-0.2,+2.5] ns  ssim +0.4[-0.2,+1.0] ns  lpips -33.5[-37.1,-29.7] better  csim +4.1[+3.3,+4.9] better  aed -54.5[-58.8,-49.9] better  apd -70.0[-75.1,-62.1] better  akd -32.0[-35.6,-28.5] better

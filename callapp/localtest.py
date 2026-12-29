@@ -18,11 +18,12 @@ import struct
 import sys
 import time
 
-sys.path[:0] = ["/home/pasindu/callapp_libs"]
+sys.path[:0] = [str(__import__("pathlib").Path(__file__).resolve().parent), "/home/pasindu/callapp_libs"]
 import cv2  # noqa: E402
 import mediapipe as mp  # noqa: E402
 import numpy as np  # noqa: E402
 from websockets.asyncio.client import connect  # noqa: E402
+from lipfix_live import aperture_mp, aperture_u16  # noqa: E402
 
 MODEL = "/mnt/pasindu_drive/semface/weights/mediapipe/face_landmarker.task"
 
@@ -42,6 +43,7 @@ async def main():
     ap.add_argument("--frames", type=int, default=150)
     ap.add_argument("--out", default="/tmp/callapp_localtest.jpg")
     ap.add_argument("--model", default=None, help="switch both the room (server) and the local renderer to this model first")
+    ap.add_argument("--no-aperture", action="store_true", help="send the old 93-byte packets (no lip aperture, so no lip fix)")
     a = ap.parse_args()
     cap = cv2.VideoCapture(a.video)
     lm = landmarker()
@@ -133,7 +135,9 @@ async def main():
                 continue
             scores = np.clip(np.round(np.array([c.score for c in r.face_blendshapes[0]]) * 255), 0, 255).astype(np.uint8)
             M = np.asarray(r.facial_transformation_matrixes[0], np.float32)
-            await wa.send(b"M" + struct.pack("<I", i * 40) + scores.tobytes() + M[:3, :3].astype("<f4").tobytes())
+            h, w = frames[i].shape[:2]
+            lip = b"" if a.no_aperture else struct.pack("<H", aperture_u16(aperture_mp([(q.x, q.y, q.z) for q in r.face_landmarks[0]], w, h)))
+            await wa.send(b"M" + struct.pack("<I", i * 40) + scores.tobytes() + M[:3, :3].astype("<f4").tobytes() + lip)
             t_sent[i * 40] = time.time(); sent += 1
             await asyncio.sleep(max(0, start + i * 0.04 - time.time()))
         await asyncio.sleep(2.0)
@@ -142,6 +146,12 @@ async def main():
             t.cancel()
 
     common = sorted(set(server_f) & set(local_f))
+    if not common and local_f:            # the playout clock (fps fix) draws its own timestamps: pair each server frame
+        lt = np.array(sorted(local_f))    # with the local frame nearest in sender time, within 5 ms
+        for t in sorted(server_f):
+            j = int(np.abs(lt - t).argmin())
+            if abs(int(lt[j]) - t) <= 5:
+                local_f[t] = local_f[int(lt[j])]; common.append(t)
     for t in common:                      # the server sends --size (384 by default), the local renderer draws 512
         if local_f[t][1].shape != server_f[t].shape:
             local_f[t] = (local_f[t][0], cv2.resize(local_f[t][1], server_f[t].shape[1::-1], interpolation=cv2.INTER_AREA))
@@ -160,6 +170,25 @@ async def main():
     sq = lambda img: cv2.resize(img, (256, 256))
     cv2.imwrite(a.out, np.vstack([np.hstack([sq(server_f[t]) for t in pick]), np.hstack([sq(local_f[t][1]) for t in pick])]))
     print("saved", a.out, "(top: drawn by the call server, bottom: drawn by local_renderer.py)")
+    # lip motion, end to end: MediaPipe lip opening on the drawn faces against the same measure on the real frames
+    o = mp.tasks.vision.FaceLandmarkerOptions(base_options=mp.tasks.BaseOptions(model_asset_path=MODEL),
+                                              running_mode=mp.tasks.vision.RunningMode.IMAGE, num_faces=1)
+    img_lm = mp.tasks.vision.FaceLandmarker.create_from_options(o)
+
+    def lip(bgr):
+        q = img_lm.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))))
+        return aperture_mp([(x.x, x.y, x.z) for x in q.face_landmarks[0]], bgr.shape[1], bgr.shape[0]) if q.face_landmarks else np.nan
+    real, drawn = [], []
+    for t in sorted(server_f):
+        i = t // 40
+        if i < len(res) and res[i].face_landmarks:
+            h, w = frames[i].shape[:2]
+            real.append(aperture_mp([(x.x, x.y, x.z) for x in res[i].face_landmarks[0]], w, h)); drawn.append(lip(server_f[t]))
+    real, drawn = np.asarray(real), np.asarray(drawn)
+    k = np.isfinite(real) & np.isfinite(drawn)
+    if k.sum() > 10:
+        print(f"lip opening, server-drawn face vs the real video ({k.sum()} frames): corr {np.corrcoef(real[k], drawn[k])[0, 1]:+.2f}, "
+              f"amplitude {drawn[k].std() / real[k].std():.2f} (1.00 = opens as much as the real mouth)")
 
 
 asyncio.run(main())

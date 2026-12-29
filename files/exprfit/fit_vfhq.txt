@@ -1,0 +1,351 @@
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+/home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798551141.280067 3257512 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551141.384966 3257512 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551141.482210 3257651 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798551141.494431 3257561 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551141.522831 3257569 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_-1Jouc19Ixo_P0_C1_F4196-4320: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 1.47 mm, 3.00 ms/frame, 8 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551147.776303 3257907 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551147.785133 3257907 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551147.857910 3257949 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551147.862294 3257921 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551147.884245 3257926 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_1L2d-mQA-Gc_P0_C0_F5084-5295: 50/50 frames fitted, reduced vs full FLAME max 1.0e-05 mm, mouth residual 1.01 mm, 3.14 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551153.271458 3258110 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551153.284409 3258110 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551153.341435 3258152 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551153.350855 3258125 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551153.373547 3258134 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_1qf8dZpLED0_P2_C1_F5731-5855: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.78 mm, 3.03 ms/frame, 5 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551158.982392 3258378 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551158.995674 3258378 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551159.041992 3258420 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551159.048531 3258381 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551159.074778 3258399 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_2W7Bk7EcRMg_P0_C1_F3663-3770: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 1.18 mm, 3.09 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551164.872749 3258627 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551164.886407 3258627 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551164.927762 3258669 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551164.939646 3258629 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551164.971663 3258646 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_3M1fHfKenTM_P0_C0_F5239-5350: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 0.80 mm, 2.94 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551170.450780 3258973 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551170.463941 3258973 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551170.514085 3259015 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551170.517874 3258985 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551170.551034 3258990 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_5FRSvDOczJ8_P0_C0_F302-415: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.83 mm, 3.01 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551176.086146 3259230 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551176.101805 3259230 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551176.145057 3259272 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551176.154215 3259237 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551176.186616 3259247 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_6fU_dX14pk0_P1_C0_F3670-3774: 50/50 frames fitted, reduced vs full FLAME max 1.4e-05 mm, mouth residual 1.00 mm, 3.00 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551181.469744 3259524 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551181.482093 3259524 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551181.524592 3259566 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551181.527707 3259535 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551181.560405 3259541 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_6SNHQfBQ6yk_P0_C1_F22194-22322: 50/50 frames fitted, reduced vs full FLAME max 1.6e-05 mm, mouth residual 0.84 mm, 2.96 ms/frame, 5 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551187.067812 3259865 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551187.081046 3259865 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551187.128429 3259907 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551187.138384 3259880 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551187.172529 3259889 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_7ktK5y0qlKk_P0_C0_F501-619: 50/50 frames fitted, reduced vs full FLAME max 1.6e-05 mm, mouth residual 0.92 mm, 3.21 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551192.768266 3260121 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551192.781812 3260121 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551192.831391 3260163 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551192.836322 3260125 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551192.869996 3260139 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_88B87CPb6qo_P0_C0_F10741-10848: 50/50 frames fitted, reduced vs full FLAME max 1.5e-05 mm, mouth residual 0.85 mm, 2.99 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551198.358296 3260365 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551198.371366 3260365 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551198.414041 3260407 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551198.419922 3260370 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551198.443341 3260389 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_8vcxTHoDadk_P3_C0_F27918-28036: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.97 mm, 3.89 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551204.315001 3260609 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551204.327982 3260609 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551204.369357 3260651 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551204.375638 3260611 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551204.410492 3260634 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_AuI55Kk5tgw_P0_C1_F3481-3760: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 1.00 mm, 2.77 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551209.963548 3260901 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551209.975539 3260901 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551210.017658 3260943 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551210.022430 3260905 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551210.055208 3260919 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_D4BdpI6h1As_P1_C0_F809-925: 50/50 frames fitted, reduced vs full FLAME max 9.6e-06 mm, mouth residual 0.82 mm, 3.08 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551216.003884 3261301 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551216.017113 3261301 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551216.060739 3261343 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551216.064943 3261303 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551216.098711 3261320 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_DrjdXDaPHgk_P0_C2_F1009-1110: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.82 mm, 3.04 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551221.795187 3261550 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551221.807644 3261550 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551221.849460 3261592 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551221.858781 3261559 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551221.893369 3261567 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_floa2dStBxA_P2_C1_F5423-5539: 50/50 frames fitted, reduced vs full FLAME max 1.7e-05 mm, mouth residual 1.40 mm, 2.94 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551227.562607 3261806 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551227.575793 3261806 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551227.615790 3261848 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551227.625723 3261814 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551227.640256 3261823 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_G0DGRma_p48_P0_C0_F11208-11383: no face on frame 0, skipped
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551232.255521 3262050 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551232.270326 3262050 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551232.315512 3262092 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551232.320308 3262053 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551232.342008 3262073 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_g7Dd3DFXE9I_P0_C0_F8141-8266: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 0.75 mm, 2.82 ms/frame, 5 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551237.760507 3262337 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551237.776199 3262337 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551237.820272 3262379 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551237.829018 3262352 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551237.857188 3262358 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_gsHu2fb3aj0_P0_C0_F17563-17742: 50/50 frames fitted, reduced vs full FLAME max 1.5e-05 mm, mouth residual 1.19 mm, 3.09 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551243.392786 3262747 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551243.406394 3262747 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551243.453846 3262789 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551243.458941 3262760 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551243.487346 3262765 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip__HebIzK_LP4_P2_C1_F16589-16715: 50/50 frames fitted, reduced vs full FLAME max 1.9e-05 mm, mouth residual 1.46 mm, 3.02 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551249.240714 3262969 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551249.255217 3262969 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551249.296575 3263011 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551249.299357 3262971 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551249.341933 3262988 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_iXkIoBhIoTI_P0_C2_F10574-10683: 50/50 frames fitted, reduced vs full FLAME max 1.5e-05 mm, mouth residual 0.73 mm, 3.12 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551255.209240 3263357 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551255.221261 3263357 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551255.265539 3263399 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551255.275625 3263372 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551255.304796 3263377 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_JSzFNdp7ruw_P1_C1_F18304-18430: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.83 mm, 3.23 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551261.125076 3263601 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551261.138594 3263601 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551261.185767 3263643 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551261.191651 3263604 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551261.214280 3263624 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_ka64cyDltpI_P0_C2_F2883-3062: 50/50 frames fitted, reduced vs full FLAME max 1.5e-05 mm, mouth residual 0.68 mm, 2.95 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551266.749342 3263891 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551266.765081 3263891 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551266.805740 3263933 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551266.808500 3263894 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551266.831698 3263908 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_KSF3tPr9zAk_P0_C2_F8769-8880: 50/50 frames fitted, reduced vs full FLAME max 1.4e-05 mm, mouth residual 0.85 mm, 3.11 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551272.433006 3264204 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551272.445904 3264204 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551272.486972 3264246 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551272.492035 3264215 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551272.514790 3264223 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_l30AYDH4IR0_P0_C0_F832-966: 50/50 frames fitted, reduced vs full FLAME max 1.7e-05 mm, mouth residual 1.08 mm, 3.10 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551278.263481 3264466 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551278.277674 3264466 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551278.326329 3264508 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551278.330350 3264471 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551278.345066 3264484 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_luUVGQKCglM_P0_C1_F4387-4513: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.67 mm, 3.13 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551283.674905 3264774 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551283.687319 3264774 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551283.730175 3264816 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551283.735384 3264777 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551283.767834 3264798 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_miRoh8eMVkw_P0_C0_F3323-3463: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.81 mm, 3.29 ms/frame, 5 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551289.321138 3265259 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551289.339651 3265259 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551289.386849 3265301 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551289.393081 3265274 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551289.426929 3265277 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_mLtmeRnjoyA_P1_C1_F73150-73337: 50/50 frames fitted, reduced vs full FLAME max 1.7e-05 mm, mouth residual 1.16 mm, 3.15 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551295.184528 3265505 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551295.199089 3265505 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551295.241465 3265547 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551295.247739 3265509 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551295.266191 3265524 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_nxMHEN-lqqY_P0_C1_F805-936: 50/50 frames fitted, reduced vs full FLAME max 1.6e-05 mm, mouth residual 1.10 mm, 3.10 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551300.949870 3265755 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551300.964625 3265755 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551301.028529 3265797 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551301.032155 3265770 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551301.063975 3265773 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_NZpbTldv8Rk_P2_C0_F34338-34466: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 1.00 mm, 2.97 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551306.638502 3266193 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551306.655887 3266193 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551306.738174 3266237 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551306.743874 3266210 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551306.767274 3266222 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_o8-8YWCDJt0_P0_C0_F5209-5360: 50/50 frames fitted, reduced vs full FLAME max 1.4e-05 mm, mouth residual 0.77 mm, 3.25 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551312.528550 3266596 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551312.541714 3266596 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551312.596242 3266638 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551312.598991 3266598 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551312.633617 3266620 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_okx7B5ggBvo_P0_C0_F3046-3157: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 1.03 mm, 3.13 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551318.672546 3266938 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551318.686294 3266938 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551318.727388 3266980 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551318.730835 3266940 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551318.761768 3266957 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_oVkChb9DyoA_P0_C0_F5884-6070: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.81 mm, 3.24 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551324.655555 3267184 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551324.669968 3267184 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551324.711799 3267226 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551324.715256 3267196 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551324.740117 3267201 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_pBV-jfnfxKM_P0_C1_F5267-5439: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 1.11 mm, 3.03 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551330.480921 3267474 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551330.494085 3267474 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551330.539499 3267516 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551330.542446 3267478 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551330.576559 3267494 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_phGD1zdQ_sQ_P0_C0_F6922-7087: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 1.08 mm, 2.99 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551336.271704 3267916 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551336.283411 3267916 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551336.323920 3267958 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551336.327103 3267919 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551336.346072 3267942 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_RfHY644z7aI_P0_C1_F2537-2828: 50/50 frames fitted, reduced vs full FLAME max 9.9e-06 mm, mouth residual 1.02 mm, 3.02 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551342.240016 3268263 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551342.245549 3268263 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551342.293685 3268305 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551342.296544 3268278 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551342.311836 3268283 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_RUcLuQ17UV8_P0_C1_F29582-29745: 50/50 frames fitted, reduced vs full FLAME max 1.5e-05 mm, mouth residual 0.87 mm, 3.29 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551348.079215 3268455 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551348.091821 3268455 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551348.160751 3268497 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551348.163911 3268459 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551348.186818 3268480 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_sD5-dLeO8UY_P1_C0_F11734-11915: 50/50 frames fitted, reduced vs full FLAME max 1.4e-05 mm, mouth residual 1.00 mm, 3.12 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551353.880671 3268701 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551353.886170 3268701 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551353.927714 3268743 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551353.931440 3268714 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551353.947027 3268723 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_sgjIxRD_eSQ_P0_C1_F586-744: 50/50 frames fitted, reduced vs full FLAME max 1.5e-05 mm, mouth residual 0.74 mm, 2.99 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551359.557266 3269049 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551359.570424 3269049 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551359.609696 3269091 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551359.614741 3269064 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551359.648693 3269066 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_syGpm7DM-4g_P0_C0_F15419-15555: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 0.67 mm, 3.09 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551365.210865 3269706 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551365.223135 3269706 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551365.262903 3269748 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551365.267752 3269710 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551365.300927 3269724 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_syGpm7DM-4g_P3_C2_F20443-20604: 50/50 frames fitted, reduced vs full FLAME max 1.6e-05 mm, mouth residual 0.77 mm, 3.27 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551370.833797 3270100 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551370.839225 3270100 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551370.879216 3270142 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551370.884571 3270104 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551370.905060 3270118 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_t5bcnvOMizI_P1_C1_F65074-65320: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 0.97 mm, 3.09 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551376.675840 3270430 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551376.688589 3270430 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551376.728962 3270472 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551376.733819 3270432 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551376.766237 3270448 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_uUG7S-4OivU_P1_C0_F7173-7340: 50/50 frames fitted, reduced vs full FLAME max 1.5e-05 mm, mouth residual 0.84 mm, 3.33 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551382.370187 3270782 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551382.382472 3270782 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551382.425457 3270824 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551382.428897 3270784 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551382.452976 3270799 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_v5GmF7zLPCo_P0_C2_F1874-2015: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 1.05 mm, 3.17 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551387.975930 3271027 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551387.989755 3271027 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551388.028587 3271069 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551388.033268 3271030 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551388.056356 3271048 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_VjvX4tzzlbo_P2_C0_F5669-5935: 50/50 frames fitted, reduced vs full FLAME max 1.4e-05 mm, mouth residual 0.83 mm, 2.85 ms/frame, 5 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551393.339855 3271373 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551393.351810 3271373 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551393.395726 3271415 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551393.399256 3271387 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551393.432150 3271390 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_WDN72QkW5KQ_P3_C0_F95232-95342: 50/50 frames fitted, reduced vs full FLAME max 1.5e-05 mm, mouth residual 1.36 mm, 3.13 ms/frame, 5 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551398.974445 3271581 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551398.987544 3271581 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551399.035104 3271623 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551399.040211 3271589 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551399.063380 3271599 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_x9klsDwglJM_P0_C1_F3802-3955: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.97 mm, 2.82 ms/frame, 6 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551404.405558 3271990 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551404.418399 3271990 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551404.462738 3272032 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551404.467408 3271994 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551404.498753 3272006 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_y59gJXBBXp0_P0_C0_F2590-2709: 50/50 frames fitted, reduced vs full FLAME max 1.2e-05 mm, mouth residual 1.04 mm, 2.97 ms/frame, 5 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551409.842494 3272233 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551409.856467 3272233 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551409.905880 3272275 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551409.910830 3272235 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551409.935211 3272252 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_y5OFsRIRkwc_P0_C0_F9797-9938: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.69 mm, 3.09 ms/frame, 5 s
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+W0000 00:00:1798551415.282397 3272487 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798551415.295780 3272487 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798551415.368569 3272570 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798551415.373528 3272532 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798551415.406008 3272547 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_Y-Mi5-dACwA_P0_C2_F26876-27075: 50/50 frames fitted, reduced vs full FLAME max 1.3e-05 mm, mouth residual 0.79 mm, 3.11 ms/frame, 6 s

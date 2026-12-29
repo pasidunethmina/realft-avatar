@@ -65,6 +65,7 @@ def move(avatar, dev):
 
 
 FULL_SPLAT = False   # set from --full-splat in main()
+LIPFIX = False       # set from --lipfix in main()
 
 
 class Person:
@@ -77,6 +78,12 @@ class Person:
         if (d / "calib.npy").is_file():           # prep_realft.py --calib photo
             self.motion = mv.apply_calibration(self.motion, np.load(d / "calib.npy"))
         self.exp = drive["expression_code"]
+        if LIPFIX and (d / "lipfix.npz").is_file():   # tools/prep_lipfix_train.py: the jaw the final sender sends
+            dj = np.load(d / "lipfix.npz")["jaw_delta"][:len(self.exp)]
+            self.exp = self.exp.copy()
+            self.exp[:, 100] = np.maximum(self.exp[:, 100] + dj, np.minimum(self.exp[:, 100], 0.0))
+        self.mouth = json.loads((d / "mouth.json").read_text()) if (d / "mouth.json").is_file() else {}
+        self.eyes = json.loads((d / "eyes.json").read_text()) if (d / "eyes.json").is_file() else {}
         ref = cv2.cvtColor(cv2.imread(str(d / "ref.png")), cv2.COLOR_BGR2RGB)
         tracked, _, _ = r.track(ref)
         avatar = r.build_from_tracked(tracked)
@@ -164,6 +171,85 @@ def crop(pred, boxes, masks):
     return torch.stack(out) * masks
 
 
+def mouth_grid(cs, S=192, L=48, R=144, Y=84):
+    """(n,4) mouth corners (ax, ay, bx, by; 512 px, continuous) -> grid_sample grid (n,S,S,2): the corners land at
+    (L, Y) and (R, Y) of an S px crop, as tools/mouth_score.py cuts its crops (align_corners=False)"""
+    a, b = cs[:, :2], cs[:, 2:]
+    d = b - a
+    ln = d.norm(dim=1, keepdim=True).clamp(min=1e-3)
+    u = d / ln
+    perp = torch.stack([-u[:, 1], u[:, 0]], 1)
+    k = ln / (R - L)
+    j = torch.arange(S, device=cs.device, dtype=torch.float32) + 0.5
+    X, Yg = j[None, :].expand(S, S), j[:, None].expand(S, S)
+    src = a[:, None, None, :] + (X - L)[None, ..., None] * k[:, None, None] * u[:, None, None, :] \
+        + (Yg - Y)[None, ..., None] * k[:, None, None] * perp[:, None, None, :]
+    return src / 256.0 - 1.0
+
+
+def eye_grid(es, W=256, H=96, L=32, R=224, Y=48):
+    """(n,4) outer eye corners (MediaPipe 33 and 263; 512 px) -> grid_sample grid (n,H,W,2): a strip over both eyes"""
+    a, b = es[:, :2], es[:, 2:]
+    d = b - a
+    ln = d.norm(dim=1, keepdim=True).clamp(min=1e-3)
+    u = d / ln
+    perp = torch.stack([-u[:, 1], u[:, 0]], 1)
+    k = ln / (R - L)
+    jx = torch.arange(W, device=es.device, dtype=torch.float32) + 0.5
+    jy = torch.arange(H, device=es.device, dtype=torch.float32) + 0.5
+    X, Yg = jx[None, :].expand(H, W), jy[:, None].expand(H, W)
+    src = a[:, None, None, :] + (X - L)[None, ..., None] * k[:, None, None] * u[:, None, None, :] \
+        + (Yg - Y)[None, ..., None] * k[:, None, None] * perp[:, None, None, :]
+    return src / 256.0 - 1.0
+
+
+def mouth_ellipse(cs, W=512):
+    """(n,4) mouth corners -> (n,1,W,W) soft ellipse over lips and teeth (1 inside, 0 beyond 1.3x the radius)"""
+    a, b = cs[:, :2], cs[:, 2:]
+    d = b - a
+    ln = d.norm(dim=1).clamp(min=1e-3)
+    u = d / ln[:, None]
+    perp = torch.stack([-u[:, 1], u[:, 0]], 1)
+    c = (a + b) / 2 + 0.15 * ln[:, None] * perp
+    j = torch.arange(W, device=cs.device, dtype=torch.float32) + 0.5
+    X, Yg = j[None, :].expand(W, W), j[:, None].expand(W, W)
+    dx, dy = X[None] - c[:, 0, None, None], Yg[None] - c[:, 1, None, None]
+    pu = (dx * u[:, 0, None, None] + dy * u[:, 1, None, None]) / (0.75 * ln[:, None, None])
+    pv = (dx * perp[:, 0, None, None] + dy * perp[:, 1, None, None]) / (0.55 * ln[:, None, None])
+    return ((1.3 - (pu ** 2 + pv ** 2).sqrt()) / 0.3).clamp(0, 1)[:, None]
+
+
+class LipCritic(torch.nn.Module):
+    """Projected patch critic on 192 px mouth crops, after LivePortrait's lip discriminator (D_lip). The features are the
+    frozen LPIPS-VGG network's relu2_2 / relu3_3 / relu4_3, so only three small spectral-normalised heads learn: a
+    critic on frozen pretrained features learns in hundreds of steps, not the ~10,000 a scratch critic needed here
+    (CLAUDE.md section 3). Training only: the receiver itself is unchanged."""
+    def __init__(self, lp):
+        super().__init__()
+        self.lp = [lp]                                       # not a submodule: its weights stay frozen and unsaved
+        sn = torch.nn.utils.spectral_norm
+        def head(c):
+            return torch.nn.Sequential(sn(torch.nn.Conv2d(c, 64, 3, 1, 1)), torch.nn.LeakyReLU(0.2),
+                                       sn(torch.nn.Conv2d(64, 64, 3, 1, 1)), torch.nn.LeakyReLU(0.2),
+                                       sn(torch.nn.Conv2d(64, 1, 1)))
+        self.heads = torch.nn.ModuleList([head(128), head(256), head(512)])
+
+    def forward(self, x):                                    # x in 0..1 -> list of patch-logit maps
+        lp = self.lp[0]
+        f = lp.net(lp.scaling_layer(x * 2 - 1))
+        return [h(z) for h, z in zip(self.heads, (f[1], f[2], f[3]))]
+
+
+def lip_aug(x, pad=8):
+    """the same kind of random shift (up to +-pad px) and horizontal flip for real and fake crops (DiffAugment style)"""
+    n, _, h, w = x.shape
+    xp = F.pad(x, (pad, pad, pad, pad), mode="reflect")
+    d = torch.randint(0, 2 * pad + 1, (n, 2)).tolist()
+    fl = torch.rand(n).tolist()
+    out = [xp[i:i + 1, :, dy:dy + h, dx:dx + w] for i, (dy, dx) in enumerate(d)]
+    return torch.cat([o.flip(3) if f < 0.5 else o for o, f in zip(out, fl)])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", type=Path, required=True, action="append",
@@ -235,11 +321,41 @@ def main():
                     help="compare the two changes after averaging over blocks of this many px of the 256 px head crop (8 -> 32x32 "
                          "cells): coarse motion only, not GAGAvatar's frame-to-frame texture changes. Only cells wholly inside "
                          "both head masks count. r16 (pool 1, weight 8) mostly chased texture and lost 9 points of validation")
+    ap.add_argument("--lipfix", action="store_true",
+                    help="drive with each person's lipfix.npz jaw (tools/prep_lipfix_train.py), as the final sender does")
+    ap.add_argument("--live-teacher", action="store_true",
+                    help="GAGAvatar's target rendered now from the same codes (its StyleUNet on the splat features) instead of the "
+                         "t/*_g.jpg made at prep time; required with --lipfix, whose jaw the stored renders do not have")
+    ap.add_argument("--w-mouth", type=float, default=0.0,
+                    help="weight of LPIPS-VGG + L1 on a 192 px mouth crop (corners from mouth.json) of the 512 output against "
+                         "the 512 whole real frame; inside a mouth ellipse the GAGAvatar teacher term is switched off")
+    ap.add_argument("--w-eye", type=float, default=0.0,
+                    help="eye strip (both eyes, MediaPipe corners from tools/prep_eye_train.py) at full resolution against "
+                         "the real whole frame, LPIPS-VGG + L1 (28 Dec: r20a draws smaller blinks than GAGAvatar on the same codes)")
+    ap.add_argument("--w-gan-eye", type=float, default=0.0,
+                    help="weight of a hinge GAN term from a second critic (same design as LipCritic) on the eye strips "
+                         "(28 Dec: the eye term alone, r21, made the eyes and brows softer and cost face LPIPS)")
+    ap.add_argument("--eye-shift", type=int, default=0, metavar="P",
+                    help="eye term: per sample, the smallest loss over target shifts of -P/0/+P px in x and y (9 shifts), "
+                         "so a 1-2 px misplacement of the rendered eyes against the real frame is not averaged into blur")
+    ap.add_argument("--eye-extra", type=int, default=0, metavar="K",
+                    help="K extra samples per micro-batch for the eye term only, half of them from frames with the eyes "
+                         "closing (eye ratio below the person's 15th percentile)")
+    ap.add_argument("--mouth-extra", type=int, default=0, metavar="K",
+                    help="per micro-batch, K more training samples with a usable mouth crop, used only for the mouth terms "
+                         "(--w-mouth, --w-gan-mouth); the main batch and its losses are unchanged")
+    ap.add_argument("--w-gan-mouth", type=float, default=0.0,
+                    help="weight of the hinge GAN term from LipCritic on the 192 px mouth crops (after LivePortrait's D_lip)")
+    ap.add_argument("--gan-warmup", type=int, default=300, help="steps the lip critic trains alone before the GAN term acts")
+    ap.add_argument("--lr-d", type=float, default=2e-4)
     ap.add_argument("--all-alignments", dest="ecc_only", action="store_false",
                     help="also supervise with real frames whose photometric alignment was rejected")
     args = ap.parse_args()
-    global FULL_SPLAT
+    global FULL_SPLAT, LIPFIX
     FULL_SPLAT = args.full_splat
+    LIPFIX = args.lipfix
+    if args.lipfix and not args.live_teacher:
+        raise SystemExit("--lipfix needs --live-teacher: the stored GAGAvatar renders carry the old jaw (r19a/b, 28 Dec)")
     test = set()
     if (AVA / "test_ids.txt").is_file():         # deleted with ~/ava256 by the admin, 22 Dec 2026
         test = {l.strip().split("--")[-1] for l in (AVA / "test_ids.txt").read_text().splitlines()
@@ -254,6 +370,17 @@ def main():
     dev = torch.device("cuda:0")
     r = GAGAvatarRenderer(device="cuda:0", fp16=True, track_cache=args.track_cache)
     r.load()
+    # Read the tracking cache once (27 Dec). The renderer re-reads the whole file on every track(); the merged
+    # r18 cache is 3.7 GB, so each person took ~16 s to load (~4 h for ~900 people). Same tracked dicts as before,
+    # copied on read so nothing is shared between people; a miss is tracked and kept in memory only.
+    class _OnceCache(dict):
+        def __getitem__(self, k):
+            return deepcopy(dict.__getitem__(self, k))
+    _tc = _OnceCache(r._read_cache())
+    _tc_miss = []
+    r._read_cache = lambda: _tc
+    r._write_cache = lambda c: _tc_miss.append(1)
+    print(f"tracking cache: {len(_tc)} entries, read once", flush=True)
     mapping = ArkitToFlame.load(mv.SEM / "weights/arkit_to_flame/gagavatar_synth_v3d.npz")
     people = []
     excluded = {x for x in args.exclude.split(",") if x}
@@ -270,6 +397,7 @@ def main():
                 if args.avatars_on_cpu:
                     people[-1].sparse = move(people[-1].sparse, "cpu")
                     torch.cuda.empty_cache()
+    print(f"loaded {len(people)} people; tracking-cache misses (tracked now, not saved): {len(_tc_miss)}", flush=True)
     val_names = set(args.val.split(","))
     train = [p for p in people if p.name not in val_names]
     val = [p for p in people if p.name in val_names]
@@ -298,13 +426,54 @@ def main():
         opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.steps)
     scaler = torch.amp.GradScaler()
+
+    def mouth_ok(p, s):
+        c, cut = p.mouth.get(s["key"]), p.full.get(s["key"], 0)
+        return c is not None and (s.get("ecc") is not None or not args.ecc_only) and cut > 0 \
+            and s.get("iou", 0) >= args.full_min_iou and max(c[1], c[3]) + 0.6 * abs(c[2] - c[0]) < cut
+    mouth_pool = [(p, s) for p in train for s in p.samples if mouth_ok(p, s)] if args.mouth_extra else []
+    if args.mouth_extra:
+        if refcond or not mouth_pool:
+            raise SystemExit("--mouth-extra needs mouth.json crops (tools/prep_lipfix_train.py) and no --refcond")
+        print(f"mouth pool: {len(mouth_pool)} samples from {len({p.name for p, _ in mouth_pool})} training people", flush=True)
+    def eye_ok(p, s):
+        e, cut = p.eyes.get(s["key"]), p.full.get(s["key"], 0)
+        return e is not None and (s.get("ecc") is not None or not args.ecc_only) and cut > 0 \
+            and s.get("iou", 0) >= args.full_min_iou and max(e[1], e[7]) + 0.3 * abs(e[6] - e[0]) < cut
+    eye_pool, blink_pool = [], []
+    if args.w_eye:
+        for p in train:
+            ok = [s for s in p.samples if eye_ok(p, s)]
+            if len(ok) < 5:
+                continue
+            ears = np.array([min(p.eyes[s["key"]][8], p.eyes[s["key"]][9]) for s in ok])
+            lo = np.percentile(ears, 15)
+            eye_pool += [(p, s) for s in ok]
+            blink_pool += [(p, s) for s, e in zip(ok, ears) if e <= lo]
+        if refcond or not eye_pool:
+            raise SystemExit("--w-eye needs eyes.json (tools/prep_eye_train.py) and no --refcond")
+        print(f"eye pool: {len(eye_pool)} samples ({len(blink_pool)} with the eyes closing) from "
+              f"{len({p.name for p, _ in eye_pool})} training people", flush=True)
     vgg = lpips.LPIPS(net="vgg", verbose=False).to(dev).eval()
+    vgg_sp = lpips.LPIPS(net="vgg", spatial=True, verbose=False).to(dev).eval() if args.w_mouth else None
     alex = lpips.LPIPS(net="alex", verbose=False).to(dev).eval()
     dists = DISTS().to(dev).eval()
-    for m in (vgg, alex, dists):
+    for m in (vgg, alex, dists) + ((vgg_sp,) if vgg_sp is not None else ()):
         for q in m.parameters():
             q.requires_grad_(False)
 
+    critic = optd = None
+    if args.w_gan_mouth:
+        critic = LipCritic(vgg).to(dev).train()
+        optd = torch.optim.Adam(critic.heads.parameters(), lr=args.lr_d, betas=(0.0, 0.99))
+        print(f"lip critic: {sum(q.numel() for q in critic.heads.parameters())} trainable params on frozen VGG features", flush=True)
+    ecritic = optde = None
+    if args.w_gan_eye:
+        ecritic = LipCritic(vgg).to(dev).train()
+        optde = torch.optim.Adam(ecritic.heads.parameters(), lr=args.lr_d, betas=(0.0, 0.99))
+        print(f"eye critic: {sum(q.numel() for q in ecritic.heads.parameters())} trainable params on frozen VGG features", flush=True)
+    if (args.w_gan_eye or args.eye_shift) and not args.w_eye:
+        raise SystemExit("--w-gan-eye and --eye-shift work on the eye strips of --w-eye")
     see = lowpass if args.antialias else (lambda x: x)      # what the real-frame loss and validation look at
 
     def features(batch):
@@ -342,11 +511,12 @@ def main():
         rows, hf, col, fulls = [], [], [], []
         for k in range(0, len(vset), 8):
             b = vset[k:k + 8]
-            pred = model(features(b), reference(b)).float().clamp(0, 1) if refcond else model(features(b)).float().clamp(0, 1)
+            xb = features(b)
+            pred = model(xb, reference(b)).float().clamp(0, 1) if refcond else model(xb).float().clamp(0, 1)
             tg = [p.targets(s) for p, s in b]
             real = torch.stack([t[0] for t in tg]).to(dev)
             mask = torch.stack([t[1] for t in tg]).to(dev)
-            gaga = torch.stack([t[2] for t in tg]).to(dev)
+            gaga = r.refine(xb).float().clamp(0, 1) if args.live_teacher else torch.stack([t[2] for t in tg]).to(dev)
             boxes = [s["box"] for _, s in b]
             for i, (p, s) in enumerate(b):
                 if tg[i][4]:
@@ -403,7 +573,7 @@ def main():
     log = (args.run_dir / "log.jsonl").open("a")
     best = None
     t0 = time.time()
-    run = {"loss": 0.0, "real": 0.0, "teacher": 0.0, "pair": 0.0, "n": 0}
+    run = {"loss": 0.0, "real": 0.0, "teacher": 0.0, "pair": 0.0, "mouth": 0.0, "gan": 0.0, "eye": 0.0, "gan_eye": 0.0, "n": 0, "d": 0.0, "dr": 0.0, "df": 0.0, "nd": 0, "de": 0.0, "nde": 0, "eshift0": 0.0, "nes": 0}
 
     def draw_like(p, s):
         """a second sample of person p drawn as draw() would, preferring the same camera and kind (real / teacher-only)"""
@@ -421,15 +591,20 @@ def main():
         if step % args.val_every == 0:
             v = validate()
             all_ = v["0-96"]
-            line = {"step": step, "val": v, "train": {k: run[k] / max(run["n"], 1) for k in ("loss", "real", "teacher", "pair")},
+            line = {"step": step, "val": v, "train": {k: run[k] / max(run["n"], 1) for k in ("loss", "real", "teacher", "pair", "mouth", "gan", "eye", "gan_eye")},
+                    "critic": {k: run[k] / max(run["nd"], 1) for k in ("d", "dr", "df")},
+                    "eye_critic": run["de"] / max(run["nde"], 1), "eye_unshifted": run["eshift0"] / max(run["nes"], 1),
                     "min": round((time.time() - t0) / 60, 1)}
             log.write(json.dumps(line) + "\n"); log.flush()
             print(f"step {step:5d}  " + "  ".join(f"{b}: {x['dists_vs_gaga_pct']:+.1f}%/{x['lpips_vs_gaga_pct']:+.1f}%"
                                                   for b, x in v.items() if "-" in b) +
                   "".join(f"  {b}: {x['dists_vs_gaga_pct']:+.1f}%/{x['lpips_vs_gaga_pct']:+.1f}%" for b, x in v.items() if b.startswith("group")) +
                   (f"  full LPIPS {v['full']['lpips_vs_gaga_pct']:+.1f}%" if "full" in v else "") + f"  hf x{v['hf_ratio']:.2f} glow {v['glow']} tint {v['tint_rgb_pct']}" + f"  (DISTS/LPIPS vs GAGAvatar) "
-                  f"train {line['train']['loss']:.4f}  {line['min']} min", flush=True)
-            run = {"loss": 0.0, "real": 0.0, "teacher": 0.0, "pair": 0.0, "n": 0}
+                  f"train {line['train']['loss']:.4f}  {line['min']} min" +
+                  (f"  critic hinge {line['critic']['d']:.3f} real {line['critic']['dr']:+.2f} fake {line['critic']['df']:+.2f} gan {line['train']['gan']:+.3f}" if critic is not None else "") +
+                  (f"  eye critic hinge {line['eye_critic']:.3f} gan {line['train']['gan_eye']:+.3f}" if ecritic is not None else "") +
+                  (f"  eye best shift = none {line['eye_unshifted']:.2f}" if args.eye_shift else ""), flush=True)
+            run = {"loss": 0.0, "real": 0.0, "teacher": 0.0, "pair": 0.0, "mouth": 0.0, "gan": 0.0, "eye": 0.0, "gan_eye": 0.0, "n": 0, "d": 0.0, "dr": 0.0, "df": 0.0, "nd": 0, "de": 0.0, "nde": 0, "eshift0": 0.0, "nes": 0}
             if args.keep_all or best is None or all_["dists"] < best:
                 is_best = best is None or all_["dists"] < best
                 best = all_["dists"] if is_best else best
@@ -456,6 +631,13 @@ def main():
                 real = torch.stack([t[0] for t in tg]).to(dev)
                 mask = torch.stack([t[1] for t in tg]).to(dev)
                 gaga = torch.stack([t[2] for t in tg]).to(dev)
+                if args.live_teacher:
+                    live = r.refine(x).float().clamp(0, 1)
+                    if step == 0 and micro == 0:
+                        jd = [float(np.abs(p.exp[s['frame'], 100] - np.load(p.d / 'drive.npz')['expression_code'][s['frame'], 100])) for p, s in batch]
+                        print(f"live teacher: mean |live - stored| {[round(float((live[i] - gaga[i]).abs().mean()), 4) for i in range(len(batch))]} "
+                              f"(jaw change {[round(v, 3) for v in jd]})", flush=True)
+                    gaga = live
             xr = ref_inputs(batch) if refcond else None
             with torch.autocast("cuda", dtype=torch.float16):
                 pred = (model(x, model.reference(*xr)) if refcond else model(x)).float()
@@ -487,12 +669,134 @@ def main():
                     fr, fp = above(full * gain, cuts, region).clamp(0, 1), above(see(pred), cuts, region)
                     per_f = vgg(fp * 2 - 1, fr * 2 - 1).flatten() + args.w_l1 * (fp - fr).abs().flatten(1).mean(1)
                     l_real = l_real + args.w_full * (wf * per_f).sum() / wf.sum()
+            M, l_mouth, l_gan = None, torch.zeros((), device=dev), torch.zeros((), device=dev)
+            mcp, mcr = [], []
+            if args.w_mouth or args.w_gan_mouth:            # --w-mouth: the mouth at full resolution against the real frame, not GAGAvatar
+                cuts = [t[4] for t in tg]
+                sel, cs = [], []
+                for i, (p_, s_) in enumerate(batch):
+                    c = p_.mouth.get(s_["key"])
+                    if c is not None and w[i] > 0 and cuts[i] > 0 and s_.get("iou", 0) >= args.full_min_iou \
+                            and max(c[1], c[3]) + 0.6 * abs(c[2] - c[0]) < cuts[i]:
+                        sel.append(i); cs.append(c)
+                M = torch.zeros(len(batch), 1, 512, 512, device=dev)
+                if sel:
+                    cs_t = torch.tensor(cs, device=dev, dtype=torch.float32)
+                    M[sel] = mouth_ellipse(cs_t)
+                    with torch.no_grad():
+                        fm = torch.stack([tg[i][3][:3] for i in sel]).to(dev)
+                        if args.match_colour:
+                            fm = fm * colour_gain(torch.stack([tg[i][0] for i in sel]).to(dev),
+                                                  crop(gaga[sel], [batch[i][1]["box"] for i in sel], mask[sel]), mask[sel])
+                        g = mouth_grid(cs_t)
+                        cr = F.grid_sample(fm.clamp(0, 1), g, mode="bilinear", align_corners=False)
+                    cp = F.grid_sample(see(pred)[sel], g, mode="bilinear", align_corners=False)
+                    mcp.append(cp); mcr.append(cr)
+                    if step == 0 and micro == 0:
+                        ov = fm[0] * (1 - 0.5 * M[sel[0]]) + 0.5 * M[sel[0]] * torch.tensor([1.0, 0, 0], device=dev)[:, None, None]
+                        dbg = torch.cat([F.interpolate(ov[None], size=192, mode="area")[0], cr[0], cp[0].detach().clamp(0, 1)], 2)
+                        cv2.imwrite(str(args.run_dir / "mouth_debug.jpg"), (dbg.permute(1, 2, 0).cpu().numpy()[..., ::-1] * 255).clip(0, 255).astype(np.uint8))
+                        print(f"mouth: {len(sel)} of {len(batch)} samples in the first micro-batch have a usable mouth crop", flush=True)
+            if args.mouth_extra:        # extra samples for the mouth terms only (--mouth-extra)
+                ex = [rng.choice(mouth_pool) for _ in range(args.mouth_extra)]
+                with torch.no_grad():
+                    xe = features(ex)
+                    tge = [p_.targets(s_) for p_, s_ in ex]
+                    fe = torch.stack([t[3][:3] for t in tge]).to(dev)
+                    if args.match_colour:
+                        me = torch.stack([t[1] for t in tge]).to(dev)
+                        fe = fe * colour_gain(torch.stack([t[0] for t in tge]).to(dev),
+                                              crop(torch.stack([t[2] for t in tge]).to(dev), [s_["box"] for _, s_ in ex], me), me)
+                    ge_ = mouth_grid(torch.tensor([p_.mouth[s_["key"]] for p_, s_ in ex], device=dev, dtype=torch.float32))
+                    mcr.append(F.grid_sample(fe.clamp(0, 1), ge_, mode="bilinear", align_corners=False))
+                with torch.autocast("cuda", dtype=torch.float16):
+                    pe = model(xe).float()
+                mcp.append(F.grid_sample(see(pe), ge_, mode="bilinear", align_corners=False))
+            if mcp:
+                cpa, cra = torch.cat(mcp), torch.cat(mcr)
+                if args.w_mouth:
+                    l_mouth = vgg(cpa * 2 - 1, cra * 2 - 1).mean() + args.w_l1 * (cpa - cra).abs().mean()
+                if critic is not None:
+                    with torch.autocast("cuda", enabled=False):
+                        n_ = len(cpa)                # critic step: real mouth crops vs this step's (detached) ones
+                        for q in critic.heads.parameters():
+                            q.requires_grad_(True)
+                        out = critic(torch.cat([lip_aug(cra), lip_aug(cpa.detach().clamp(0, 1))]))
+                        l_d = sum(F.relu(1 - o[:n_]).mean() + F.relu(1 + o[n_:]).mean() for o in out) / len(out)
+                        optd.zero_grad(set_to_none=True); l_d.backward(); optd.step()
+                        run["d"] += float(l_d); run["dr"] += float(sum(o[:n_].mean() for o in out) / len(out))
+                        run["df"] += float(sum(o[n_:].mean() for o in out) / len(out)); run["nd"] += 1
+                        if step >= args.gan_warmup:
+                            for q in critic.heads.parameters():
+                                q.requires_grad_(False)
+                            l_gan = -sum(o.mean() for o in critic(lip_aug(cpa.clamp(0, 1)))) / len(out)
+            l_eye = torch.zeros((), device=dev); l_gan_eye = torch.zeros((), device=dev)
+            if args.w_eye:                  # --w-eye: the eye strip at full resolution against the real whole frame
+                ecp, ecr = [], []
+                sel = [i for i, (p_, s_) in enumerate(batch) if w[i] > 0 and eye_ok(p_, s_)]
+                ex = [rng.choice(blink_pool if k % 2 == 0 and blink_pool else eye_pool) for k in range(args.eye_extra)]
+                def eye_target(items, tgs):
+                    with torch.no_grad():
+                        fe = torch.stack([t[3][:3] for t in tgs]).to(dev)
+                        if args.match_colour:
+                            me = torch.stack([t[1] for t in tgs]).to(dev)
+                            fe = fe * colour_gain(torch.stack([t[0] for t in tgs]).to(dev),
+                                                  crop(torch.stack([t[2] for t in tgs]).to(dev), [s_["box"] for _, s_ in items], me), me)
+                        e4 = torch.tensor([[p_.eyes[s_["key"]][k] for k in (0, 1, 6, 7)] for p_, s_ in items], device=dev)
+                        g = eye_grid(e4)
+                        if args.eye_shift:          # (S, n, 3, H, W): the target strip at each shift, S = 9
+                            P = args.eye_shift / 256.0
+                            sh = [(dx * P, dy * P) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+                            return g, torch.stack([F.grid_sample(fe.clamp(0, 1), g + torch.tensor(d, device=dev), mode="bilinear",
+                                                                 align_corners=False) for d in sh])
+                        return g, F.grid_sample(fe.clamp(0, 1), g, mode="bilinear", align_corners=False)
+                if sel:
+                    g, cr = eye_target([batch[i] for i in sel], [tg[i] for i in sel])
+                    ecp.append(F.grid_sample(see(pred)[sel], g, mode="bilinear", align_corners=False)); ecr.append(cr)
+                if ex:
+                    with torch.no_grad():
+                        xe = features(ex)
+                    g, cr = eye_target(ex, [p_.targets(s_) for p_, s_ in ex])
+                    with torch.autocast("cuda", dtype=torch.float16):
+                        pe = model(xe).float()
+                    ecp.append(F.grid_sample(see(pe), g, mode="bilinear", align_corners=False)); ecr.append(cr)
+                if ecp:
+                    cpa, cra = torch.cat(ecp), torch.cat(ecr, dim=1 if args.eye_shift else 0)
+                    if args.eye_shift:              # per sample, the best of 9 shifts
+                        per = torch.stack([vgg(cpa * 2 - 1, c * 2 - 1).flatten() + args.w_l1 * (cpa - c).abs().mean((1, 2, 3)) for c in cra])
+                        k_ = per.argmin(0)
+                        l_eye = per.min(0).values.mean()
+                        cra = cra[k_, torch.arange(len(k_), device=dev)]
+                        run["eshift0"] += float((k_ == 4).float().mean()); run["nes"] += 1
+                    else:
+                        l_eye = vgg(cpa * 2 - 1, cra * 2 - 1).mean() + args.w_l1 * (cpa - cra).abs().mean()
+                    if ecritic is not None:
+                        with torch.autocast("cuda", enabled=False):
+                            n_ = len(cpa)            # eye critic step: real eye strips vs this step's (detached) ones
+                            for q in ecritic.heads.parameters():
+                                q.requires_grad_(True)
+                            out = ecritic(torch.cat([lip_aug(cra), lip_aug(cpa.detach().clamp(0, 1))]))
+                            l_de = sum(F.relu(1 - o[:n_]).mean() + F.relu(1 + o[n_:]).mean() for o in out) / len(out)
+                            optde.zero_grad(set_to_none=True); l_de.backward(); optde.step()
+                            run["de"] += float(l_de); run["nde"] += 1
+                            if step >= args.gan_warmup:
+                                for q in ecritic.heads.parameters():
+                                    q.requires_grad_(False)
+                                l_gan_eye = -sum(o.mean() for o in ecritic(lip_aug(cpa.clamp(0, 1)))) / len(out)
+                    if step == 0 and micro == 0:
+                        dbg = torch.cat([torch.cat([cra[i], cpa[i].detach().clamp(0, 1)], 2) for i in range(len(cra))], 1)
+                        cv2.imwrite(str(args.run_dir / "eye_debug.jpg"), (dbg.permute(1, 2, 0).cpu().numpy()[..., ::-1] * 255).clip(0, 255).astype(np.uint8))
+                        print(f"eye: {len(sel)} of {len(batch)} main samples and {len(ex)} extra have an eye strip", flush=True)
             if args.teacher_res == 512:
                 p256, g256 = pred, gaga      # full resolution: pins the high frequencies to GAGAvatar's
             else:
                 p256, g256 = F.interpolate(pred, size=256, mode="area"), F.interpolate(gaga, size=256, mode="area")
-            l_teach = vgg(p256 * 2 - 1, g256 * 2 - 1).mean() + args.w_l1 * (p256 - g256).abs().mean()
-            loss = l_real + args.w_teacher * l_teach
+            if M is not None and float(M.sum()) > 0:      # --w-mouth: no GAGAvatar teacher inside the mouth ellipse
+                keep = 1 - (M if p256.shape[-1] == 512 else F.interpolate(M, size=p256.shape[-1], mode="area"))
+                l_teach = (vgg_sp(p256 * 2 - 1, g256 * 2 - 1) * keep).mean() + args.w_l1 * ((p256 - g256).abs() * keep).mean()
+            else:
+                l_teach = vgg(p256 * 2 - 1, g256 * 2 - 1).mean() + args.w_l1 * (p256 - g256).abs().mean()
+            loss = l_real + args.w_teacher * l_teach + args.w_mouth * l_mouth + args.w_gan_mouth * l_gan + args.w_eye * l_eye + args.w_gan_eye * l_gan_eye
             l_pair = torch.zeros((), device=dev)
             if args.w_pair:
                 terms = []
@@ -538,7 +842,7 @@ def main():
         scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         scaler.step(opt); scaler.update(); sched.step()
-        run["loss"] += float(loss); run["real"] += float(l_real); run["teacher"] += float(l_teach); run["pair"] += float(l_pair); run["n"] += 1
+        run["loss"] += float(loss); run["real"] += float(l_real); run["teacher"] += float(l_teach); run["pair"] += float(l_pair); run["mouth"] += float(l_mouth); run["gan"] += float(l_gan); run["eye"] += float(l_eye); run["gan_eye"] += float(l_gan_eye); run["n"] += 1
     print(f"TRAIN DONE best val DISTS {best:.4f}", flush=True)
 
 

@@ -1,0 +1,27 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798423373.422436 2213794 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798423373.503118 2213794 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798423373.590268 2213836 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798423373.601984 2213798 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798423373.636120 2213807 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798423373.651917 2213837 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798423373.692318 2213848 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798423373.746387 2213842 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+test1: 443 frames
+
+1 speakers; mean over speakers (paper style). AED/APD are EMICA-based, not the papers' scale.
+arm               PSNR↑    SSIM↑   LPIPS↓    CSIM↑     AED↓     APD↓     AKD↓
+gagavatar       23.3398   0.8841   0.1597   0.9346   0.1374   0.0092   4.7487
+gagavatar_lf    23.3646   0.8842   0.1594   0.9345   0.1347   0.0090   4.7393
+ours_r15        23.4560   0.8850   0.1592   0.9380   0.0773   0.0110   4.3756
+ours_r15lf      23.4622   0.8851   0.1594   0.9390   0.0776   0.0110   4.3591
+
+% vs gagavatar_lf (negative = lower), [95% CI by bootstrap over blocks of 16 consecutive frames: one clip, says how stable the number is within that clip only]; 'better' = better for that metric's direction
+gagavatar      psnr -0.1[-0.2,-0.0] worse  ssim -0.0[-0.0,+0.0] ns  lpips +0.2[+0.1,+0.3] worse  csim +0.0[-0.0,+0.1] ns  aed +2.0[-0.1,+4.9] ns  apd +2.2[+0.6,+4.4] worse  akd +0.2[-0.7,+1.4] ns
+ours_r15       psnr +0.4[+0.0,+0.7] better  ssim +0.1[-0.0,+0.2] ns  lpips -0.1[-0.6,+0.5] ns  csim +0.4[+0.2,+0.6] better  aed -42.6[-47.8,-36.1] better  apd +22.0[+15.4,+29.7] worse  akd -7.7[-9.3,-6.2] better
+ours_r15lf     psnr +0.4[+0.1,+0.7] better  ssim +0.1[+0.0,+0.2] better  lpips -0.0[-0.5,+0.6] ns  csim +0.5[+0.3,+0.7] better  aed -42.4[-47.2,-37.0] better  apd +22.4[+16.3,+29.2] worse  akd -8.0[-9.6,-6.5] better

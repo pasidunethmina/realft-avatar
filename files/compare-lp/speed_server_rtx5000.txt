@@ -1,0 +1,39 @@
+Using cache found in /home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main
+/home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/pasindu/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798534526.102208 3059837 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798534526.176361 3059837 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798534526.292662 3059879 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798534526.304335 3059841 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798534526.337225 3059851 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798534526.627372 3059880 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798534526.639512 3059880 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798534526.679576 3059922 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798534526.688355 3059883 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798534526.720003 3059894 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/engine_core.py:176: TqdmExperimentalWarning: rich is experimental/alpha
+  for inp_key, inp_image in tqdm(zip(inp_keys, inp_images), total=len(inp_images)):
+ 100% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1/1  [ 0:00:04 < 0:00:00 , ? it/s ]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/engine_core.py:117: TqdmExperimentalWarning: rich is experimental/alpha
+  for image_data in tqdm(images_loader):
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+ 100% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1/1  [ 0:00:28 < 0:00:00 , ? it/s ]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/engine_core.py:154: TqdmExperimentalWarning: rich is experimental/alpha
+  for mini_batch in tqdm(mini_batchs):
+ 100% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1/1  [ 0:00:09 < 0:00:00 , ? it/s ]
+colour anchor gain RGB: [0.998 1.    0.997]
+Quadro RTX 5000: 300 frames per arm, interleaved, after 30 warm-up
+arm                                       median ms   P95 ms  fps (med)  x GAGA (P95)
+gagavatar                                     26.65    27.15       37.5          1.00
+ours_r23a                                     10.07    10.27       99.3          2.64
+liveportrait                                  65.09    66.50       15.4          0.41
+liveportrait sender (motion extractor)        10.41    10.52       96.1          2.58

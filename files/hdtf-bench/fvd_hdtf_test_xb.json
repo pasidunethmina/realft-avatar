@@ -1,0 +1,99 @@
+{
+ "benches": [
+  "/home/pasindu/hdtf_bench/BobCasey",
+  "/home/pasindu/hdtf_bench/BrianSchatz",
+  "/home/pasindu/hdtf_bench/ChrisMurphy",
+  "/home/pasindu/hdtf_bench/CoryGardner",
+  "/home/pasindu/hdtf_bench/DickDurbin",
+  "/home/pasindu/hdtf_bench/HaleyStevens",
+  "/home/pasindu/hdtf_bench/JebHensarling",
+  "/home/pasindu/hdtf_bench/JeffMerkley",
+  "/home/pasindu/hdtf_bench/JohnYarmuth",
+  "/home/pasindu/hdtf_bench/LucilleRoybal-Allard",
+  "/home/pasindu/hdtf_bench/MattCartwright",
+  "/home/pasindu/hdtf_bench/PaulRyan",
+  "/home/pasindu/hdtf_bench/Radio23",
+  "/home/pasindu/hdtf_bench/Radio26",
+  "/home/pasindu/hdtf_bench/Radio37",
+  "/home/pasindu/hdtf_bench/Radio43",
+  "/home/pasindu/hdtf_bench/Radio5",
+  "/home/pasindu/hdtf_bench/RichardNeal",
+  "/home/pasindu/hdtf_bench/SeanCasten",
+  "/home/pasindu/hdtf_bench/ShelleyMooreCapito"
+ ],
+ "window": 16,
+ "fvd": {
+  "rows": 830,
+  "ci_unit": "benches (people)",
+  "arms": {
+   "gagavatar": {
+    "value": 66.94614166308963,
+    "ci": [
+     61.84226072917568,
+     109.22434254821
+    ]
+   },
+   "ours_r23ale": {
+    "value": 56.69783348391934,
+    "ci": [
+     54.07637156998486,
+     87.17257486141787
+    ],
+    "pct_vs_base": -15.308288012691607,
+    "pct_ci": [
+     -31.31893504272236,
+     10.527566683595438
+    ]
+   },
+   "ours_r23axb": {
+    "value": 66.63676267401149,
+    "ci": [
+     60.215642751015025,
+     100.12509575323321
+    ],
+    "pct_vs_base": -0.4621311720025778,
+    "pct_ci": [
+     -20.39443289744416,
+     17.204309978864263
+    ]
+   }
+  }
+ },
+ "fid": {
+  "rows": 13423,
+  "ci_unit": "benches (people)",
+  "arms": {
+   "gagavatar": {
+    "value": 20.08369378253299,
+    "ci": [
+     18.499794281876703,
+     28.09037503255335
+    ]
+   },
+   "ours_r23ale": {
+    "value": 12.811251142837762,
+    "ci": [
+     12.032338997687404,
+     18.798327777145612
+    ],
+    "pct_vs_base": -36.210682748111566,
+    "pct_ci": [
+     -39.753620630939,
+     -26.536835581416323
+    ]
+   },
+   "ours_r23axb": {
+    "value": 13.213838904733976,
+    "ci": [
+     12.374717856087381,
+     19.076749466228133
+    ],
+    "pct_vs_base": -34.206132358848265,
+    "pct_ci": [
+     -38.465138465607076,
+     -23.024762174340292
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798537080.776182 3070929 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798537080.882644 3070940 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798537080.941707 3070932 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+AdamSchiff: 600 frames -> liveportrait.avi in 246 s
+ChrisVanHollen: 600 frames -> liveportrait.avi in 241 s
+Radio38: 600 frames -> liveportrait.avi in 240 s
+Radio50: 600 frames -> liveportrait.avi in 238 s
+my_video2: 453 frames -> liveportrait.avi in 180 s

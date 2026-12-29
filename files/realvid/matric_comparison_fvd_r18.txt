@@ -1,0 +1,40 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798394049.955451 2029368 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798394050.022942 2029368 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798394050.096622 2029410 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798394050.105045 2029372 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394050.132018 2029389 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394068.123059 2029581 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798394068.135111 2029581 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798394068.188566 2029623 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798394068.194319 2029584 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394068.226984 2029595 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394086.656199 2029774 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798394086.669167 2029774 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798394086.723133 2029816 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798394086.730999 2029779 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394086.765040 2029788 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394105.184303 2029943 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798394105.196794 2029943 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798394105.252076 2029985 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798394105.258690 2029948 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394105.289744 2029957 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394122.567830 2030128 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798394122.575606 2030128 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798394122.617494 2030170 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798394122.622051 2030130 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798394122.642527 2030143 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+  matric_comparison: 29 windows of 16, 467 frames for FID
+
+FVD (I3D logits, face crops, 16-frame windows): 1 bench(es), 29 windows; 95% CI by bootstrap over windows (one clip). Lower is better.
+  gagavatar      155.25 [  126.94,   218.12]
+  semface        196.20 [  164.43,   262.60]   vs gagavatar  +26.4% [ +18.1,  +33.6]
+  ours_r15       173.04 [  148.82,   227.97]   vs gagavatar  +11.5% [  +1.3,  +21.5]
+  ours_r18       173.66 [  145.02,   232.47]   vs gagavatar  +11.9% [  +2.2,  +19.9]
+
+FID (Inception-v3 pool3, face crops, every usable frame): 1 bench(es), 467 frames; 95% CI by bootstrap over frames (one clip). Lower is better.
+  gagavatar       53.01 [   51.37,    55.94]
+  semface         52.05 [   50.54,    54.60]   vs gagavatar   -1.8% [  -3.2,   -0.6]
+  ours_r15        45.87 [   44.41,    48.76]   vs gagavatar  -13.5% [ -14.9,  -11.9]
+  ours_r18        46.91 [   45.33,    49.92]   vs gagavatar  -11.5% [ -12.8,   -9.7]

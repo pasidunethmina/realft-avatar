@@ -4096,3 +4096,479 @@ real weight (output projection norm 1.27 vs 0.14 in r17), but nothing moved on t
 | my_video2 whole LPIPS | +2.5 | +3.2 | +2.8 |
 
 Rule (w) fails on (b). The photo path is dropped. r15 remains the best model (19 wins, 2 losses, 4 level).
+
+## VFHQ training subset and r18 (27 Dec 2026, in progress)
+
+Every idea that used only studio + HDTF training data left the phone-clip FVD gap open (r11-r17b, above), so the
+user approved a VFHQ training subset: about 450 in-the-wild clips, one per YouTube video, fetched from YouTube with
+VFHQ's official meta info (files/vfhq-train/README.md). Test and validation people are removed by face fingerprint
+(tools/identity_guard.py): the first round dropped 2 of 173 clips, both a VFHQ-Test person filmed in another video.
+**r18** = r15's recipe exactly, plus the VFHQ folder as a third data source (FINAL_PROTOCOL addendum (x)); judged
+on HDTF VAL and the phone VAL clip my_video2 against r15, then tested once if it passes.
+
+**27 Dec, r18 trained and passed VAL.** 877 training people (448 VFHQ, 324,680 samples); trained in ~40 min
+after a loading fix (the renderer re-read the 3.7 GB tracking cache per person; now read once). Against r15 on
+VAL: HDTF faces level to slightly better (DISTS -11.8 vs -11.4, LPIPS -26.1 vs -25.4 vs GAGAvatar), my_video2
+phone clip better (FVD +13.3% vs +16.8%, FID +10.7% vs +16.8%, whole LPIPS +1.8% vs +2.5%), HDTF FVD/FID within
+3% of r15. Still behind GAGAvatar on my_video2 FVD and FID. Test scoring running (FINAL_PROTOCOL addendum x).
+
+**28 Dec, r18 test scoring: not adopted. r15 is the final model.** Scoreboard vs GAGAvatar: r15 19 wins / 2 losses /
+4 level, r18 16 / 6 / 3. HDTF test is level between them (face DISTS -8.8 vs -8.4, LPIPS -20.5 vs -18.3, FVD +16.8 vs
++16.6, FID +0.8 vs +1.3, all % vs GAGAvatar), but on the phone test clip test1 r18 is worse (PSNR, SSIM, whole LPIPS,
+FID become losses; FVD +64.2% vs +54.8%; APD +33.6% vs +19.4%). The VFHQ subset helped the phone VAL clip (FVD 3.5 points,
+FID 6.1 points) but that did not carry over to the other phone clips of the same person. **Final receiver: r15
+(`/home/pasindu/lite_runs/realft/r15/final.pt`, sha1 22c8b7512d3b), frozen 28 Dec 2026.**
+
+
+## 28 Dec, final system tested: r15 + lip retargeting (sender-side, after LivePortrait)
+
+**Result of the one-time test scoring, 28 Dec 07:33 (final system = r15 + lip retargeting, arm ours_r15lf):**
+Scoreboard vs GAGAvatar (plain signal): ours_r15lf **20 wins / 2 losses / 3 level** (r15 without it: 19 / 2 / 4).
+- HDTF test (20 speakers): FVD +16.6% -> **-1.9%** (level), FID +1.3% -> -1.3% (level); face DISTS -8.0, LPIPS -19.6
+  (r15: -8.4 / -18.3); AKD -17.3% (r15 -14.3%); all std and cross scores still WIN.
+- test1: FVD +54.8% -> **+33.8%** (still the one video LOSS), FID +0.7% (level) -> **-1.5% WIN**; APD +19.7% (LOSS,
+  unchanged: a head-pose error the lip fix does not touch).
+- Same driving signal for both (vs GAGAvatar also given the fix, `files/lip-retarget/same_*`): HDTF face DISTS -7.2,
+  LPIPS -16.2, every std and cross score better; HDTF FVD +8.4% and FID -0.2% (both not shown); test1 FVD +47% (worse),
+  FID +0.5% (not shown), APD +22% (worse).
+- Rendered mouth amplitude on the 23 test clips (lip_probe): r15 0.73 -> **0.88** of real, correlation 0.88 -> 0.90
+  (GAGAvatar 0.80 -> 0.99 with the fix). test1 mouth: 0.48 / corr 0.52 -> 0.58 / 0.74. matric_comparison's FLAME mouth
+  over-opened (1.24) and the fix brought it to 0.99, so its rendered amplitude fell 0.72 -> 0.60.
+- Eyes unchanged (r15 eye amplitude 0.87-0.88; GAGAvatar overshoots at ~1.22).
+**Verdict:** kept. The final system is r15 + lip retargeting. Remaining LOSSes are both on test1: FVD and APD.
+
+Details: files/lip-retarget/README.md, lip_scoreboard.txt, probe_test.txt. VFHQ-Test labelled second look follows (used set: not a clean test).
+
+**Final model speed, user's RTX 4050 laptop, 28 Dec 2026** (bench_4050.py, 300 frames per arm, interleaved, plugged in,
+Best performance): GAGAvatar median 35.76 ms / P95 37.52 ms (28.0 fps); **r15 (final) median 12.35 ms / P95 13.05 ms
+(81.0 fps), 2.87x GAGAvatar at P95**, inside the 17 ms budget; r10 9.57 / 10.27 ms; SemFace 9.99 / 10.75 ms; full splat
+alone 5.64 / 6.34 ms. r15 refiner 6.71 ms (r10 4.54 ms). The lip retargeting runs on the sender and is not in these numbers.
+
+**Labelled VFHQ-Test second look, 28 Dec 10:40** (used set: reported, never used to choose; 49 clips + 49 cross pairs;
+`files/vfhq-bench/*_2nd*`, `files/lip-retarget/final_scoreboard.txt`). Final system ours_r15lf vs GAGAvatar on VFHQ:
+face DISTS +0.3 (level), face LPIPS -3.6 WIN, whole LPIPS +1.5 (level; r15 without the fix +2.0 LOSS), CSIM +1.6 WIN,
+AED -19.2 WIN, APD -4.0 (level), AKD -9.0 WIN, x-CSIM +6.6 WIN, x-AED -4.9 WIN, x-APD -1.2 (level),
+**FID +7.1% LOSS**, FVD -4.5% (level). Mouth amplitude on VFHQ: r15 0.70 -> 0.93 with the fix (GAGAvatar 0.74 -> 1.00).
+**Whole scoreboard (HDTF + VFHQ + test1, 39 scores): ours_r15lf 26 wins / 3 losses / 10 level** (r15: 26 / 4 / 9).
+The 3 losses: VFHQ FID, test1 FVD, test1 APD.
+
+**Result of addendum (z2), 28 Dec 12:45: r19c and r19d FAIL; the final system stays r15 + lip retargeting.** Mouth (mean of 5
+VAL clips, DISTS / LPIPS vs ours_r15lf 0.1735 / 0.1504): r19clf 0.1724 / 0.1526 (-0.6% / +1.5%), r19dlf 0.1676 / 0.1524
+(-3.4% / +1.3%): (a) fails. The live teacher partly restored mouth motion (amplitude r19a 0.69 -> r19c 0.80, r19b 0.74 ->
+r19d 0.76) but both stay below r15lf 0.90: (d) fails. r19d also fails (b): face LPIPS -22.5 vs -27.8 (DISTS -13.2 vs -10.9).
+Across the four runs the full-resolution mouth loss buys about 3-4% mouth DISTS and costs mouth/face LPIPS and motion.
+LivePortrait stays well ahead on the mouth (-23% / -25% vs GAGAvatar; ours -6% / -15%). Reading of the gap (not tested):
+LivePortrait reads each driving frame with a CNN (teeth, tongue, lip roll are in its 63 expression numbers) and warps the
+source photo pixels (beard, lip texture), while our receiver gets FLAME codes from 52 blendshapes, which carry no mouth
+interior, and a splat that re-synthesises texture; fine-tuning cannot add information the codes do not carry.
+
+### Lip critic r20a/r20b (28 Dec 2026, FINAL_PROTOCOL addendum z3)
+
+**Result of addendum (z3), 28 Dec 15:04: r20a and r20b FAIL rule (a) on mouth LPIPS only; final system unchanged for now.**
+Mouth, mean of 5 VAL clips, DISTS / LPIPS vs ours_r15lf 0.1735 / 0.1504: r20alf 0.1540 / 0.1491 (-11.2% / -0.9%),
+r20blf 0.1543 / 0.1521 (-11.1% / +1.1%). (a) needs both at least 3% lower: fails on LPIPS for both. Every other part passes,
+mostly by a wide margin:
+- (b) HDTF VAL face DISTS / LPIPS (% vs GAGAvatar): r15lf -10.9 / -27.8, r20alf -13.8 / -27.1, r20blf -13.1 / -27.1 (LPIPS
+  0.7 points worse, inside 1.0). FVD 123.0 -> 110.7 / 110.3; FID 33.4 -> 23.9 / 23.4 (-42% / -43% vs GAGAvatar, from -19%).
+- (c) my_video2 FVD +19.1% -> -1.8% / -9.5% (not shown vs GAGAvatar); FID +15.7% -> +8.2% / +2.2%; whole LPIPS +2.5 (worse)
+  -> -1.3 / -1.5 (better than GAGAvatar).
+- (d) mouth amplitude 0.90 -> 0.98 / 0.96.
+- Mouth sharpness (Laplacian ratio vs real, 1.00 = real): r15lf 0.62, r20alf 1.00, r20blf 1.15, LivePortrait 0.46.
+Critic: hinge settled at 1.77-1.80 (2.00 = guessing), real/fake logits about +0.11 / -0.20 after warm-up: weak but active.
+Crops (`files/mouth/val_mouth_r20_grid.jpg`): darker mouth interior with separate upper teeth, closer to the real frames
+than the generic white row of r15 and GAGAvatar. Tie-break of (z) (larger mean mouth gain) would pick r20a (-6.0% vs -5.0%).
+No test set has been scored with r20. Any test pass of r20 would be a deviation from this rule and must be labelled so.
+
+**Result of the r20a test pass (deviation), 28 Dec 19:10: r20a + lip fix ADOPTED as the final system** (labelled "r20a:
+tested after failing its VAL rule"). Scoreboard on the first-pass sets (HDTF test + cross, test1), vs GAGAvatar:
+ours_r15lf 20 wins / 2 losses / 3 level; ours_r20alf 21 / 1 / 3. Fewer losses, so it replaces r15 + lip fix by the rule written
+at 16:38. Removed loss: test1 APD +19.7% -> +1.8% (level). Remaining loss: test1 FVD +33.8% -> +18.3%. Lost win: HDTF x-AED
+-7.2% (WIN) -> -6.2% (level). Other changes: HDTF face DISTS/LPIPS -8.0/-19.6 -> -11.4/-20.8; HDTF FID -1.3% -> -29.7% (WIN);
+HDTF FVD -1.9% -> -14.6% (level); test1 FID -1.5% -> -17.4%; test1 whole LPIPS -0.2 -> -5.0 (WIN); my_video FID +7.8% ->
+-16.8%; matric_comparison FVD +15.6% -> +21.5% (worse; FID -13.6% -> -16.7%).
+Mouth on 23 test clips (DISTS / LPIPS vs GAGAvatar): ours_r15lf -4.8% / -10.0%, ours_r20alf -14.1% / -9.4%; sharpness 0.53
+-> 0.90 of real; mouth amplitude 0.88 -> 0.97. Eye amplitude fell 0.88 -> 0.77 (GAGAvatar 1.22, FLAME codes 0.72): not a
+scoreboard score, recorded as a cost. Speed unchanged (same FastRefiner, 8.0 M params): 2.87x GAGAvatar on the RTX 4050.
+Final system: r20a (/home/pasindu/lite_runs/realft/r20a/final.pt, sha1 178408d155c7) + sender lip retargeting.
+VFHQ-Test second look for r20a (labelled, never used to choose) follows.
+
+**VFHQ-Test second look for r20a + lip fix (labelled; VFHQ-Test already used 25 Dec, never used to choose), 28 Dec 20:00.**
+Full board (HDTF, VFHQ, test1; 39 scores vs GAGAvatar): ours_r15lf 26 wins / 3 losses / 10 level; ours_r20alf 28 / 2 / 9.
+VFHQ for r20alf: face DISTS -2.0 WIN (r15lf +0.3), face LPIPS -4.8 WIN (-3.6), FID -0.7 level (was +7.1 LOSS), FVD -19.9 WIN
+(-4.5 level), SSIM -0.5 LOSS (new; r15lf -0.2 level), whole LPIPS -0.4 level, CSIM +1.8, AED -19.3, AKD -9.6 WIN, x-CSIM +7.0 WIN,
+x-AED -2.8 level (was -4.9 WIN). Remaining losses: test1 FVD +18.3%, VFHQ SSIM -0.5%. Mouth on VFHQ (DISTS / LPIPS vs GAGAvatar):
+r15lf +0.6% / -1.4% (both level), r20alf -4.9% / -2.3% (DISTS better). Mouth motion 0.93 -> 0.99; eye motion 0.87/0.88 -> 0.79/0.80
+(GAGAvatar 1.06/1.10).
+
+### Eyes: where the blinks are lost (28 Dec 2026, FINAL_PROTOCOL addendum z4)
+**Correction of my own earlier reading.** I told the user the sender's FLAME codes carry only ~70% of each blink and that
+r20a "follows the codes more literally". That was wrong. The 0.70 comes from lip_probe's "flame" row, which pairs MediaPipe's
+mid-lid points (159/145) with FLAME's 68-point lid points (37/41), which sit a third of the way along the lid and move less.
+With matched points in 3D (tools/eye_retarget.py) the codes carry 0.85-1.04 of the real eye motion on the 5 VAL clips, and
+GAGAvatar given the same codes draws full blinks (lip_probe 1.19/1.20). Our refiner is what shrinks them: r15lf 0.85/0.80,
+r20alf 0.76/0.68 (AdamSchiff 0.51/0.38 against GAGAvatar 1.11/0.99). A sender-side eye fix (eye_retarget.py, LivePortrait-style
+eye retargeting in FLAME) improves timing (eye corr 0.80/0.81 -> 0.86/0.87) but barely the size (0.76/0.68 -> 0.78/0.72).
+Next: r21a/r21b add an eye term to training (addendum z4).
+
+**Result of addendum (z4), 28 Dec 21:58: r21a and r21b FAIL on (c); the final system stays r20a + lip fix.** (phone (d) scores
+were still computing when (c) had already failed; they are appended to the score files only.)
+(a) passes by far: eye motion (mean of both eyes) r20alf 0.72, r20ale 0.75, **r21ale 0.96, r21ble 0.98** (GAGAvatar 1.20);
+eye corr 0.80/0.81 -> 0.88/0.89 and 0.88/0.90. (b) passes: mouth DISTS / LPIPS vs GAGAvatar -16.7/-14.8 -> -17.4/-15.9 (r21a),
+-17.2/-15.7 (r21b); mouth motion 0.98 -> 0.99. **(c) fails:** HDTF VAL face DISTS -13.8 -> -11.7 / -11.2 (2.1 / 2.6 points worse,
+limit 1.0) and face LPIPS **-27.1 -> -13.6 / -13.8 (13.5 points worse)**; per clip LPIPS: ChrisVanHollen 0.0317 -> 0.0415,
+Radio50 0.0270 -> 0.0345, Radio38 0.0321 -> 0.0370, AdamSchiff 0.0284 -> 0.0289.
+Diagnosis (VAL renders only): not the scorer. Scored with r20a's own crop alignment, r21a is still 0.0409 on ChrisVanHollen;
+a spatial LPIPS map puts 58% of the increase in the eye band and 25% in the brows/forehead, 5% in the mouth. The renders differ
+from r20a by ~1 grey level on average, but the eyes and brows are visibly softer (r21_eyes_zoom). Likely cause: the eye target
+is the real frame, and the rendered eyes sit 1-2 px off it, so LPIPS + L1 on the strip averages them into blur (the mouth term
+alone did the same before the lip critic, r19).
+
+(z4) remaining scores, finished 22:19 (verdict unchanged): HDTF VAL FVD 110.7 -> 108.0 / 106.1 and FID 23.9 -> 23.5 / 23.7
+(r21a / r21b; both pass (c) on these). my_video2 (d): FVD -1.8% -> +1.0% / +2.6% vs GAGAvatar (r21a passes, r21b fails at 4.4
+points), FID +8.2% -> +8.1% / +12.4% (r21b fails), whole LPIPS -1.3 -> -0.6 / -0.8 (pass); expression error AED -22.1% -> -27.4% /
+-26.7% (better).
+
+## Addendum (z5), 28 Dec 2026 21:59: sharper eyes, written before any r22 result
+
+Two runs, each r21a (from r20a final.pt, r20a recipe, --w-eye 1.0 --eye-extra 2, 2000 steps) plus ONE change aimed at the eye
+blur found in (z4):
+- **r22a** `--w-gan-eye 0.1`: a second critic (same design as the lip critic: frozen VGG features, 3 small spectral-norm heads,
+  hinge, shift/flip augmentation, 300-step warm-up) on the eye strips.
+- **r22b** `--eye-shift 2`: per sample, the eye term uses the best of 9 target shifts (-2/0/+2 px in x and y), so a 1-2 px
+  misplacement is not averaged into blur.
+Same rule as (z4), against ours_r20alf (the final system) on the 5 VAL clips, scored with the sender lip and eye fix (arms
+ours_r22ale, ours_r22ble). If both pass, the larger eye-motion gain; then the same single test pass and adoption rule as (z4).
+Speed: same FastRefiner, unchanged.
+
+**Result of addendum (z5), 29 Dec 00:00: r22a and r22b FAIL.** VAL, against ours_r20alf (the final system):
+
+| rule | ours_r20alf | ours_r22ale (eye critic) | ours_r22ble (shift-tolerant eye term) |
+|---|---|---|---|
+| (a) eye motion, mean of both eyes (real = 1.00; GAGAvatar 1.20) | 0.72 | **0.97** pass | **0.97** pass |
+| (a) eye correlation L/R | 0.80/0.81 | 0.87/0.90 pass | 0.87/0.89 pass |
+| (b) mouth DISTS/LPIPS, % vs GAGAvatar | -16.7/-14.8 | -17.1/-15.7 pass | -17.4/-15.8 pass |
+| (b) mouth motion | 0.98 | 0.97 pass | 1.00 pass |
+| (c) HDTF VAL face DISTS, % vs GAGAvatar | -13.8 | -15.6 pass | -11.8 **fail** (2.0 pts) |
+| (c) HDTF VAL face LPIPS, % vs GAGAvatar | -27.1 | -25.1 **fail** (2.0 pts, limit 1.0) | -14.9 **fail** (12.2 pts) |
+| (c) HDTF VAL FVD / FID | 110.7 / 23.9 | 106.6 / **19.3** pass | 109.1 / 23.0 pass |
+| (d) my_video2 FVD, % vs GAGAvatar | -1.8 | +1.8 **fail** (3.6 pts, limit 3) | -0.7 pass |
+| (d) my_video2 FID, % vs GAGAvatar | +8.2 | +7.6 pass | +7.8 pass |
+| (d) my_video2 whole-image LPIPS, % vs GAGAvatar | -1.3 | -2.5 pass | -0.6 pass |
+
+- **The eye critic (r22a) removed most of r21's eye blur; the shift-tolerant term (r22b) did not.** Face LPIPS: r21a -13.6,
+  r22b -14.9, r22a -25.1, r20a -27.1. Per clip, r22a's face LPIPS equals r20a's on AdamSchiff (0.0285) and Radio38
+  (0.0326 vs 0.0323) and is about 5-6% worse on ChrisVanHollen (0.0336 vs 0.0316) and Radio50 (0.0285 vs 0.0272). Its face
+  DISTS is better on 3 of 4 clips, and its HDTF VAL FID is the best of any model (19.3 against r20a's 23.9).
+- r22a misses (c) LPIPS by 1.0 point and (d) phone FVD by 0.6 point (that clip's CI is about +-15%). By the rule written
+  before the result, it is **not adopted**. The final system stays r20a + sender lip fix.
+- The hypothesis "the blur is the 1-2 px misplacement averaged by the eye loss" (z4) is **not supported**: tolerating that
+  shift (r22b) recovered almost nothing. A critic that rewards sharp eye texture did.
+
+## Addendum (z6), 29 Dec 2026 00:04: last eye attempt, written before any r23 result
+
+Two runs, each **r22a's recipe with ONE change** (r22a = r20a recipe from r20a final.pt, 2000 steps, --w-eye 1.0
+--eye-extra 2 --w-gan-eye 0.1):
+- **r23a** `--w-eye 0.5`: half the eye reconstruction weight (the term that blurs), keeping the eye critic at 0.1. r21a's
+  eye gain (+0.24) is three times the +0.08 rule (a) needs, so there is room to give some back.
+- **r23b** `--w-gan-eye 0.2`: twice the eye critic weight, keeping --w-eye 1.0.
+Same rule as (z4)/(z5), against ours_r20alf on the 5 VAL clips, with the sender lip and eye fix (arms ours_r23ale,
+ours_r23ble). If both pass, the larger eye-motion gain; then the same single test pass and adoption rule as (z4). **If both
+fail, the eye work stops** (the user wants the model finalized) and the final system stays r20a + sender lip fix.
+The runs wait for GPU memory (another user holds most of both cards at 00:04). Speed: same FastRefiner, unchanged.
+
+**Result of addendum (z6), VAL done 29 Dec 03:33 (judged 08:38): r23a and r23b FAIL. The eye work stops; the final system
+stays r20a + sender lip fix.** VAL, against ours_r20alf:
+
+| rule | ours_r20alf | ours_r22ale (z5) | ours_r23ale (--w-eye 0.5) | ours_r23ble (--w-gan-eye 0.2) |
+|---|---|---|---|---|
+| (a) eye motion, mean of both eyes (real 1.00) | 0.72 | 0.97 | **0.99** pass | **1.00** pass |
+| (a) eye correlation L/R | 0.80/0.81 | 0.87/0.90 | 0.87/0.89 pass | 0.88/0.90 pass |
+| (b) mouth DISTS/LPIPS, % vs GAGAvatar | -16.7/-14.8 | -17.1/-15.7 | -16.9/-15.3 pass | -17.0/-15.3 pass |
+| (b) mouth motion | 0.98 | 0.97 | 0.98 pass | 0.98 pass |
+| (c) HDTF VAL face DISTS | -13.8 | -15.6 | -14.9 pass | -15.7 pass |
+| (c) HDTF VAL face LPIPS (limit 1.0 pt) | -27.1 | -25.1 | -24.2 **fail** (2.9 pts) | -24.7 **fail** (2.4 pts) |
+| (c) HDTF VAL FVD / FID | 110.7 / 23.9 | 106.6 / 19.3 | 107.1 / 19.2 pass | 102.4 / 19.0 pass |
+| (d) my_video2 FVD, % vs GAGAvatar (limit 3 pts) | -1.8 | +1.8 | +1.5 **fail** (3.3 pts) | +3.9 **fail** (5.7 pts) |
+| (d) my_video2 FID, % vs GAGAvatar | +8.2 | +7.6 | **+1.4** pass | +7.0 pass |
+| (d) my_video2 whole-image LPIPS | -1.3 | -2.5 | -2.4 pass | -2.5 pass |
+
+- **Neither knob recovers the face LPIPS.** Halving the eye reconstruction weight (r23a) left it at -24.2 (r22a -25.1);
+  doubling the critic (r23b) gave -24.7. So the 2-3 point LPIPS cost comes with the eye critic itself, not with the
+  strength of the eye term: the critic makes eye texture that DISTS, FID and FVD score as better and LPIPS (AlexNet) scores
+  as worse.
+- Every eye run since (z4) gives full-size blinks (0.97-1.00, against r20a's 0.72 and GAGAvatar's 1.20) and better
+  DISTS, FID and HDTF FVD, at a cost of 2-3 points of HDTF face LPIPS and 3-6 points of phone FVD (that clip's CI is about
+  +-15%). By the rules written before each result, none is adopted. Whether that trade is worth taking is the user's call,
+  not a rule change made after seeing the numbers.
+- r23a's my_video2 FID (+1.4%, level with GAGAvatar; every other model +7 to +8%) is one clip and is noted only.
+
+## Addendum (z7), 29 Dec 2026 08:40: test pass for r23a by the user's decision, written before any r23a test result
+
+**Deviation, decided by the user** ("run the full test pass on r23a", 29 Dec): r23a failed VAL rule (z6) on HDTF VAL face
+LPIPS (2.9 points worse than r20a; limit 1.0) and my_video2 FVD (3.3 points; limit 3). The user chose to take the eye
+trade-off (full-size blinks, better DISTS/FID/HDTF FVD) to the test sets anyway. Labelled as a deviation wherever quoted.
+- Arm **ours_r23ale** = r23a final.pt (sha 1f6a593270b5) :anchor, with the sender lip fix (lipfix.npz) and eye fix
+  (eyefix.npz from tools/eye_retarget.py, made now for every test bench; cross benches read the driver's clip).
+- First pass, as for r20a: HDTF test (20) + cross (20), test1, my_video, matric_comparison; face, standard, cross, FVD/FID,
+  mouth and eye probes. Then the labelled VFHQ-Test second look (49 clips + 49 cross), as was done for r20a.
+- **Compared on the scoreboard against ours_r20alf (the final system): first pass 21 wins / 1 loss / 3 level; full board
+  with VFHQ 28 / 2 / 9.** r23a replaces r20a only if the user still wants it once both boards are in. By the old (z4)
+  adoption rule it would need no more losses and no fewer wins on the first pass. Speed: same FastRefiner, 13.05 ms P95
+  = 2.87x GAGAvatar.
+
+**Result of addendum (z7), test pass done 29 Dec 11:35 (written 12:50). Labelled deviation.** Scoreboard
+(files/mouth/r23a_scoreboard.txt), against GAGAvatar:
+
+| | ours_r20alf (final) | ours_r23ale |
+|---|---|---|
+| first pass (HDTF 20 + test1) | 22 wins / **1 loss** / 2 level | 20 wins / **0 losses** / 5 level |
+| full board (+ VFHQ second look) | 29 / 2 / 8 | 26 / **1** / 12 |
+| test1 FVD | +18.3 LOSS | **-4.1 level** |
+| test1 face DISTS / LPIPS | -11.9 / -20.8 | **-16.6 / -26.9** |
+| HDTF face DISTS / LPIPS | -11.4 / -20.8 | **-12.6 / -21.9** |
+| VFHQ face DISTS / LPIPS | **-2.0 / -4.8** | -1.3 (level) / -3.6 |
+| eye motion L/R, 23 test clips (real 1.00; GAGAvatar 1.22/1.21) | 0.77/0.73 | **1.03/1.01** |
+| eye correlation L/R, 23 test clips | 0.88/0.86 | **0.92/0.91** |
+| eye motion L/R, 49 VFHQ clips (GAGAvatar 1.06/1.10) | 0.79/0.80 | **0.91/0.93** |
+| mouth DISTS/LPIPS, 23 test clips, % vs GAGAvatar | -14.1/-9.4 | -14.4/-9.7 |
+
+- r20a's counts moved from 21/1/3 and 28/2/9 to 22/1/2 and 29/2/8 because one borderline score (HDTF x-AED -6.2) has a CI
+  edge at 0 and fell on the other side in the newest bootstrap ([-12.9, +0.1] then [-12.8, -0.2]). Same renders.
+- **r23a's lost wins** are three narrow ones that became level, never losses: HDTF SSIM (+0.7 for both), HDTF x-AED (-5.6
+  vs -6.2), VFHQ face DISTS (-1.3 vs -2.0). **Its removed loss** is test1 FVD. The remaining loss (VFHQ SSIM -0.6) is
+  shared with r20a.
+- **Off the board, the two other phone test clips go the other way on video realism:** my_video FVD r23a +21.5%
+  [+11.9, +29.6] (a loss; r20a +2.1%, level), matric_comparison FVD r23a +16.7% vs r20a +21.5% (both losses). Face LPIPS
+  on my_video -18.8 vs -12.6 (r23a better), on matric_comparison -11.1 vs -14.3 (r20a better). FID wins on both for both
+  models (r20a by 3-4 points more). Counting FVD over all five realistic sets, each model has 2 losses.
+- By the old (z4) adoption rule (no more losses, no fewer wins on the first pass) r23a is short by 2 wins. By the
+  scoreboard's own target (loss count) it is ahead (1 vs 2). Appearance is about even overall; the clear difference is the
+  eyes. Decision left to the user.
+
+## Final system from 29 Dec 2026 12:57: r23a + sender lip fix + sender eye fix (user's decision)
+
+**The user chose r23a as the final model** ("use r23a as the final model", 29 Dec, after the (z7) test pass above).
+Labelled as a deviation: r23a failed its VAL rule (z6) and is 2 wins short of the old (z4) adoption rule; it has fewer
+scoreboard losses (1 vs 2) and full-size blinks.
+
+- Checkpoint: /home/pasindu/lite_runs/realft/r23a/final.pt (sha1 1f6a593270b5, read-only). Wide5 FastRefiner (8.0M) on
+  the full GAGAvatar splat, with :anchor. Trained 2000 steps from r20a final.pt with r20a's recipe plus
+  --w-eye 0.5 --eye-extra 2 --w-gan-eye 0.1 (eye L1 + LPIPS-VGG term and a lip-critic-style eye critic).
+- Sender side, per frame: tools/lip_retarget.py (lipfix.npz jaw_delta) and tools/eye_retarget.py (eyefix.npz exp_delta).
+  render.py arm: --refiner ours_r23ale=<ckpt>:anchor --lipfix ours_r23ale --eyefix ours_r23ale.
+- Speed: same network as r15/r20a, so the 28 Dec RTX 4050 measurement holds: P95 13.05 ms = 2.87x GAGAvatar (rule 2.7x).
+- Scoreboard vs GAGAvatar (files/mouth/r23a_scoreboard.txt): 26 wins / 1 loss (VFHQ SSIM -0.6) / 12 level over HDTF,
+  VFHQ (second look) and test1. Off the board, FVD loses on my_video (+21.5%) and matric_comparison (+16.7%).
+- Not yet in the live call app: the lip and eye fixes run offline on recorded video only.
+  (Update 29 Dec 14:09: the lip fix is now live in the call app, next section. The eye fix is offline only.)
+
+### Live call: sender lip fix and head-crop enrolment (29 Dec 2026, 14:09)
+
+The user reported unreadable lips in calls. Details and the full table: `callapp/README.md`, "Readable lips".
+- **Lip fix now live** (`callapp/lipfix_live.py`): same jaw as `tools/lip_retarget.py` on 94-100% of frames after 2 s
+  (4 phone clips), 0.4 ms CPU per face, +2 bytes per motion packet.
+- **The real cause on my_video was enrolment, not motion.** The live motion was right in FLAME (lip opening corr 0.95,
+  amplitude 0.93), but the avatar built from the whole portrait frame opened its mouth about half as much (0.51-0.55 of
+  real). Built from the benchmarks' square head crop of the same frame, it gave 0.97 and the offline render to 0.1/255.
+  The call server now enrols from that crop (`head_crop()` = `hdtf_common.square_crop`). Why the whole frame moves
+  the mouth less is not known.
+- End to end (headless call, r23a, 300 frames, lip opening corr / amplitude vs the real frames): my_video 0.63/0.44
+  before -> **0.85/0.86**; test1 0.91/0.84 -> 0.76/1.01 (correlation lost); my_video2 (validation) 0.98/0.89 ->
+  0.96/0.86. One run per clip, one person, portrait phone clips only; not yet seen by the user in a real call.
+
+## Addendum (z8), 29 Dec 2026 14:50: expression fit to the sender's landmarks, written before any result
+
+The user (29 Dec): the 3D avatar is good and the eyes are fine, but lip motion and facial expressions lose detail
+compared with LivePortrait in a live call. Cause, as read so far: the receiver gets FLAME codes from 52 MediaPipe
+blendshapes (ArkitToFlame v3d), which drop lip shape and much of the expression; the lip fix restored one number.
+**Change (no training, same network and speed):** `tools/expr_fit.py` fits FLAME expression (100) + jaw pitch to the
+sender's 68 MediaPipe landmarks per frame, relative to the enrolment photo (mouth, brows, nose base, chin follow the
+landmarks; eyes are held where the current codes put them; prior = the current codes incl. the eye fix, lam 1 mm^2).
+It replaces the lip fix for that arm. Reduced FLAME checked against the full model to 1e-5 mm. Arm `ours_r23axf`.
+**Validation only** (4 HDTF VAL speakers + my_video2), against the final system `ours_r23ale`; also `gagavatar_xf`
+(GAGAvatar given the same fit) and LivePortrait (matted) for reference. **Adopted for a test pass only if ALL hold:**
+(a) mouth DISTS and mouth LPIPS (mouth_score, mean of 5) both no worse, and at least one better by >= 2%;
+(b) AKD and AED (std_score; HDTF VAL and my_video2) both better;
+(c) face DISTS and LPIPS vs GAGAvatar (HDTF VAL) each no more than 1 point worse than ours_r23ale's;
+(d) VAL FVD (HDTF VAL and my_video2) no more than 3 points worse than ours_r23ale's;
+(e) eye motion unchanged: lip_probe eye amplitude within 0.05 of ours_r23ale's (mean of 5).
+If it passes: the test pass, then live use. If it fails on (a) only: a refiner trained on fitted codes is next.
+
+### Verdict (z8), judged 29 Dec 2026 17:26: FAILS on (e) only
+
+Validation (4 HDTF VAL speakers + my_video2), `ours_r23axf` (fit) against `ours_r23ale` (final system):
+
+| rule | ours_r23ale | ours_r23axf | |
+|---|---|---|---|
+| (a) mouth DISTS / LPIPS (mean of 5) | 0.1536 / 0.1482 | 0.1508 / 0.1435 (-1.8% / -3.2%) | pass |
+| (b) AED / AKD, HDTF VAL | 0.1565 / 4.07 | 0.1417 / 3.66 | pass |
+| (b) AED / AKD, my_video2 | 0.0981 / 4.09 | 0.0930 / 3.95 | pass |
+| (c) face DISTS / LPIPS vs GAGAvatar, HDTF VAL | -14.9% / -24.2% | -17.7% / -27.4% | pass |
+| (d) FVD vs GAGAvatar, HDTF VAL / my_video2 | -22.0% / +1.5% | -28.8% / -14.9% | pass |
+| (e) eye amplitude, left / right (mean of 5) | 1.041 / 0.943 | 1.085 / 1.005 (+0.045 / +0.062) | **FAIL** |
+
+- The eye change is systematic: both eyes open wider in all 5 clips. Most likely the brow targets pull the eyelids.
+- **Not in the rule, recorded anyway:** FID vs GAGAvatar on my_video2 got worse, +6.4% [+4.5, +8.7] against +1.4%
+  for the final system. That is a single-frame realism LOSS on that clip. On HDTF VAL it improved (-56.7% vs -53.4%).
+- Lip motion: follows the real lips more closely (corr 0.88 -> 0.92) but opens less (amp 0.98 -> 0.89).
+- GAGAvatar given the same fit (`gagavatar_xf`): mouth DISTS / LPIPS -10.3% / -21.3% vs plain GAGAvatar, AED -28%.
+  The missing lip shape in the driving signal was a real bottleneck for both models.
+
+**Correction (refutes the 28 Dec claim "LivePortrait stays well ahead on the mouth"):** that claim (mouth DISTS 0.1406,
+LPIPS 0.1314) used LivePortrait renders that kept the real background, while every other arm and the scored real
+frames had it blacked out; the mouth crop on my_video2 includes background. With LivePortrait matted by the same
+segmenter (`lp_render.py --matte`), its mouth is 0.1528 / 0.1448: level with ours (0.1536 / 0.1482), slightly
+behind the fit (0.1508 / 0.1435). LivePortrait still leads on lip-follow (corr 0.96), AED/AKD and FVD.
+
+## Addendum (z9), 29 Dec 2026 17:26: eyes held firmer, written before any result
+
+**One change from `ours_r23axf`:** the weight of the 12 eyelid landmarks held at the prior goes 1.0 -> 10
+(`expr_fit.py --w-eyes 10`, output `exprfit_e10.npz`). Arm `ours_r23axe`. Same 5 validation clips.
+**Adopted for a test pass only if ALL hold, against `ours_r23ale` in the same scoring run:**
+(a)-(e) exactly as in (z8), plus
+(f) FID vs GAGAvatar (HDTF VAL and my_video2) each no more than 3 points worse than ours_r23ale's.
+(f) is added after seeing `ours_r23axf` fail it on my_video2 (+5.0 points); it only makes the rule stricter.
+If it passes: the test pass (HDTF test, cross, phone test clips, VFHQ second look), then live use.
+If it fails: report to the user with the options; no further variants without asking.
+
+### Verdict (z9), judged 29 Dec 2026 17:41: FAILS on (e); rest of the scoring stopped
+
+lip_probe (mean of 5): eye amplitude left / right 1.089 / 1.011 against ours_r23ale's 1.041 / 0.943 (+0.049 / +0.068),
+no better than ours_r23axf (1.085 / 1.005). Mouth corr 0.919, amp 0.892 (same as ours_r23axf). The remaining scores
+were not needed and the chain was stopped.
+
+**Why holding the eyelids harder could not work (measured 29 Dec 2026 17:41, `eye_geom.py` in the scratchpad):** in the FLAME
+geometry the first fit already keeps the eyelid motion of the current codes: eyelid-opening std, fit / prior,
+0.98-1.00 on my_video2, Radio50 and AdamSchiff, correlation 0.994-1.000, mean shift at most 0.16 mm
+(w_eyes 10: 0.99-1.01, at most 0.07 mm). So the wider eye motion the probe sees on the rendered frames does not come
+from the 3D eyelids. Most likely cause: the brows now follow the sender's brows, and the refiner (or the probe's
+MediaPipe reading of the rendered eye) responds to brow motion next to the eye. Note: measured against the real eyes,
+ours_r23axf is not further off in total (|amp - 1|: left 0.04 -> 0.09, right 0.06 -> 0.01), but it is a change, and
+the rule asked for none.
+
+## Addendum (z10), 29 Dec 2026 17:41: brows left as today, written before any result
+
+**One change from `ours_r23axf`:** the brow landmarks get weight 0 (`expr_fit.py --w-brow 0`, output
+`exprfit_b0.npz`): brows stay where the current codes put them; mouth, chin and nose base still follow the sender.
+Arm `ours_r23axb`. Same 5 validation clips, same rule as (z9): (a)-(e) of (z8) plus (f), against `ours_r23ale` in
+the same scoring run. If (e) fails again, the cause is not the brows; report to the user. If it passes: the test pass,
+then live use.
+
+### Three-way comparison: ours (final r23a) vs GAGAvatar vs LivePortrait (29 Dec 2026 18:35)
+
+Chain `files/compare-lp/lp3_chain.sh`; LivePortrait matted with the scorers' own segmenter (`lp_render.py --matte`),
+self-reenactment with absolute motion, cross pairs with LivePortrait's default relative motion. All sets already used:
+development results. Scoreboard: `files/compare-lp/lp3_scoreboard.txt`.
+
+| | ours_r23ale | LivePortrait |
+|---|---|---|
+| Scoreboard vs GAGAvatar (HDTF, VFHQ 2nd look, test1; 39 scores) | 26 WIN, **1 LOSS**, 12 level | 29 WIN, **5 LOSS**, 5 level |
+| face DISTS / LPIPS, HDTF / VFHQ / test1 | -12.6/-21.9, -1.3/-3.6, -16.6/-26.9 | -13.1/-19.0, -16.9/-16.8, -30.1/-46.2 |
+| FVD, HDTF / VFHQ / test1 / my_video / matric_comparison | -15.3, -18.2, -4.1, +21.5, +16.7 | -29.3, -47.3, -41.7, -51.2, -31.5 |
+| AED, HDTF / VFHQ / test1 | -22.8, -21.2, -45.3 | -47.7, -52.5, -58.8 |
+| cross x-AED / x-APD, HDTF / VFHQ | -5.6/-11.0, -3.0/-1.9 | +26.0/+128.4 LOSS, +31.2/+288.5 LOSS |
+| mouth DISTS / LPIPS vs GAGAvatar, HDTF test / VFHQ | -14.4/-9.7, -4.8/-2.7 | -17.6/-17.8, -17.7/-22.1 |
+| lip-follow corr (mouth amp), HDTF test / VFHQ | 0.91 (0.98), 0.81 (0.99) | 0.95 (1.02), 0.92 (0.99) |
+| receiver P95, Quadro RTX 5000 (GAGAvatar 27.15 ms) | 10.27 ms = 2.64x faster | 66.50 ms = 0.41x (2.4x slower) |
+
+- **LivePortrait is better on same-person driving** (face appearance on VFHQ and test1, video realism everywhere,
+  expression error about half of ours, mouth on VFHQ), but **fails the speed rule by far** (2.4x slower than
+  GAGAvatar; the sender adds 10.5 ms of network per frame and sends about 140 B, against MediaPipe in the browser).
+- **It loses on cross-reenactment** (one person driving another's photo): x-AED and x-APD are LOSSes. Partly by
+  design: relative motion keeps the photo's pose and adds the driver's change, so pose distance to the driver is large.
+- Our lead over GAGAvatar is unchanged by adding the third arm (26 / 1 / 12, as on 29 Dec morning).
+- Reading: much of LivePortrait's lead is the driving signal (it reads every real frame with its own network). The
+  expression fit (z8-z10) adds that kind of information to our 3D model; GAGAvatar given the fit gained 10-21% mouth
+  DISTS/LPIPS on validation.
+
+### Verdict (z10), judged 29 Dec 2026 19:01: PASSES (narrowly on (f))
+
+`ours_r23axb` (fit, brows left as today) against `ours_r23ale`, same scoring run:
+
+| rule | ours_r23ale | ours_r23axb | |
+|---|---|---|---|
+| (a) mouth DISTS / LPIPS (mean of 5) | 0.1536 / 0.1482 | 0.1507 / 0.1436 (-1.9% / -3.1%) | pass |
+| (b) AED / AKD, HDTF VAL | 0.1565 / 4.07 | 0.1410 / 3.69 | pass |
+| (b) AED / AKD, my_video2 | 0.0981 / 4.09 | 0.0947 / 4.01 | pass |
+| (c) face DISTS / LPIPS vs GAGAvatar, HDTF VAL | -14.9% / -24.2% | -18.8% / -28.1% | pass |
+| (d) FVD vs GAGAvatar, HDTF VAL / my_video2 | -22.0% / +1.5% | -28.7% / -14.0% | pass |
+| (e) eye amplitude, left / right | 1.041 / 0.943 | 1.045 / 0.952 (+0.004 / +0.009) | pass |
+| (f) FID vs GAGAvatar, HDTF VAL / my_video2 | -53.4% / +1.4% | -55.9% / +4.2% (2.8 points worse; limit 3) | pass, narrowly |
+
+- The brows were the cause of the eye change: with them left to the current codes, eye motion is unchanged.
+- On my_video2, FID vs GAGAvatar is now a narrow LOSS (+4.2% [+2.2, +6.6]; the final system is level at +1.4%).
+- The mouth is a little softer than the final system's (sharpness vs real 1.04 -> 0.91; GAGAvatar 0.75, LivePortrait
+  0.46). Lip-follow corr 0.88 -> 0.92, mouth opening amp 0.98 -> 0.90.
+
+## Addendum (z11), 29 Dec 2026 19:01: test pass of the brows-as-today fit, written before any result
+
+`expr_fit.py` gained a cross-reenactment mode (written now, before any test result): the motion is the driver's
+frame minus the driver's own photo (frame 0 of the driver's clip), both aligned to this person's photo, so the
+driver's face shape is not copied (checked on BobCasey__BrianSchatz: 100/100 frames, mouth residual 0.68 mm).
+Arm `ours_r23axb` = r23a + eye fix + fit (`--eyefix --w-brow 0`), on HDTF test (20), cross (20), the three phone
+test clips and the labelled VFHQ second look (49 + 49 cross). **It replaces `ours_r23ale` as the final system only
+if ALL hold:**
+(1) scoreboard (HDTF, VFHQ 2nd look, test1): no more LOSSes than ours_r23ale (1);
+(2) mouth DISTS and LPIPS (mouth_score; HDTF test + phone clips, and VFHQ) each no worse than ours_r23ale's;
+(3) eye amplitude (lip_probe, mean over the test clips) within 0.05 of ours_r23ale's, each eye;
+(4) FVD on my_video and matric_comparison no more than 3 points worse than ours_r23ale's.
+**Speed:** the fit runs on the receiver's CPU at about 2.6 ms per frame on the server. Before live use it must fit
+the 2.7x budget on the RTX 4050 laptop (render + fit P95 at most ~13.9 ms; r23a alone is 13.05 ms), so it will be
+made faster (GPU, or a coarse-to-fine jaw search) and measured with the kit.
+
+### Fit speed for live use (29 Dec 2026 19:06)
+
+The per-frame cost was reading the precomputed tables (51 jaw candidates x 100 x 204, float64, ~20 MB), not
+arithmetic: an exact rewrite as stacked GEMVs ran at the same 2.7 ms. `ExprFit.prepare_fast()` / `.fast()` keep the
+same maths but drop zero-weight rows (brows, jaw line), stack the candidates and use float32 tables.
+`expr_fit.py --check-fast` (one server core, shared machine): same jaw on 100% of frames, max expression difference
+1.3e-5, **0.94-1.13 ms median** (exact 2.9-3.2 ms) on my_video2, Radio50 and BobCasey__BrianSchatz (cross).
+Still about 1 ms of receiver CPU: r23a's 13.05 ms + 1 ms would exceed the 13.9 ms budget if run in sequence, so live
+use will run these GEMVs on the GPU next to the render (tables ~7 MB) or overlap them with the previous frame's
+render, and the laptop kit will measure it.
+
+### (z11) verdict, 29 Dec 2026 22:15: FAILS (1), (2) and (4). `ours_r23ale` stays the final system.
+
+Test pass of `ours_r23axb` (r23a + eye fix + fit, brows as today) on HDTF test 20, cross 20, the three phone test
+clips and the labelled VFHQ second look (49 + 49 cross; one VFHQ clip needed the frame-0 fallback, see
+`files/exprfit/README.md`). Logs: `files/exprfit/xb_test_chain.log`, `xb_test_scoreboard.txt`, `xb_test_mouth.txt`,
+`xb_vfhq_mouth.txt`, `xb_test_probe.txt`, `xb_vfhq_probe.txt`, `files/realvid/*_fvd_xb.txt`.
+
+| rule | ours_r23ale (final) | ours_r23axb | |
+|---|---|---|---|
+| (1) scoreboard LOSSes (39 scores) | 1 (VFHQ SSIM) | **2** (VFHQ SSIM, VFHQ x-AED +8.3%) | FAIL |
+| (2) mouth DISTS / LPIPS, HDTF test + phones (23 clips) | 0.1400 / 0.1347 | 0.1424 / 0.1363 | FAIL |
+| (2) mouth DISTS / LPIPS, VFHQ (49) | 0.1981 / 0.2244 | 0.1992 / 0.2249 | FAIL |
+| (3) eye amplitude L / R (23 clips) | 1.03 / 1.01 | 1.02 / 1.00 | pass |
+| (4) FVD my_video | 196.7 (+21.5% vs GAGAvatar) | 160.7 (-0.8%) | pass |
+| (4) FVD matric_comparison | 181.2 (+16.7%) | 194.3 (+25.1%) | FAIL (+13 FVD, +8.4 points) |
+
+What it does better (real, but not enough): face DISTS/LPIPS vs GAGAvatar on HDTF -14.7/-24.7% (final -12.6/-21.9),
+test1 -19.6/-29.5% (final -16.6/-26.9); AED and AKD lower on all three sets (e.g. test1 AED -49.4% vs -45.3%).
+What it does worse: video realism (HDTF FVD -0.5% vs GAGAvatar, final -15.3%, both not shown), cross-reenactment
+expression (x-AED HDTF +7.7% ns, VFHQ +8.3% LOSS; final -5.6 / -3.0), and the mouth: lip-follow 0.90 vs 0.91,
+opening amplitude 0.89 vs 0.98 (VFHQ 0.77 vs 0.99), mouth sharpness 0.82 vs 0.93 of real.
+
+**The validation result did not hold.** On the 5 validation clips the fit's mouth was better (0.1507/0.1436 vs
+0.1536/0.1482) and its FVD better; on the 23 test clips its mouth is slightly worse and its FVD is worse on HDTF and
+matric_comparison. Five clips were too few to pick this up.
+
+One measured lead, not tested: the fitted codes jitter more than the codes they replace (mean |second difference| of
+the 100 expression codes 1.23x on matric_comparison, 1.12x on my_video; jaw 1.3-1.7x), which fits the FVD drop and
+the softer mouth. Temporal smoothing of the fit is the obvious next step, but it is a new variant and would need the
+user's go-ahead (and new clips for a clean test, since these sets are now used for it).
+
+## FROZEN, 30 Dec 2026 00:23: the final system is r23a + sender lip fix + sender eye fix (user's decision)
+
+After the (z11) verdict the user chose to stop improving and finish with the current final model ("stop and finish
+with the current final model", 30 Dec). No further variants or training. The expression fit (`tools/expr_fit.py`,
+z8-z11) stays in the repo as a documented negative result; it is not part of the final system.
+
+Final numbers (all sets already used for model choice: development results):
+- Scoreboard vs GAGAvatar (`files/SCOREBOARD.md`, regenerated 30 Dec with ours_r23ale and LivePortrait): **26 wins,
+  1 loss (VFHQ SSIM -0.6 %), 12 level** over 39 scores on HDTF test (20), VFHQ-Test (49, second look) and test1.
+  LivePortrait on the same board: 29 / 5 / 5.
+- Speed: RTX 4050 laptop P95 13.05 ms = 2.87x GAGAvatar (rule 2.7x); Quadro RTX 5000 10.27 ms vs 27.15 ms.
+- Known gaps: FVD loses on my_video (+21.5 %) and matric_comparison (+16.7 %); LivePortrait remains better on
+  same-person appearance, video realism and mouth detail on VFHQ, at 2.4x GAGAvatar's cost.
+- Live call app: r23a with the live lip fix and head-crop enrolment; eye fix offline only.

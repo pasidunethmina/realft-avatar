@@ -5,7 +5,7 @@ Each browser runs MediaPipe's face landmarker locally and sends, per frame, 52 b
 and the head rotation (9 floats): about 90 bytes. It sends one photo, once, at enrolment. This server builds each
 participant's 3D head from that photo (GAGAvatar_track -> Gaussian head) and draws every frame with one of our
 refiners, exactly as the benchmarks do: ARKit -> FLAME map v3d, photo calibration of the head pose, the 9 px anchor and
-colour gain. The page's Model menu picks it for the whole room: r15 (best, default), r13, r10 (50k-splat head) or
+colour gain. The page's Model menu picks it for the whole room: r23a (the final model, default), r15, r13, r10 (50k-splat head) or
 GAGAvatar itself, for comparison.
 The rendered faces go back to everyone in the room as JPEG. Microphone audio is relayed as 16 kHz PCM.
 
@@ -15,13 +15,14 @@ The rendered faces go back to everyone in the room as JPEG. Microphone audio is 
 Wire format (binary messages start with one ASCII tag byte):
   client -> server  'E' <u32 json_len> <json: {"matrix": [16 floats]}> <JPEG>     enrolment photo
                     'M' <u32 t_ms> <52 x u8 blendshapes, MediaPipe order> <9 x f32 rotation, row-major>
+                        <u16 lip opening x 10000, 65535 = none>   (optional: older pages send 93 B without it)
                     'A' <PCM s16le mono 16 kHz, 20 ms>
   server -> client  'F' <u16 id> <u32 t_ms of the motion it shows> <JPEG>                    (server-drawn viewers)
                     'A' <u16 id> <PCM>
                     'V' <u16 id> <u32 json_len> <json> <16-bit PNG>   a person's avatar, once      (local-drawn viewers,
-                    'M' <u16 id> <u32 t_ms> <52 u8> <9 f32>          their motion, every frame     joined with "local": true)
+                    'M' <u16 id> <u32 t_ms> <52 u8> <9 f32> <u16>    their motion, every frame     joined with "local": true)
   A viewer that joins with "local": true draws the faces itself (local_renderer.py on its own GPU): after the one-time
-  avatar package it receives only the 93-byte motion packets. If nobody in a room draws on the server, it draws nothing.
+  avatar package it receives only the 97-byte motion packets. If nobody in a room draws on the server, it draws nothing.
   JSON both ways for join / roster / status / chat / model ({"t": "model", "name": "r15"}: switch the room's model).
 """
 import argparse
@@ -41,12 +42,13 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 SEM = Path("/mnt/pasindu_drive/semface")
-sys.path[:0] = ["/home/pasindu/callapp_libs", str(ROOT), str(ROOT / "files/profile-benchmark"), str(SEM),
+sys.path[:0] = [str(Path(__file__).resolve().parent), "/home/pasindu/callapp_libs", str(ROOT), str(ROOT / "files/profile-benchmark"), str(SEM),
                 str(SEM / "third_party/diff-gaussian-rasterization-32d/build/lib.linux-x86_64-cpython-311")]
 
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
+from lipfix_live import aperture_from_u16  # noqa: E402
 from websockets.asyncio.server import serve  # noqa: E402
 from websockets.datastructures import Headers  # noqa: E402
 from websockets.http11 import Response  # noqa: E402
@@ -54,7 +56,8 @@ from websockets.http11 import Response  # noqa: E402
 HERE = Path(__file__).resolve().parent
 RUNS = Path("/home/pasindu/lite_runs/realft")
 # name -> (menu label, refiner checkpoint or None for GAGAvatar's own refiner, which splat it was trained and benchmarked on)
-MODELS = {"r15": ("Ours r15 (best)", RUNS / "r15/final.pt", "full"),
+MODELS = {"r23a": ("Ours r23a (final)", RUNS / "r23a/final.pt", "full"),
+          "r15": ("Ours r15", RUNS / "r15/final.pt", "full"),
           "r13": ("Ours r13", RUNS / "r13/final.pt", "full"),
           "r10": ("Ours r10 (light splat)", RUNS / "r10/chosen.pt", "sparse"),
           "gagavatar": ("GAGAvatar (original, slow)", None, "full")}
@@ -69,10 +72,23 @@ def load_mv():
     return mod
 
 
+def head_crop(rgb, landmarks):
+    """The square head crop every benchmark enrols from (files/hdtf-bench/hdtf_common.square_crop, copied): side 3.2
+    face heights, clipped to the frame. GAGAvatar_track on the whole frame instead gave an avatar whose mouth opened
+    half as much on one phone clip (my_video: 0.51 of the real lip opening against 0.97 from the crop, 29 Dec 2026).
+    The head-pose calibration still uses MediaPipe on the whole photo, the same view as the live frames."""
+    h, w = rgb.shape[:2]
+    lm = np.asarray(landmarks)[:, :2] * (w, h)
+    side = int(min(h, w, round(3.2 * float(np.ptp(lm[:, 1])))))
+    x0 = int(np.clip(round(float(lm[:, 0].mean()) - side / 2), 0, w - side))
+    y0 = int(np.clip(round(float(lm[:, 1].mean()) - 0.45 * side), 0, h - side))
+    return x0, y0, side
+
+
 class Engine:
     """Everything on the GPU. Used from ONE worker thread only (the renderer is not thread-safe)."""
 
-    def __init__(self, out_size, quality):
+    def __init__(self, out_size, quality, lipfix=True):
         from semface.code.arkit_to_flame import ArkitToFlame
         from semface.render.fast_refiner import load_student
         from semface.render.gagavatar import GAGAvatarRenderer
@@ -92,6 +108,7 @@ class Engine:
         self.map = ArkitToFlame.load(SEM / "weights/arkit_to_flame/gagavatar_synth_v3d.npz")
         self.out_size, self.quality = out_size, quality
         self.args = SimpleNamespace(anchor_px=9, yaw_sign=-1.0, pitch_sign=1.0)
+        self.lipfix = lipfix                     # live lip retargeting (lipfix_live.py), on unless --no-lipfix
 
     def enroll(self, rgb, js_matrix, model):
         """photo -> a person: full splat (+ the 50k one when a model needs it), refiners anchored to this person per model,
@@ -99,15 +116,16 @@ class Engine:
         from semface.code.pose_utils import orthonormalize
         from semface.tracker.mediapipe_tracker import MediaPipeTracker
         t0 = time.time()
-        tracked, _, cached = self.r.track(rgb)                  # ~60 s the first time, then cached by image hash
-        with torch.inference_mode():
-            avatar = self.r.build_from_tracked(tracked)
-        avatar.state.pop("student", None)
         tr = MediaPipeTracker(mode="image", smoothing=False)
         res = tr.process(np.ascontiguousarray(rgb), 0)
         tr.close()
-        if res.matrix is None:
+        if res.matrix is None or res.landmarks is None:
             raise ValueError("no face found in the photo")
+        x0, y0, side = head_crop(rgb, res.landmarks)           # the benchmarks' square head crop (29 Dec, README)
+        tracked, _, cached = self.r.track(np.ascontiguousarray(rgb[y0:y0 + side, x0:x0 + side]))  # ~60 s new, then cached
+        with torch.inference_mode():
+            avatar = self.r.build_from_tracked(tracked)
+        avatar.state.pop("student", None)
         r_mp = orthonormalize(np.asarray(res.matrix, np.float64)[:3, :3])
         r_flame = orthonormalize(np.diag([-1., 1., -1.]) @ np.asarray(tracked["transform_matrix"], np.float64)[:3, :3].T)
         C = r_mp.T @ r_flame                                      # render.py calibration(), same photo
@@ -119,6 +137,8 @@ class Engine:
         p = SimpleNamespace(full=avatar, sparse=None, views={}, C=C, transpose=transpose, pose_f=smoothing.pose_filter(),
                             blend_f=smoothing.blend_filter(), seconds=time.time() - t0, cached=cached,
                             tracked={k: tracked[k] for k in ("image", "shapecode", "transform_matrix")}, pkg=None)
+        from lipfix_live import LiveLipFix
+        p.lip = LiveLipFix(self.r.flame, avatar.state["shape"]) if self.lipfix else None
         self.view(p, model)
         p.seconds = time.time() - t0
         return p
@@ -143,7 +163,7 @@ class Engine:
         return v
 
     @torch.inference_mode()
-    def render(self, p, blend, rot, t_ms, model):
+    def render(self, p, blend, rot, t_ms, model, aperture=float("nan")):
         from semface.tracker.convert import angles_from_matrix
         R = rot.T if p.transpose else rot
         M = np.eye(4); M[:3, :3] = R
@@ -153,7 +173,10 @@ class Engine:
         blend = np.clip(p.blend_f(blend, t), 0, 1).astype(np.float32)
         fl = self.map(blend[None], pose[None])
         gp = self.mv.apply_calibration(fl["global_pose"], p.C)[0]
-        params = dict(expression=fl["expression"][0], jaw_pose=fl["jaw_pose"][0], eye_pose=fl["eye_pose"][0], global_pose=gp)
+        jaw = fl["jaw_pose"][0]
+        if getattr(p, "lip", None) is not None:          # the sender's real lip opening -> the jaw angle (lipfix_live.py)
+            jaw = p.lip(fl["expression"][0], jaw, fl["eye_pose"][0], aperture)
+        params = dict(expression=fl["expression"][0], jaw_pose=jaw, eye_pose=fl["eye_pose"][0], global_pose=gp)
         img = self.r.render_flame_tensor(self.view(p, model), params)
         if self.out_size != 512:
             img = torch.nn.functional.interpolate(img[None], size=self.out_size, mode="area")[0]
@@ -171,7 +194,7 @@ class Person:
         self.local = False                       # draws faces itself (local_renderer.py): gets 'V' + 'M', not 'F'
         self.has = set()                         # ids whose avatar package this local viewer already has
         self.av = None
-        self.motion = None                       # latest (blend, rot, t_ms)
+        self.motion = None                       # latest (blend, rot, t_ms, lip aperture or nan)
         self.busy = False                        # a render for this person is queued or running
         self.sending = False                     # a frame to THIS viewer is still being written
         self.last_render = 0.0
@@ -194,7 +217,7 @@ class Server:
 
     async def start_engine(self):
         loop = asyncio.get_running_loop()
-        self.engine = await loop.run_in_executor(self.pool, Engine, self.args.size, self.args.quality)
+        self.engine = await loop.run_in_executor(self.pool, Engine, self.args.size, self.args.quality, not self.args.no_lipfix)
         if self.args.model not in self.engine.refiners:
             self.args.model = next(iter(self.engine.refiners))
         print("engine ready; models: " + ", ".join(self.engine.refiners) + f"; default {self.args.model}", flush=True)
@@ -274,9 +297,9 @@ class Server:
             asyncio.get_running_loop().call_later(self.min_dt - (now - p.last_render), self.kick, p)
             return
         p.busy, p.last_render = True, now
-        blend, rot, t_ms = p.motion
+        blend, rot, t_ms, ap = p.motion
         p.motion = None
-        fut = asyncio.get_running_loop().run_in_executor(self.pool, self.engine.render, p.av, blend, rot, t_ms, self.model_of(p.room))
+        fut = asyncio.get_running_loop().run_in_executor(self.pool, self.engine.render, p.av, blend, rot, t_ms, self.model_of(p.room), ap)
 
         def done(f):
             p.busy = False
@@ -348,15 +371,17 @@ class Server:
                     t_ms = struct.unpack_from("<I", msg, 1)[0]
                     raw = np.frombuffer(msg, np.uint8, 52, 5).astype(np.float32) / 255.0
                     rot = np.frombuffer(msg, "<f4", 9, 57).astype(np.float64).reshape(3, 3)
+                    n = 4 + 52 + 36 + (2 if len(msg) >= 1 + 4 + 52 + 36 + 2 else 0)     # + the lip aperture (29 Dec), if sent
+                    ap = aperture_from_u16(struct.unpack_from("<H", msg, 93)[0]) if n > 92 else float("nan")
                     from semface.tracker.convert import names_scores_to_arkit
                     blend = names_scores_to_arkit(p.names, raw) if getattr(p, "names", None) else raw
                     p.bytes_in += len(msg); p.frames_in += 1
                     if p.av is not None and p.cam:
-                        relay = b"M" + struct.pack("<H", p.id) + msg[1:1 + 4 + 52 + 36]
+                        relay = b"M" + struct.pack("<H", p.id) + msg[1:1 + n]
                         for q in list(self.peers(p)):
                             if q.local and p.id in q.has:
-                                asyncio.ensure_future(self._safe_send(q, relay))    # 93 B: never dropped
-                    p.motion = (blend, rot, t_ms)
+                                asyncio.ensure_future(self._safe_send(q, relay))    # 97 B: never dropped
+                    p.motion = (blend, rot, t_ms, ap)
                     self.kick(p)
                 elif tag == b"A":
                     if not p.mic:
@@ -455,10 +480,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8790)
-    ap.add_argument("--model", default="r15", choices=list(MODELS), help="model a room starts with (the page can switch)")
+    ap.add_argument("--model", default="r23a", choices=list(MODELS), help="model a room starts with (the page can switch)")
     ap.add_argument("--fps", type=float, default=25.0, help="most frames per second drawn per person")
     ap.add_argument("--size", type=int, default=384, help="side of the JPEG sent to viewers (render is 512)")
     ap.add_argument("--quality", type=int, default=82, help="JPEG quality of the rendered faces")
+    ap.add_argument("--no-lipfix", action="store_true", help="draw the jaw exactly as mapped, without live lip retargeting")
     ap.add_argument("--tls", default=None, help="folder with cert.pem and key.pem: serve https (camera works on remote hosts)")
     ap.add_argument("--token", default=None, help="access key needed in the URL (?k=...); default: none on localhost, random otherwise")
     args = ap.parse_args()

@@ -1,0 +1,34 @@
+AdamSchiff: 600 frames, open-mouth frames 180
+  gagavatar      DISTS 0.2094 LPIPS 0.2365 SHARP 0.84   open: DISTS 0.2090 LPIPS 0.2231 SHARP 0.65
+  ours_r15       DISTS 0.1760 LPIPS 0.1597 SHARP 0.44   open: DISTS 0.1790 LPIPS 0.1603 SHARP 0.41
+  ours_r15lf     DISTS 0.1734 LPIPS 0.1455 SHARP 0.66   open: DISTS 0.1745 LPIPS 0.1434 SHARP 0.58
+  liveportrait   DISTS 0.1355 LPIPS 0.1104 SHARP 0.49   open: DISTS 0.1355 LPIPS 0.1086 SHARP 0.50
+ChrisVanHollen: 600 frames, open-mouth frames 180
+  gagavatar      DISTS 0.1605 LPIPS 0.1650 SHARP 0.74   open: DISTS 0.1666 LPIPS 0.1685 SHARP 0.71
+  ours_r15       DISTS 0.1455 LPIPS 0.1317 SHARP 0.50   open: DISTS 0.1511 LPIPS 0.1390 SHARP 0.41
+  ours_r15lf     DISTS 0.1458 LPIPS 0.1314 SHARP 0.49   open: DISTS 0.1493 LPIPS 0.1360 SHARP 0.36
+  liveportrait   DISTS 0.1325 LPIPS 0.1202 SHARP 0.40   open: DISTS 0.1334 LPIPS 0.1151 SHARP 0.44
+Radio38: 600 frames, open-mouth frames 180
+  gagavatar      DISTS 0.2003 LPIPS 0.1941 SHARP 0.93   open: DISTS 0.2038 LPIPS 0.1962 SHARP 1.11
+  ours_r15       DISTS 0.1965 LPIPS 0.1857 SHARP 0.73   open: DISTS 0.1957 LPIPS 0.1854 SHARP 0.70
+  ours_r15lf     DISTS 0.1989 LPIPS 0.1889 SHARP 0.79   open: DISTS 0.1942 LPIPS 0.1832 SHARP 0.72
+  liveportrait   DISTS 0.1752 LPIPS 0.2044 SHARP 0.30   open: DISTS 0.1707 LPIPS 0.1882 SHARP 0.37
+Radio50: 600 frames, open-mouth frames 180
+  gagavatar      DISTS 0.1277 LPIPS 0.0918 SHARP 0.69   open: DISTS 0.1233 LPIPS 0.0816 SHARP 0.67
+  ours_r15       DISTS 0.1232 LPIPS 0.0813 SHARP 0.69   open: DISTS 0.1189 LPIPS 0.0757 SHARP 0.72
+  ours_r15lf     DISTS 0.1243 LPIPS 0.0820 SHARP 0.69   open: DISTS 0.1202 LPIPS 0.0739 SHARP 0.73
+  liveportrait   DISTS 0.1029 LPIPS 0.0760 SHARP 0.52   open: DISTS 0.0984 LPIPS 0.0697 SHARP 0.58
+my_video2: 453 frames, open-mouth frames 136
+  gagavatar      DISTS 0.2268 LPIPS 0.2142 SHARP 0.57   open: DISTS 0.2514 LPIPS 0.2398 SHARP 0.58
+  ours_r15       DISTS 0.2247 LPIPS 0.2059 SHARP 0.48   open: DISTS 0.2471 LPIPS 0.2328 SHARP 0.49
+  ours_r15lf     DISTS 0.2249 LPIPS 0.2041 SHARP 0.48   open: DISTS 0.2473 LPIPS 0.2308 SHARP 0.48
+  liveportrait   DISTS 0.1568 LPIPS 0.1459 SHARP 0.56   open: DISTS 0.1611 LPIPS 0.1555 SHARP 0.55
+
+mean over 5 clip(s); % vs gagavatar [95% CI by bootstrap over clips when there are 4 or more]
+  gagavatar      dists 0.1850 lpips 0.1803 sharp 0.7541 dists_open 0.1908 lpips_open 0.1818 sharp_open 0.7448
+  ours_r15       dists 0.1732 lpips 0.1529 sharp 0.5672 dists_open 0.1784 lpips_open 0.1587 sharp_open 0.5445
+                dists -6.3% [-11.0,-1.9]  lpips -14.5% [-24.4,-5.7]  dists_open -6.6% [-11.2,-2.8]  lpips_open -12.2% [-21.5,-4.8]
+  ours_r15lf     dists 0.1735 lpips 0.1504 sharp 0.6215 dists_open 0.1771 lpips_open 0.1535 sharp_open 0.5731
+                dists -6.1% [-12.3,-1.2]  lpips -15.4% [-27.7,-5.1]  dists_open -7.2% [-12.5,-2.6]  lpips_open -15.0% [-26.1,-6.0]
+  liveportrait   dists 0.1406 lpips 0.1314 sharp 0.4559 dists_open 0.1398 lpips_open 0.1274 sharp_open 0.4895
+                dists -23.1% [-30.9,-15.9]  lpips -24.9% [-41.8,-8.2]  dists_open -25.5% [-32.5,-18.5]  lpips_open -27.3% [-40.9,-12.4]

@@ -1,0 +1,30 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798460206.758305 2566176 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798460206.838812 2566176 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798460206.922038 2566218 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798460206.933758 2566180 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798460206.968214 2566194 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798460206.980046 2566219 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798460207.020887 2566230 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798460207.076043 2566224 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+  matric_comparison ours_r20alf: 467 frames, rigid fit 1.47 px
+matric_comparison: 467 frames
+
+1 speakers; mean over speakers (paper style). AED/APD are EMICA-based, not the papers' scale.
+arm               PSNR↑    SSIM↑   LPIPS↓    CSIM↑     AED↓     APD↓     AKD↓
+gagavatar       22.5992   0.8543   0.2014   0.8945   0.1351   0.0282   5.3520
+ours_r15lf      22.5503   0.8451   0.2041   0.9013   0.1099   0.0260   4.9977
+ours_r20alf     22.3830   0.8434   0.2015   0.9013   0.1139   0.0272   5.0541
+
+% vs gagavatar (negative = lower), [95% CI by bootstrap over blocks of 16 consecutive frames: one clip, says how stable the number is within that clip only]; 'better' = better for that metric's direction
+ours_r15lf     psnr -0.2[-1.0,+0.5] ns  ssim -1.1[-1.4,-0.8] worse  lpips +1.3[-0.1,+2.7] ns  csim +0.8[+0.0,+1.6] better  aed -18.7[-27.3,-9.0] better  apd -7.6[-12.2,-1.9] better  akd -6.6[-11.1,-1.8] better
+ours_r20alf    psnr -1.0[-2.0,+0.1] ns  ssim -1.3[-1.6,-0.9] worse  lpips +0.0[-1.4,+1.3] ns  csim +0.8[-0.1,+1.8] ns  aed -15.7[-24.7,-5.9] better  apd -3.5[-9.5,+4.7] ns  akd -5.6[-10.1,-0.7] better

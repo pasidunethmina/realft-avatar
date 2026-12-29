@@ -1,0 +1,48 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798542371.559316 3107717 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798542371.632984 3107717 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798542371.714445 3107759 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798542371.720229 3107724 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798542371.756869 3107731 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798542371.778115 3107760 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798542371.816564 3107771 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798542371.860475 3107763 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+  BobCasey__BrianSchatz liveportrait: 100 frames
+  BrianSchatz__ChrisMurphy liveportrait: 100 frames
+  ChrisMurphy__CoryGardner liveportrait: 100 frames
+  CoryGardner__DickDurbin liveportrait: 100 frames
+  DickDurbin__HaleyStevens liveportrait: 100 frames
+  HaleyStevens__JebHensarling liveportrait: 100 frames
+  JebHensarling__JeffMerkley liveportrait: 100 frames
+  JeffMerkley__JohnYarmuth liveportrait: 100 frames
+  JohnYarmuth__LucilleRoybal-Allard liveportrait: 100 frames
+  LucilleRoybal-Allard__MattCartwright liveportrait: 100 frames
+  MattCartwright__PaulRyan liveportrait: 100 frames
+  PaulRyan__Radio23 liveportrait: 100 frames
+  Radio23__Radio26 liveportrait: 100 frames
+  Radio26__Radio37 liveportrait: 100 frames
+  Radio37__Radio43 liveportrait: 100 frames
+  Radio43__Radio5 liveportrait: 100 frames
+  Radio5__RichardNeal liveportrait: 100 frames
+  RichardNeal__SeanCasten liveportrait: 100 frames
+  SeanCasten__ShelleyMooreCapito liveportrait: 100 frames
+  ShelleyMooreCapito__BobCasey liveportrait: 100 frames
+
+20 pairs; mean over pairs. AED/APD EMICA-based, not the papers' scale.
+arm                CSIM↑      AED↓      APD↓
+gagavatar         0.8690    0.2987    0.0316
+ours_r23ale       0.8985    0.2819    0.0282
+liveportrait      0.9084    0.3764    0.0722
+
+% vs gagavatar, [95% CI over pairs]
+ours_r23ale    csim +3.4[+1.6,+5.4] better  aed -5.6[-12.0,+0.0] ns  apd -11.0[-16.8,-4.6] better
+liveportrait   csim +4.5[+1.7,+7.7] better  aed +26.0[+15.8,+36.4] worse  apd +128.4[+79.0,+192.7] worse

@@ -2,16 +2,18 @@
 """RealFT Call local renderer: draws the other participants' faces on THIS computer's GPU.
 
 With it, a call is end-to-end semantic: once per person, the call server sends a small avatar package (the tracking
-result of their enrolment photo, about 1-1.5 MB); after that only their face MOTION reaches this laptop, 93 bytes a
+result of their enrolment photo, about 1-1.5 MB); after that only their face MOTION reaches this laptop, 97 bytes a
 frame, and this program turns it into their face with the same models the benchmarks use (GAGAvatar head + one of
 our refiners, 9 px anchor and colour gain, ARKit -> FLAME map v3d, photo calibration). The call page's Model menu
-switches between them live: r15 (best), r13, r10 (50k-splat head) and GAGAvatar itself, for comparison.
+switches between them live: r23a (the final model, 29 Dec), r15, r13, r10 (50k-splat head) and GAGAvatar itself, for
+comparison. The sender lip fix runs here too (lipfix_live.py: the sender's real lip opening sets the jaw, 29 Dec); the
+eye fix still runs on recorded video only.
 
 The call page (index.html, "Draw faces on this computer" ticked) talks to it on ws://127.0.0.1:8791:
   page -> here   'V' <u16 id> <u32 json_len> <json> <16-bit PNG of the tracked photo>     a person's avatar, once
-                 'M' <u16 id> <u32 t_ms> <52 x u8 blendshapes> <9 x f32 rotation>           their motion, every frame
+                 'M' <u16 id> <u32 t_ms> <52 x u8 blendshapes> <9 x f32 rotation> <u16 lip>  their motion, every frame
                  {"t": "drop", "id": n}                                                   they left
-                 {"t": "model", "name": "r15"}                                            draw faces with this model
+                 {"t": "model", "name": "r23a"}                                           draw faces with this model
   here -> page   'F' <u16 id> <u32 t_ms> <JPEG>                                           their face, drawn here
                  {"t": "local", ...}                                                      build progress and speed
 
@@ -34,18 +36,19 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 if (HERE / "repo" / "semface").is_dir():                       # inside the laptop kit
     REPO = HERE / "repo"
-    WEIGHTS = {k: HERE / "weights" / f"{k}.pt" for k in ("r15", "r13", "r10")}
+    WEIGHTS = {k: HERE / "weights" / f"{k}.pt" for k in ("r23a", "r15", "r13", "r10")}
     os.environ.setdefault("TORCH_HOME", str(HERE / "torch_home"))
-    sys.path[:0] = [str(REPO), str(HERE / "site_extras")]
+    sys.path[:0] = [str(HERE), str(REPO), str(HERE / "site_extras")]
 else:                                                         # on the server
     REPO = Path("/mnt/pasindu_drive/semface")
     RUNS = Path("/home/pasindu/lite_runs/realft")
-    WEIGHTS = {"r15": RUNS / "r15/final.pt", "r13": RUNS / "r13/final.pt", "r10": RUNS / "r10/chosen.pt"}
-    sys.path[:0] = ["/home/pasindu/callapp_libs", str(REPO),
+    WEIGHTS = {"r23a": RUNS / "r23a/final.pt", "r15": RUNS / "r15/final.pt", "r13": RUNS / "r13/final.pt", "r10": RUNS / "r10/chosen.pt"}
+    sys.path[:0] = [str(HERE), "/home/pasindu/callapp_libs", str(REPO),
                     str(REPO / "third_party/diff-gaussian-rasterization-32d/build/lib.linux-x86_64-cpython-311")]
 MAP = REPO / "weights" / "arkit_to_flame" / "gagavatar_synth_v3d.npz"
 # name -> (menu label, refiner checkpoint or None for GAGAvatar's own refiner, which splat it was trained and benchmarked on)
-MODELS = {"r15": ("Ours r15 (best)", WEIGHTS["r15"], "full"),
+MODELS = {"r23a": ("Ours r23a (final)", WEIGHTS["r23a"], "full"),
+          "r15": ("Ours r15", WEIGHTS["r15"], "full"),
           "r13": ("Ours r13", WEIGHTS["r13"], "full"),
           "r10": ("Ours r10 (light splat)", WEIGHTS["r10"], "sparse"),
           "gagavatar": ("GAGAvatar (original, slow)", None, "full")}
@@ -53,6 +56,7 @@ MODELS = {"r15": ("Ours r15 (best)", WEIGHTS["r15"], "full"),
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
+from lipfix_live import aperture_from_u16  # noqa: E402
 
 
 # ---- the avatar package (built by server.py's avatar_package(), read here) ----
@@ -126,7 +130,7 @@ def anchored(model, renderer, full, arm, px=9, yaw_sign=-1.0, pitch_sign=1.0):
 class LocalEngine:
     """Everything on the GPU, used from ONE worker thread (the renderer is not thread-safe)."""
 
-    def __init__(self, model="r15", size=512, quality=90):
+    def __init__(self, model="r23a", size=512, quality=90, lipfix=True):
         from semface.code.arkit_to_flame import ArkitToFlame
         from semface.render.fast_refiner import load_student
         from semface.render.gagavatar import N_FLAME_VERTS, GAGAvatarRenderer
@@ -145,6 +149,7 @@ class LocalEngine:
         self.map = ArkitToFlame.load(MAP)
         self.size, self.quality = size, quality
         self.people = {}
+        self.lipfix = lipfix              # live lip retargeting (lipfix_live.py), on unless --no-lipfix
         # JPEG on the GPU (nvJPEG through torchvision): ~0.3 ms instead of ~3 ms on the CPU, and only the compressed
         # bytes cross to the CPU. Falls back to OpenCV where this torchvision build has no GPU encoder.
         self.gpu_jpeg = False
@@ -164,6 +169,8 @@ class LocalEngine:
         p = SimpleNamespace(full=full, sparse=None, views={}, C=np.asarray(info["C"], np.float64).reshape(3, 3),
                             transpose=bool(info["transpose"]), names=info.get("names"),
                             pose_f=smoothing.pose_filter(), blend_f=smoothing.blend_filter())
+        from lipfix_live import LiveLipFix
+        p.lip = LiveLipFix(self.r.flame, full.state["shape"]) if self.lipfix else None
         v = self.view(p, self.model)
         self.people[pid] = p
         st = v.state.get("student")
@@ -209,7 +216,7 @@ class LocalEngine:
         return blend, np.asarray(rot9, np.float64).reshape(3, 3)
 
     @torch.inference_mode()
-    def render(self, pid, blend, rot, t_ms, jpeg=True):
+    def render(self, pid, blend, rot, t_ms, jpeg=True, aperture=float("nan")):
         from semface.tracker.convert import angles_from_matrix
         p = self.people[pid]
         R = rot.T if p.transpose else rot
@@ -220,7 +227,10 @@ class LocalEngine:
         blend = np.clip(p.blend_f(blend, t), 0, 1).astype(np.float32)
         fl = self.map(blend[None], pose[None])
         gp = apply_calibration(fl["global_pose"], p.C)[0]
-        params = dict(expression=fl["expression"][0], jaw_pose=fl["jaw_pose"][0], eye_pose=fl["eye_pose"][0], global_pose=gp)
+        jaw = fl["jaw_pose"][0]
+        if p.lip is not None:                 # the sender's real lip opening -> the jaw angle (lipfix_live.py)
+            jaw = p.lip(fl["expression"][0], jaw, fl["eye_pose"][0], aperture)
+        params = dict(expression=fl["expression"][0], jaw_pose=jaw, eye_pose=fl["eye_pose"][0], global_pose=gp)
         img = self.r.render_flame_tensor(self.view(p, self.model), params)
         if self.size != 512:
             img = torch.nn.functional.interpolate(img[None], size=self.size, mode="area")[0]
@@ -246,18 +256,18 @@ class Playout:
     QUIET = 0.5           # stop drawing a face this long after its last packet (camera off, sender gone)
 
     def __init__(self):
-        self.buf = []                     # (t_ms, raw01 float32[52], rot float64[3,3]), increasing t_ms
+        self.buf = []                     # (t_ms, raw01 float32[52], rot float64[3,3], lip aperture or nan), increasing t_ms
         self.hist = []                    # (arrival s, transit ms = arrival ms - t_ms)
         self.delay = None                 # playout offset, ms
         self.last_ts = None
         self.extra = 0.0                  # the jitter margin in use, ms (for the page's status line)
 
-    def push(self, t_ms, raw_u8, rot9, now):
+    def push(self, t_ms, raw_u8, rot9, now, aperture=float("nan")):
         if self.buf and t_ms < self.buf[-1][0] - 2000:          # the sender's clock restarted (page reloaded)
             self.buf, self.hist, self.delay, self.last_ts = [], [], None, None
         if self.buf and t_ms <= self.buf[-1][0]:                # duplicate or out of order
             return
-        self.buf.append((t_ms, np.asarray(raw_u8, np.float32) / 255.0, np.asarray(rot9, np.float64).reshape(3, 3)))
+        self.buf.append((t_ms, np.asarray(raw_u8, np.float32) / 255.0, np.asarray(rot9, np.float64).reshape(3, 3), aperture))
         self.hist.append((now, now * 1000.0 - t_ms))
         while self.hist and self.hist[0][0] < now - self.WINDOW:
             self.hist.pop(0)
@@ -268,7 +278,7 @@ class Playout:
             del self.buf[:-200]
 
     def sample(self, now):
-        """(t_ms, raw01, rot) to draw at local time `now`, or None when there is nothing new to show"""
+        """(t_ms, raw01, rot, lip aperture) to draw at local time `now`, or None when there is nothing new to show"""
         if not self.buf or now - self.hist[-1][0] > self.QUIET:
             return None
         d = np.asarray([x for _, x in self.hist])
@@ -282,16 +292,17 @@ class Playout:
         self.last_ts = ts
         b = self.buf
         if ts <= b[0][0]:
-            return int(ts), b[0][1], b[0][2]
+            return int(ts), b[0][1], b[0][2], b[0][3]
         if ts >= b[-1][0]:                                      # late: hold the newest pose until more arrives
-            return int(ts), b[-1][1], b[-1][2]
+            return int(ts), b[-1][1], b[-1][2], b[-1][3]
         i = next(k for k in range(1, len(b)) if b[k][0] >= ts)
-        (t0, r0, R0), (t1, r1, R1) = b[i - 1], b[i]
+        (t0, r0, R0, a0), (t1, r1, R1, a1) = b[i - 1], b[i]
         w = (ts - t0) / max(t1 - t0, 1e-6)
         R = (1 - w) * R0 + w * R1
         u, _, vt = np.linalg.svd(R)                              # back to the nearest rotation
         R = u @ vt
-        return int(ts), (1 - w) * r0 + w * r1, R
+        ap = (1 - w) * a0 + w * a1 if np.isfinite(a0) and np.isfinite(a1) else (a1 if w >= 0.5 else a0)
+        return int(ts), (1 - w) * r0 + w * r1, R, ap
 
 
 class Session:
@@ -352,12 +363,12 @@ class Session:
 
             def work():
                 out = []
-                for pid, (t_ms, raw, rot) in jobs:
+                for pid, (t_ms, raw, rot, ap) in jobs:
                     if pid not in self.e.people:
                         continue
                     t0 = time.perf_counter()
                     blend, R = self.e.motion(self.e.people[pid], raw, rot)
-                    jpg = self.e.render(pid, blend, R, t_ms)
+                    jpg = self.e.render(pid, blend, R, t_ms, aperture=ap)
                     out.append((pid, t_ms, jpg, (time.perf_counter() - t0) * 1000))
                 return out
             try:
@@ -416,7 +427,8 @@ class Session:
                         pb = self.play.get(pid)
                         if pb is None:
                             pb = self.play[pid] = Playout()
-                        pb.push(t_ms, np.frombuffer(msg, np.uint8, 52, 7), np.frombuffer(msg, "<f4", 9, 59), time.perf_counter())
+                        ap = aperture_from_u16(struct.unpack_from("<H", msg, 95)[0]) if len(msg) >= 97 else float("nan")
+                        pb.push(t_ms, np.frombuffer(msg, np.uint8, 52, 7), np.frombuffer(msg, "<f4", 9, 59), time.perf_counter(), ap)
                 elif tag == b"V":
                     try:
                         pid, info, tracked = decode_package(msg[1:])
@@ -447,7 +459,7 @@ async def main_async(a):
     pool = ThreadPoolExecutor(max_workers=1)
     loop = asyncio.get_running_loop()
     print("loading GAGAvatar and our models ...", flush=True)
-    engine = await loop.run_in_executor(pool, LocalEngine, a.model, a.size, a.quality)
+    engine = await loop.run_in_executor(pool, LocalEngine, a.model, a.size, a.quality, not a.no_lipfix)
     print("models in the menu: " + ", ".join(engine.refiners) + f"; starting with {engine.model}", flush=True)
     active = {"n": 0}
 
@@ -474,10 +486,11 @@ async def main_async(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, default=8791)
-    ap.add_argument("--model", default="r15", choices=list(MODELS), help="model the faces start with (the page can switch)")
+    ap.add_argument("--model", default="r23a", choices=list(MODELS), help="model the faces start with (the page can switch)")
     ap.add_argument("--fps", type=float, default=30.0,
                     help="faces drawn per second, on a steady clock (the senders' camera rate); motion between packets is "
                          "interpolated, so this does not depend on when the network delivers them")
+    ap.add_argument("--no-lipfix", action="store_true", help="draw the jaw exactly as mapped, without live lip retargeting")
     ap.add_argument("--size", type=int, default=512, help="side of the drawn face (512 = full resolution)")
     ap.add_argument("--quality", type=int, default=90, help="JPEG quality handed to the page (local, so high)")
     a = ap.parse_args()

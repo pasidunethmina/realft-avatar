@@ -24,7 +24,7 @@
   .card h1 { margin:0 0 4px; font-size:22px; }
   .card p { color:var(--muted); margin:6px 0 0; }
   .preview { position:relative; width:480px; max-width:90vw; aspect-ratio:4/3; background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
-  .preview video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  .preview video { width:100%; height:100%; object-fit:cover; }
   .oval { position:absolute; left:50%; top:47%; width:38%; height:66%; transform:translate(-50%,-50%); border:3px dashed rgba(255,255,255,.55); border-radius:50%; pointer-events:none; }
   .count { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:96px; font-weight:700; text-shadow:0 2px 12px #000; }
   .status { margin-top:14px; color:var(--muted); min-height:22px; }
@@ -46,7 +46,10 @@
   .tile .badge { position:absolute; right:10px; top:10px; background:rgba(0,0,0,.6); padding:3px 8px; border-radius:6px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .tile .wait { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:20px; }
   .tile.speaking { outline:3px solid var(--green); }
-  .pip { position:absolute; right:10px; bottom:10px; width:30%; border-radius:8px; border:1px solid var(--line); transform:scaleX(-1); display:none; }
+  .pip { position:absolute; right:10px; bottom:10px; width:30%; border-radius:8px; border:1px solid var(--line); display:none; }
+  /* Mirror my video: flips only what you see of YOURSELF (camera previews, your own face tile and its camera inset).
+     Display only: the motion you send and what others see are never mirrored. */
+  body.mirror .preview video, body.mirror .pip, body.mirror .tile.me canvas { transform:scaleX(-1); }
   .side { width:300px; border-left:1px solid var(--line); background:var(--panel); display:none; flex-direction:column; }
   .side.on { display:flex; }
   .side h3 { margin:0; padding:12px 14px; font-size:14px; border-bottom:1px solid var(--line); }
@@ -80,6 +83,8 @@
       <label>Microphone</label><select id="micsel"></select>
       <label class="chk"><input type="checkbox" id="localchk" disabled><span>Draw faces on this computer
         <small id="localhint">checking for the local renderer…</small></span></label>
+      <label class="chk"><input type="checkbox" id="mirrorchk"><span>Mirror my video
+        <small>only how you see yourself; others always see you the right way round</small></span></label>
       <div class="row"><button class="primary" id="joinbtn" disabled>Loading face tracker…</button></div>
       <div class="status" id="jstat"></div>
     </div>
@@ -120,6 +125,7 @@
     <button id="mic">Mute</button>
     <button id="cam">Stop video</button>
     <button id="self">Show my camera</button>
+    <button id="mirror" title="Flip how you see yourself. Only on this screen: others always see you the right way round.">Mirror: on</button>
     <button id="chat">Chat</button>
     <button id="invite">Copy invite link</button>
     <label class="modellbl" title="Which model draws the faces. On this computer: only for you. Drawn by the server: for the whole room.">Model
@@ -137,6 +143,11 @@ const KEY = qs.get("k") || "";
 const keyq = KEY ? "?k=" + encodeURIComponent(KEY) : "";
 $("room").value = qs.get("room") || localStorage.getItem("rf_room") || "fyp";
 $("name").value = localStorage.getItem("rf_name") || "";
+function setMirror(on) {            // display only; remembered on this computer (default on, as in most call apps)
+  document.body.classList.toggle("mirror", on); localStorage.setItem("rf_mirror", on ? "1" : "0");
+  $("mirrorchk").checked = on; $("mirror").textContent = on ? "Mirror: on" : "Mirror: off";
+}
+setMirror(localStorage.getItem("rf_mirror") !== "0");
 
 let stream = null, landmarker = null, names = null, ws = null, myId = 0, fps = 25;
 let trackSame = 0, trackSeen = 0, trackMiss = 0;
@@ -200,7 +211,16 @@ function track(video) {
     const scores = cats.map(c => c.score);
     // a live camera never gives the same 52 scores twice; identical scores mean the tracker is reading a frozen picture
     trackSame = lastRes && lastRes.scores.every((x, i) => x === scores[i]) ? trackSame + 1 : 0;
-    lastRes = { scores, m: Array.from(r.facialTransformationMatrixes[0].data) };
+    // lip opening / lip width in 3D from the landmarks (13, 14, 78, 308), as tools/lip_retarget.py measures it: the
+    // receiver moves the jaw so the drawn lips open as much as yours (lipfix_live.py). 2 bytes a packet.
+    let ap = NaN;
+    const L = r.faceLandmarks && r.faceLandmarks[0];
+    if (L && L.length > 308) {
+      const w = video.videoWidth || 1, h = video.videoHeight || 1;
+      const d = (a, b) => Math.hypot((L[a].x - L[b].x) * w, (L[a].y - L[b].y) * h, (L[a].z - L[b].z) * w);
+      ap = d(13, 14) / Math.max(d(78, 308), 1e-6);
+    }
+    lastRes = { scores, m: Array.from(r.facialTransformationMatrixes[0].data), ap };
     trackSeen++;
   } else { lastRes = null; trackMiss++; }
   return lastRes;
@@ -333,11 +353,12 @@ function motionLoop() {
   const send = (stamp) => {
     const r = track(v);
     if (!r || ws.readyState !== 1 || ws.bufferedAmount > 32768) return;
-    const buf = new ArrayBuffer(1 + 4 + 52 + 36), dv = new DataView(buf), u8 = new Uint8Array(buf);
+    const buf = new ArrayBuffer(1 + 4 + 52 + 36 + 2), dv = new DataView(buf), u8 = new Uint8Array(buf);
     u8[0] = 77; dv.setUint32(1, Math.round(stamp) >>> 0, true);
     for (let i = 0; i < 52; i++) u8[5 + i] = Math.max(0, Math.min(255, Math.round((r.scores[i] || 0) * 255)));
     const m = r.m, R = [m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]];
     R.forEach((x, i) => dv.setFloat32(57 + 4 * i, x, true));
+    dv.setUint16(93, Number.isFinite(r.ap) ? Math.max(0, Math.min(65534, Math.round(r.ap * 10000))) : 65535, true);
     ws.send(buf); sentBytes += buf.byteLength; sentFrames++;
   };
   if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
@@ -365,7 +386,7 @@ function roster(people) {
   for (const p of people) {
     let t = tiles.get(p.id);
     if (!t) {
-      const el = document.createElement("div"); el.className = "tile";
+      const el = document.createElement("div"); el.className = p.id === myId ? "tile me" : "tile";
       el.innerHTML = `<canvas width="512" height="512"></canvas><div class="wait"></div><span class="badge"></span><span class="name"></span>` + (p.id === myId ? `<video class="pip" autoplay playsinline muted></video>` : "");
       const canvas = el.querySelector("canvas");
       t = { el, canvas, ctx: canvas.getContext("2d"), frames: 0, fps: 0, last: 0 };
@@ -398,7 +419,7 @@ async function onBinary(ab) {
   if (tag !== 65) recvBytes += ab.byteLength;  // video only (audio is the same in both modes)
   if (tag === 70) drawFrame(ab);            // 'F' a face drawn by the server
   else if (tag === 86) toLocal(ab);         // 'V' a person's avatar package, once -> local renderer
-  else if (tag === 77) toLocal(ab);         // 'M' a person's motion, 93 B -> local renderer
+  else if (tag === 77) toLocal(ab);         // 'M' a person's motion, 97 B -> local renderer
   else if (tag === 65 && player) {          // 'A' audio
     const id = dv.getUint16(1, true);
     const pcm = new Int16Array(ab.slice(3));
@@ -485,6 +506,8 @@ const sendStatus = () => ws.send(JSON.stringify({ t: "status", mic: micOn, cam: 
 $("mic").onclick = () => { micOn = !micOn; $("mic").textContent = micOn ? "Mute" : "Unmute"; $("mic").classList.toggle("off", !micOn); if (capNode) capNode.port.postMessage({ on: micOn }); sendStatus(); };
 $("cam").onclick = () => { camOn = !camOn; $("cam").textContent = camOn ? "Stop video" : "Start video"; $("cam").classList.toggle("off", !camOn); sendStatus(); };
 $("self").onclick = () => { const p = document.querySelector(".pip"); if (!p) return; const on = p.style.display !== "block"; p.style.display = on ? "block" : "none"; $("self").textContent = on ? "Hide my camera" : "Show my camera"; };
+$("mirror").onclick = () => setMirror(!document.body.classList.contains("mirror"));
+$("mirrorchk").onchange = () => setMirror($("mirrorchk").checked);
 $("chat").onclick = () => $("side").classList.toggle("on");
 $("chatform").onsubmit = (e) => { e.preventDefault(); const t = $("chatin").value.trim(); if (t) ws.send(JSON.stringify({ t: "chat", text: t })); $("chatin").value = ""; };
 $("invite").onclick = async () => {

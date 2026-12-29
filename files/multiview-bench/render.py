@@ -160,6 +160,12 @@ def main():
     ap.add_argument("--gain", action="append", default=[], metavar="NAME=G",
                     help="expression gain for one arm: expression and jaw become ref + G*(code - ref), ref = bench frame 0 "
                          "(the enrolment frame); eyes unchanged (FINAL_PROTOCOL addendum (p), 26 Dec)")
+    ap.add_argument("--eyefix", action="append", default=[], metavar="NAME",
+                    help="that arm's expression gets <bench>/eyefix.npz exp_delta per frame (tools/eye_retarget.py, 28 Dec)")
+    ap.add_argument("--exprfit", action="append", default=[], metavar="NAME[=FILE]",
+                    help="that arm's expression and jaw come from <bench>/FILE (default exprfit.npz; tools/expr_fit.py, 29 Dec)")
+    ap.add_argument("--lipfix", action="append", default=[], metavar="NAME",
+                    help="that arm's jaw opening gets <bench>/lipfix.npz jaw_delta per frame (tools/lip_retarget.py, 28 Dec)")
     ap.add_argument("--adapt", action="append", default=[], metavar="NAME=STEPS",
                     help="enrolment-time adaptation of that arm's refiner to the reference photo (tools/enrol_adapt.py, "
                          "FINAL_PROTOCOL addendum (s)), before the :anchor wrapper")
@@ -290,6 +296,18 @@ def main():
             renderer.student = None if gaga else refiner_for(name)
             arm = sparse if name == "sparse" or (name in extra and extra[name][1]) else avatar
             p_arm = params
+            if name in args.lipfix:                     # lip retargeting (tools/lip_retarget.py): jaw never closes past shut
+                d = np.load(args.bench / "lipfix.npz")["jaw_delta"][:len(params["jaw_pose"])]
+                jaw = params["jaw_pose"].copy()
+                jaw[:, 0] = np.maximum(jaw[:, 0] + d, np.minimum(jaw[:, 0], 0.0))
+                p_arm = dict(params, jaw_pose=jaw.astype(np.float32))
+            if name in args.eyefix:                     # eye retargeting (tools/eye_retarget.py): expression offset per frame
+                d = np.load(args.bench / "eyefix.npz")["exp_delta"][:len(params["expression"])]
+                p_arm = dict(p_arm, expression=(p_arm["expression"] + d).astype(np.float32))
+            xf = dict((v.split("=", 1) + ["exprfit.npz"])[:2] for v in args.exprfit)
+            if name in xf:                              # expression fit (tools/expr_fit.py): expression + jaw per frame
+                with np.load(args.bench / xf[name]) as d:
+                    p_arm = dict(params, expression=d["expression"][:n].astype(np.float32), jaw_pose=d["jaw"][:n].astype(np.float32))
             if name in gains:
                 g, gj = gains[name]
                 jaw = params["jaw_pose"][:1] + gj * (params["jaw_pose"] - params["jaw_pose"][:1])

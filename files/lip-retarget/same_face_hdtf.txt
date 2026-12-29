@@ -1,0 +1,40 @@
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG16_Weights.IMAGENET1K_V1`. You can also use `weights=VGG16_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+BobCasey: 300 frames
+BrianSchatz: 600 frames
+ChrisMurphy: 300 frames
+CoryGardner: 300 frames
+DickDurbin: 600 frames
+HaleyStevens: 240 frames
+JebHensarling: 300 frames
+JeffMerkley: 300 frames
+JohnYarmuth: 240 frames
+LucilleRoybal-Allard: 300 frames
+MattCartwright: 300 frames
+PaulRyan: 300 frames
+Radio23: 300 frames
+Radio26: 300 frames
+Radio37: 300 frames
+Radio43: 300 frames
+Radio5: 300 frames
+RichardNeal: 300 frames
+SeanCasten: 240 frames
+ShelleyMooreCapito: 600 frames
+
+20 speakers, 6720 frames; % vs gagavatar_lf, [95% CI over speakers], ns = CI includes 0
+|yaw| 0-10: 20 speakers
+   gagavatar      DISTS  +0.9 [ -0.3, +2.1] ns  LPIPS  +4.2 [ +2.7, +6.1]  DISTS better 8/20
+   ours_r15       DISTS  -7.7 [-10.1, -5.3]  LPIPS -15.0 [-20.0,-10.2]  DISTS better 19/20
+   ours_r15lf     DISTS  -7.3 [-10.1, -4.7]  LPIPS -16.3 [-20.9,-11.8]  DISTS better 18/20
+|yaw| 10-25: 6 speakers
+   gagavatar      DISTS  +2.3 [ -0.4, +5.0] ns  LPIPS  +4.5 [ +2.5, +7.4]  DISTS better 1/6
+   ours_r15       DISTS  -1.4 [ -5.3, +3.4] ns  LPIPS  -7.0 [-10.7, -3.9]  DISTS better 4/6
+   ours_r15lf     DISTS  -2.2 [ -5.5, +3.3] ns  LPIPS  -9.7 [-13.8, -6.0]  DISTS better 5/6
+|yaw| 0-90: 20 speakers
+   gagavatar      DISTS  +0.9 [ -0.2, +2.1] ns  LPIPS  +4.2 [ +2.7, +5.9]  DISTS better 8/20
+   ours_r15       DISTS  -7.6 [-10.2, -5.2]  LPIPS -14.9 [-19.7,-10.3]  DISTS better 19/20
+   ours_r15lf     DISTS  -7.2 [ -9.9, -4.5]  LPIPS -16.2 [-20.9,-11.6]  DISTS better 18/20

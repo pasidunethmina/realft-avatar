@@ -1,7 +1,7 @@
 """Scoreboard: every model against GAGAvatar on the REALISTIC test sets, one verdict per score.
 
 The project's target (CLAUDE.md, 25-26 Dec 2026): beat GAGAvatar on realistic video (phone / webcam / interview
-footage), on appearance AND motion, single-frame AND video scores, while staying at least 2x faster. This script reads
+footage), on appearance AND motion, single-frame AND video scores, while staying at least 2.7x faster (P95, RTX 4050). This script reads
 the score files the benchmark scripts already write and judges each score:
 
     WIN   the 95% CI of the % difference vs GAGAvatar lies wholly on the better side
@@ -118,8 +118,8 @@ def main():
                 f"not yet: {losses} loss(es)" + ("" if full else ", too few scores to judge"))
         lines += [f"## {m}: {tally['WIN']} wins, {losses} losses, {tally['~']} level, {n} scores  ->  {goal}", "",
                   "| score | " + " | ".join(SETS) + " |", "|---|" + "---|" * len(SETS)] + rows + [""]
-    lines += ["Speed (RTX 4050 laptop, P95 per frame): GAGAvatar 37.5 ms, r10 10.3 ms (3.65x). "
-              "A bigger refiner must stay under ~17 ms to keep 2x.", ""]
+    lines += ["Speed (RTX 4050 laptop, P95 per frame): GAGAvatar 37.5 ms, r10 10.3 ms (3.65x), r15 = r20a = r23a (final, same network) 13.1 ms (2.87x; 28 Dec, 300 frames interleaved). "
+              "Rule: at least 2.7x GAGAvatar, i.e. P95 at most ~13.9 ms.", ""]
     text = "\n".join(lines)
     print(text)
     if a.md:

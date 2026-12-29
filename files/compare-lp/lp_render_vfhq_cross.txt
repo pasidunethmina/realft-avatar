@@ -1,0 +1,54 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798536028.855527 3065080 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798536028.925759 3065091 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798536028.984191 3065082 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+Clip_-1Jouc19Ixo_P0_C1_F4196-4320__Clip_1L2d-mQA-Gc_P0_C0_F5084-5295: 49 frames -> liveportrait.avi in 22 s
+Clip_1L2d-mQA-Gc_P0_C0_F5084-5295__Clip_1qf8dZpLED0_P2_C1_F5731-5855: 49 frames -> liveportrait.avi in 19 s
+Clip_1qf8dZpLED0_P2_C1_F5731-5855__Clip_2W7Bk7EcRMg_P0_C1_F3663-3770: 49 frames -> liveportrait.avi in 20 s
+Clip_2W7Bk7EcRMg_P0_C1_F3663-3770__Clip_3M1fHfKenTM_P0_C0_F5239-5350: 49 frames -> liveportrait.avi in 20 s
+Clip_3M1fHfKenTM_P0_C0_F5239-5350__Clip_5FRSvDOczJ8_P0_C0_F302-415: 49 frames -> liveportrait.avi in 20 s
+Clip_5FRSvDOczJ8_P0_C0_F302-415__Clip_6SNHQfBQ6yk_P0_C1_F22194-22322: 49 frames -> liveportrait.avi in 21 s
+Clip_6fU_dX14pk0_P1_C0_F3670-3774__Clip_7ktK5y0qlKk_P0_C0_F501-619: 49 frames -> liveportrait.avi in 21 s
+Clip_6SNHQfBQ6yk_P0_C1_F22194-22322__Clip_6fU_dX14pk0_P1_C0_F3670-3774: 49 frames -> liveportrait.avi in 21 s
+Clip_7ktK5y0qlKk_P0_C0_F501-619__Clip_88B87CPb6qo_P0_C0_F10741-10848: 49 frames -> liveportrait.avi in 20 s
+Clip_88B87CPb6qo_P0_C0_F10741-10848__Clip_8vcxTHoDadk_P3_C0_F27918-28036: 49 frames -> liveportrait.avi in 20 s
+Clip_8vcxTHoDadk_P3_C0_F27918-28036__Clip_AuI55Kk5tgw_P0_C1_F3481-3760: 49 frames -> liveportrait.avi in 20 s
+Clip_AuI55Kk5tgw_P0_C1_F3481-3760__Clip_D4BdpI6h1As_P1_C0_F809-925: 49 frames -> liveportrait.avi in 20 s
+Clip_D4BdpI6h1As_P1_C0_F809-925__Clip_DrjdXDaPHgk_P0_C2_F1009-1110: 49 frames -> liveportrait.avi in 19 s
+Clip_DrjdXDaPHgk_P0_C2_F1009-1110__Clip_G0DGRma_p48_P0_C0_F11208-11383: 49 frames -> liveportrait.avi in 19 s
+Clip_floa2dStBxA_P2_C1_F5423-5539__Clip_g7Dd3DFXE9I_P0_C0_F8141-8266: 49 frames -> liveportrait.avi in 20 s
+Clip_G0DGRma_p48_P0_C0_F11208-11383__Clip_JSzFNdp7ruw_P1_C1_F18304-18430: 49 frames -> liveportrait.avi in 19 s
+Clip_g7Dd3DFXE9I_P0_C0_F8141-8266__Clip_gsHu2fb3aj0_P0_C0_F17563-17742: 49 frames -> liveportrait.avi in 19 s
+Clip_gsHu2fb3aj0_P0_C0_F17563-17742__Clip_iXkIoBhIoTI_P0_C2_F10574-10683: 49 frames -> liveportrait.avi in 20 s
+Clip__HebIzK_LP4_P2_C1_F16589-16715__Clip_floa2dStBxA_P2_C1_F5423-5539: 49 frames -> liveportrait.avi in 20 s
+Clip_iXkIoBhIoTI_P0_C2_F10574-10683__Clip_ka64cyDltpI_P0_C2_F2883-3062: 49 frames -> liveportrait.avi in 20 s
+Clip_JSzFNdp7ruw_P1_C1_F18304-18430__Clip_KSF3tPr9zAk_P0_C2_F8769-8880: 49 frames -> liveportrait.avi in 20 s
+Clip_ka64cyDltpI_P0_C2_F2883-3062__Clip_l30AYDH4IR0_P0_C0_F832-966: 49 frames -> liveportrait.avi in 20 s
+Clip_KSF3tPr9zAk_P0_C2_F8769-8880__Clip_NZpbTldv8Rk_P2_C0_F34338-34466: 49 frames -> liveportrait.avi in 20 s
+Clip_l30AYDH4IR0_P0_C0_F832-966__Clip_luUVGQKCglM_P0_C1_F4387-4513: 49 frames -> liveportrait.avi in 21 s
+Clip_luUVGQKCglM_P0_C1_F4387-4513__Clip_mLtmeRnjoyA_P1_C1_F73150-73337: 49 frames -> liveportrait.avi in 21 s
+Clip_miRoh8eMVkw_P0_C0_F3323-3463__Clip_nxMHEN-lqqY_P0_C1_F805-936: 49 frames -> liveportrait.avi in 20 s
+Clip_mLtmeRnjoyA_P1_C1_F73150-73337__Clip_miRoh8eMVkw_P0_C0_F3323-3463: 49 frames -> liveportrait.avi in 21 s
+Clip_nxMHEN-lqqY_P0_C1_F805-936__Clip_o8-8YWCDJt0_P0_C0_F5209-5360: 49 frames -> liveportrait.avi in 21 s
+Clip_NZpbTldv8Rk_P2_C0_F34338-34466__Clip_RUcLuQ17UV8_P0_C1_F29582-29745: 49 frames -> liveportrait.avi in 20 s
+Clip_o8-8YWCDJt0_P0_C0_F5209-5360__Clip_oVkChb9DyoA_P0_C0_F5884-6070: 49 frames -> liveportrait.avi in 20 s
+Clip_okx7B5ggBvo_P0_C0_F3046-3157__Clip_pBV-jfnfxKM_P0_C1_F5267-5439: 49 frames -> liveportrait.avi in 20 s
+Clip_oVkChb9DyoA_P0_C0_F5884-6070__Clip_okx7B5ggBvo_P0_C0_F3046-3157: 49 frames -> liveportrait.avi in 20 s
+Clip_pBV-jfnfxKM_P0_C1_F5267-5439__Clip_phGD1zdQ_sQ_P0_C0_F6922-7087: 49 frames -> liveportrait.avi in 19 s
+Clip_phGD1zdQ_sQ_P0_C0_F6922-7087__Clip_sD5-dLeO8UY_P1_C0_F11734-11915: 49 frames -> liveportrait.avi in 20 s
+Clip_RfHY644z7aI_P0_C1_F2537-2828__Clip_VjvX4tzzlbo_P2_C0_F5669-5935: 49 frames -> liveportrait.avi in 19 s
+Clip_RUcLuQ17UV8_P0_C1_F29582-29745__Clip_RfHY644z7aI_P0_C1_F2537-2828: 49 frames -> liveportrait.avi in 20 s
+Clip_sD5-dLeO8UY_P1_C0_F11734-11915__Clip_sgjIxRD_eSQ_P0_C1_F586-744: 49 frames -> liveportrait.avi in 19 s
+Clip_sgjIxRD_eSQ_P0_C1_F586-744__Clip_syGpm7DM-4g_P0_C0_F15419-15555: 49 frames -> liveportrait.avi in 19 s
+Clip_syGpm7DM-4g_P0_C0_F15419-15555__Clip_syGpm7DM-4g_P3_C2_F20443-20604: 49 frames -> liveportrait.avi in 20 s
+Clip_syGpm7DM-4g_P3_C2_F20443-20604__Clip_t5bcnvOMizI_P1_C1_F65074-65320: 49 frames -> liveportrait.avi in 19 s
+Clip_t5bcnvOMizI_P1_C1_F65074-65320__Clip_uUG7S-4OivU_P1_C0_F7173-7340: 49 frames -> liveportrait.avi in 20 s
+Clip_uUG7S-4OivU_P1_C0_F7173-7340__Clip_v5GmF7zLPCo_P0_C2_F1874-2015: 49 frames -> liveportrait.avi in 19 s
+Clip_v5GmF7zLPCo_P0_C2_F1874-2015__Clip_x9klsDwglJM_P0_C1_F3802-3955: 49 frames -> liveportrait.avi in 20 s
+Clip_VjvX4tzzlbo_P2_C0_F5669-5935__Clip_WDN72QkW5KQ_P3_C0_F95232-95342: 49 frames -> liveportrait.avi in 19 s
+Clip_WDN72QkW5KQ_P3_C0_F95232-95342__Clip_Y-Mi5-dACwA_P0_C2_F26876-27075: 49 frames -> liveportrait.avi in 19 s
+Clip_x9klsDwglJM_P0_C1_F3802-3955__Clip_y59gJXBBXp0_P0_C0_F2590-2709: 49 frames -> liveportrait.avi in 19 s
+Clip_y59gJXBBXp0_P0_C0_F2590-2709__Clip_y5OFsRIRkwc_P0_C0_F9797-9938: 49 frames -> liveportrait.avi in 20 s
+Clip_y5OFsRIRkwc_P0_C0_F9797-9938__Clip_-1Jouc19Ixo_P0_C1_F4196-4320: 49 frames -> liveportrait.avi in 19 s
+Clip_Y-Mi5-dACwA_P0_C2_F26876-27075__Clip__HebIzK_LP4_P2_C1_F16589-16715: 49 frames -> liveportrait.avi in 20 s

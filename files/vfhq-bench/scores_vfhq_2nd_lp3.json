@@ -1,0 +1,172 @@
+{
+ "speakers": [
+  "Clip_-1Jouc19Ixo_P0_C1_F4196-4320",
+  "Clip_1L2d-mQA-Gc_P0_C0_F5084-5295",
+  "Clip_1qf8dZpLED0_P2_C1_F5731-5855",
+  "Clip_2W7Bk7EcRMg_P0_C1_F3663-3770",
+  "Clip_3M1fHfKenTM_P0_C0_F5239-5350",
+  "Clip_5FRSvDOczJ8_P0_C0_F302-415",
+  "Clip_6SNHQfBQ6yk_P0_C1_F22194-22322",
+  "Clip_6fU_dX14pk0_P1_C0_F3670-3774",
+  "Clip_7ktK5y0qlKk_P0_C0_F501-619",
+  "Clip_88B87CPb6qo_P0_C0_F10741-10848",
+  "Clip_8vcxTHoDadk_P3_C0_F27918-28036",
+  "Clip_AuI55Kk5tgw_P0_C1_F3481-3760",
+  "Clip_D4BdpI6h1As_P1_C0_F809-925",
+  "Clip_DrjdXDaPHgk_P0_C2_F1009-1110",
+  "Clip_G0DGRma_p48_P0_C0_F11208-11383",
+  "Clip_JSzFNdp7ruw_P1_C1_F18304-18430",
+  "Clip_KSF3tPr9zAk_P0_C2_F8769-8880",
+  "Clip_NZpbTldv8Rk_P2_C0_F34338-34466",
+  "Clip_RUcLuQ17UV8_P0_C1_F29582-29745",
+  "Clip_RfHY644z7aI_P0_C1_F2537-2828",
+  "Clip_VjvX4tzzlbo_P2_C0_F5669-5935",
+  "Clip_WDN72QkW5KQ_P3_C0_F95232-95342",
+  "Clip_Y-Mi5-dACwA_P0_C2_F26876-27075",
+  "Clip__HebIzK_LP4_P2_C1_F16589-16715",
+  "Clip_floa2dStBxA_P2_C1_F5423-5539",
+  "Clip_g7Dd3DFXE9I_P0_C0_F8141-8266",
+  "Clip_gsHu2fb3aj0_P0_C0_F17563-17742",
+  "Clip_iXkIoBhIoTI_P0_C2_F10574-10683",
+  "Clip_ka64cyDltpI_P0_C2_F2883-3062",
+  "Clip_l30AYDH4IR0_P0_C0_F832-966",
+  "Clip_luUVGQKCglM_P0_C1_F4387-4513",
+  "Clip_mLtmeRnjoyA_P1_C1_F73150-73337",
+  "Clip_miRoh8eMVkw_P0_C0_F3323-3463",
+  "Clip_nxMHEN-lqqY_P0_C1_F805-936",
+  "Clip_o8-8YWCDJt0_P0_C0_F5209-5360",
+  "Clip_oVkChb9DyoA_P0_C0_F5884-6070",
+  "Clip_okx7B5ggBvo_P0_C0_F3046-3157",
+  "Clip_pBV-jfnfxKM_P0_C1_F5267-5439",
+  "Clip_phGD1zdQ_sQ_P0_C0_F6922-7087",
+  "Clip_sD5-dLeO8UY_P1_C0_F11734-11915",
+  "Clip_sgjIxRD_eSQ_P0_C1_F586-744",
+  "Clip_syGpm7DM-4g_P0_C0_F15419-15555",
+  "Clip_syGpm7DM-4g_P3_C2_F20443-20604",
+  "Clip_t5bcnvOMizI_P1_C1_F65074-65320",
+  "Clip_uUG7S-4OivU_P1_C0_F7173-7340",
+  "Clip_v5GmF7zLPCo_P0_C2_F1874-2015",
+  "Clip_x9klsDwglJM_P0_C1_F3802-3955",
+  "Clip_y59gJXBBXp0_P0_C0_F2590-2709",
+  "Clip_y5OFsRIRkwc_P0_C0_F9797-9938"
+ ],
+ "frames": 1225,
+ "bands": {
+  "0-10": {
+   "n_speakers": 11,
+   "ours_r23ale": {
+    "dists": [
+     -5.194686145614713,
+     -9.767160476437878,
+     -1.0635094529404776
+    ],
+    "lpips": [
+     -11.174444212284795,
+     -16.94074901794065,
+     -6.811217708715251
+    ],
+    "dists_better": 7
+   },
+   "liveportrait": {
+    "dists": [
+     -24.960477760440558,
+     -34.04634843116971,
+     -13.798018006009643
+    ],
+    "lpips": [
+     -31.505450960681138,
+     -51.30699228470085,
+     -15.177792471310113
+    ],
+    "dists_better": 10
+   }
+  },
+  "10-25": {
+   "n_speakers": 25,
+   "ours_r23ale": {
+    "dists": [
+     -3.239366449184211,
+     -5.45080223939826,
+     -1.292487727972288
+    ],
+    "lpips": [
+     -3.8703067564210825,
+     -7.9278192926126465,
+     -0.16058984114953045
+    ],
+    "dists_better": 17
+   },
+   "liveportrait": {
+    "dists": [
+     -18.791021677439012,
+     -23.194921310529065,
+     -14.657136909620085
+    ],
+    "lpips": [
+     -16.085163772974287,
+     -23.351118658959308,
+     -9.992244656957727
+    ],
+    "dists_better": 25
+   }
+  },
+  "25-90": {
+   "n_speakers": 15,
+   "ours_r23ale": {
+    "dists": [
+     1.2971925892634184,
+     -1.3805923260413178,
+     4.3100966941124375
+    ],
+    "lpips": [
+     -1.5384853717907987,
+     -6.523745669926378,
+     3.1070249270064267
+    ],
+    "dists_better": 6
+   },
+   "liveportrait": {
+    "dists": [
+     -12.222524866209517,
+     -17.209938284988993,
+     -7.924241597127265
+    ],
+    "lpips": [
+     -12.01908243472648,
+     -19.459339141593343,
+     -5.217285832471686
+    ],
+    "dists_better": 14
+   }
+  },
+  "0-90": {
+   "n_speakers": 49,
+   "ours_r23ale": {
+    "dists": [
+     -1.2899541166472628,
+     -2.9355230461907738,
+     0.2923246809642838
+    ],
+    "lpips": [
+     -3.5659113486429805,
+     -6.191491738620623,
+     -0.9901178632719342
+    ],
+    "dists_better": 28
+   },
+   "liveportrait": {
+    "dists": [
+     -16.903007990050234,
+     -20.26837360366632,
+     -13.684613492172357
+    ],
+    "lpips": [
+     -16.810369934625623,
+     -22.486402183065938,
+     -12.104060734532647
+    ],
+    "dists_better": 47
+   }
+  }
+ }
+}

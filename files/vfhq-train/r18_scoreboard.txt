@@ -1,0 +1,45 @@
+# Scoreboard vs GAGAvatar on realistic video
+
+% difference vs GAGAvatar (negative = lower score). WIN/LOSS = 95% CI wholly better/worse; ~ = not shown.
+Higher is better for PSNR, SSIM, CSIM; lower for everything else. x- = cross-reenactment. All sets are already used: development results, not a clean test.
+
+## ours_r15: 19 wins, 2 losses, 4 level, 25 scores  ->  not yet: 2 loss(es), too few scores to judge
+
+| score | HDTF (20 speakers) | VFHQ (49 clips) | phone clip test1 |
+|---|---|---|---|
+| face DISTS | -8.4 WIN |  | -3.3 WIN |
+| face LPIPS | -18.3 WIN |  | -8.1 WIN |
+| psnr | +1.3 WIN |  | +0.5 WIN |
+| ssim | +0.8 WIN |  | +0.1 WIN |
+| lpips | -6.0 WIN |  | -0.3 ~ |
+| csim | +1.8 WIN |  | +0.4 WIN |
+| aed | -25.4 WIN |  | -43.7 WIN |
+| apd | -9.3 WIN |  | +19.4 LOSS |
+| akd | -14.3 WIN |  | -7.9 WIN |
+| x-csim | +3.2 WIN |  |  |
+| x-aed | -7.7 WIN |  |  |
+| x-apd | -9.4 WIN |  |  |
+| FID | +1.3 ~ |  | +0.7 ~ |
+| FVD | +16.6 ~ |  | +54.8 LOSS |
+
+## ours_r18: 16 wins, 6 losses, 3 level, 25 scores  ->  not yet: 6 loss(es), too few scores to judge
+
+| score | HDTF (20 speakers) | VFHQ (49 clips) | phone clip test1 |
+|---|---|---|---|
+| face DISTS | -8.8 WIN |  | -1.1 ~ |
+| face LPIPS | -20.5 WIN |  | -10.7 WIN |
+| psnr | +1.3 WIN |  | -0.5 LOSS |
+| ssim | +0.7 WIN |  | -0.3 LOSS |
+| lpips | -5.9 WIN |  | +1.4 LOSS |
+| csim | +1.9 WIN |  | +0.5 WIN |
+| aed | -25.3 WIN |  | -42.9 WIN |
+| apd | -8.7 WIN |  | +33.6 LOSS |
+| akd | -14.8 WIN |  | -7.6 WIN |
+| x-csim | +3.3 WIN |  |  |
+| x-aed | -7.6 WIN |  |  |
+| x-apd | -8.6 WIN |  |  |
+| FID | +0.8 ~ |  | +2.7 LOSS |
+| FVD | +16.8 ~ |  | +64.2 LOSS |
+
+Speed (RTX 4050 laptop, P95 per frame): GAGAvatar 37.5 ms, r10 10.3 ms (3.65x). A bigger refiner must stay under ~17 ms to keep 2x.
+

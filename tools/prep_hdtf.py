@@ -83,9 +83,17 @@ def build(sp, src, d, args, r, mapping, seg):
     for f in frames:
         w.write(cv2.cvtColor(f, cv2.COLOR_RGB2BGR))
     w.release()
-    subprocess.run([pr.SF, str(ROOT / "tools/video_to_kp.py"), "--video", str(tmp), "--track-ref", str(d / "ref.png"),
-                    "--out", str(d / "drive.npz"), "--no-smooth"], check=True, cwd=ROOT, stdout=subprocess.DEVNULL,
-                   stderr=subprocess.DEVNULL)
+    res = subprocess.run([pr.SF, str(ROOT / "tools/video_to_kp.py"), "--video", str(tmp), "--track-ref", str(d / "ref.png"),
+                          "--out", str(d / "drive.npz"), "--no-smooth",
+                          # this lane's own cache (27 Dec): the shared default is 2.3 GB, loaded and saved whole under
+                          # one lock, which ran 5 lanes one at a time (6 min per clip); it also gives the track() below
+                          # a cache hit on the same reference image
+                          "--track-cache", str(args.out / f".track_{args.lane.split('/')[0]}.pt")],
+                         cwd=ROOT, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.PIPE, text=True)
+    if res.returncode:                                     # say why (27 Dec: 156 clips failed silently on CUDA OOM)
+        tail = [x for x in res.stderr.strip().splitlines() if x.strip()][-1:] or ["no stderr"]
+        raise RuntimeError(f"video_to_kp exit {res.returncode}: {tail[0][:300]}")
     tmp.unlink()
     with np.load(d / "drive.npz") as z:
         drive = dict(z)

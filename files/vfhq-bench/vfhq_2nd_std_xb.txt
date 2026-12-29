@@ -1,0 +1,78 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1798561619.864114 3438052 face_landmarker_graph.cc:174] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+I0000 00:00:1798561619.941567 3438052 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798561620.031505 3438094 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798561620.043197 3438055 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798561620.076735 3438067 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+I0000 00:00:1798561620.088341 3438095 gl_context_egl.cc:85] Successfully initialized EGL. Major : 1 Minor: 5
+I0000 00:00:1798561620.129388 3438106 gl_context.cc:385] GL version: 3.2 (OpenGL ES 3.2 NVIDIA 595.112.07), renderer: Quadro RTX 6000/PCIe/SSE2
+W0000 00:00:1798561620.184652 3438100 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Clip_-1Jouc19Ixo_P0_C1_F4196-4320: 49 frames
+Clip_1L2d-mQA-Gc_P0_C0_F5084-5295: 49 frames
+Clip_1qf8dZpLED0_P2_C1_F5731-5855: 49 frames
+Clip_2W7Bk7EcRMg_P0_C1_F3663-3770: 49 frames
+Clip_3M1fHfKenTM_P0_C0_F5239-5350: 49 frames
+Clip_5FRSvDOczJ8_P0_C0_F302-415: 49 frames
+Clip_6SNHQfBQ6yk_P0_C1_F22194-22322: 49 frames
+Clip_6fU_dX14pk0_P1_C0_F3670-3774: 49 frames
+Clip_7ktK5y0qlKk_P0_C0_F501-619: 49 frames
+Clip_88B87CPb6qo_P0_C0_F10741-10848: 49 frames
+Clip_8vcxTHoDadk_P3_C0_F27918-28036: 49 frames
+Clip_AuI55Kk5tgw_P0_C1_F3481-3760: 49 frames
+Clip_D4BdpI6h1As_P1_C0_F809-925: 49 frames
+Clip_DrjdXDaPHgk_P0_C2_F1009-1110: 49 frames
+/mnt/pasindu_drive/semface/.venv-train/lib/python3.11/site-packages/onnx2torch/node_converters/slice.py:63: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /pytorch/torch/csrc/autograd/python_variable_indexing.cpp:306.)
+  x = x[pos_axes_slices]
+/mnt/pasindu_drive/semface/third_party/GAGAvatar/gagavatar/libs/GAGAvatar_track/engines/emica_encoder/utils_data.py:103: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+  Clip_G0DGRma_p48_P0_C0_F11208-11383 ours_r23axb: 49 frames, rigid fit 2.22 px
+Clip_G0DGRma_p48_P0_C0_F11208-11383: 49 frames
+Clip_JSzFNdp7ruw_P1_C1_F18304-18430: 49 frames
+Clip_KSF3tPr9zAk_P0_C2_F8769-8880: 49 frames
+Clip_NZpbTldv8Rk_P2_C0_F34338-34466: 49 frames
+Clip_RUcLuQ17UV8_P0_C1_F29582-29745: 49 frames
+Clip_RfHY644z7aI_P0_C1_F2537-2828: 49 frames
+Clip_VjvX4tzzlbo_P2_C0_F5669-5935: 49 frames
+Clip_WDN72QkW5KQ_P3_C0_F95232-95342: 49 frames
+Clip_Y-Mi5-dACwA_P0_C2_F26876-27075: 49 frames
+Clip__HebIzK_LP4_P2_C1_F16589-16715: 49 frames
+Clip_floa2dStBxA_P2_C1_F5423-5539: 49 frames
+Clip_g7Dd3DFXE9I_P0_C0_F8141-8266: 49 frames
+Clip_gsHu2fb3aj0_P0_C0_F17563-17742: 49 frames
+Clip_iXkIoBhIoTI_P0_C2_F10574-10683: 49 frames
+Clip_ka64cyDltpI_P0_C2_F2883-3062: 49 frames
+Clip_l30AYDH4IR0_P0_C0_F832-966: 49 frames
+Clip_luUVGQKCglM_P0_C1_F4387-4513: 49 frames
+Clip_mLtmeRnjoyA_P1_C1_F73150-73337: 49 frames
+Clip_miRoh8eMVkw_P0_C0_F3323-3463: 49 frames
+Clip_nxMHEN-lqqY_P0_C1_F805-936: 49 frames
+Clip_o8-8YWCDJt0_P0_C0_F5209-5360: 49 frames
+Clip_oVkChb9DyoA_P0_C0_F5884-6070: 49 frames
+Clip_okx7B5ggBvo_P0_C0_F3046-3157: 49 frames
+Clip_pBV-jfnfxKM_P0_C1_F5267-5439: 49 frames
+Clip_phGD1zdQ_sQ_P0_C0_F6922-7087: 49 frames
+Clip_sD5-dLeO8UY_P1_C0_F11734-11915: 49 frames
+Clip_sgjIxRD_eSQ_P0_C1_F586-744: 49 frames
+Clip_syGpm7DM-4g_P0_C0_F15419-15555: 49 frames
+Clip_syGpm7DM-4g_P3_C2_F20443-20604: 49 frames
+Clip_t5bcnvOMizI_P1_C1_F65074-65320: 49 frames
+Clip_uUG7S-4OivU_P1_C0_F7173-7340: 49 frames
+Clip_v5GmF7zLPCo_P0_C2_F1874-2015: 49 frames
+Clip_x9klsDwglJM_P0_C1_F3802-3955: 49 frames
+Clip_y59gJXBBXp0_P0_C0_F2590-2709: 49 frames
+Clip_y5OFsRIRkwc_P0_C0_F9797-9938: 49 frames
+
+49 speakers; mean over speakers (paper style). AED/APD are EMICA-based, not the papers' scale.
+arm               PSNR↑    SSIM↑   LPIPS↓    CSIM↑     AED↓     APD↓     AKD↓
+gagavatar       19.8406   0.7796   0.1988   0.8576   0.1951   0.0310   5.3840
+ours_r23ale     19.8796   0.7752   0.1979   0.8719   0.1538   0.0302   4.8968
+ours_r23axb     19.9063   0.7759   0.1973   0.8735   0.1505   0.0304   4.7885
+
+% vs gagavatar (negative = lower), [95% CI over speakers]; 'better' = better for that metric's direction
+ours_r23ale    psnr +0.2[-0.8,+1.1] ns  ssim -0.6[-1.0,-0.2] worse  lpips -0.4[-2.1,+1.1] ns  csim +1.7[+0.9,+2.5] better  aed -21.2[-25.0,-17.0] better  apd -2.8[-7.8,+2.3] ns  akd -9.0[-12.8,-5.4] better
+ours_r23axb    psnr +0.3[-0.7,+1.4] ns  ssim -0.5[-0.9,-0.1] worse  lpips -0.7[-2.4,+1.1] ns  csim +1.9[+0.9,+2.8] better  aed -22.9[-27.0,-18.4] better  apd -2.0[-8.5,+4.6] ns  akd -11.1[-15.2,-6.8] better

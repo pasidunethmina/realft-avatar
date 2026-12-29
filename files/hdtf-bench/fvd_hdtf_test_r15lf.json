@@ -1,0 +1,123 @@
+{
+ "benches": [
+  "/home/pasindu/hdtf_bench/BobCasey",
+  "/home/pasindu/hdtf_bench/BrianSchatz",
+  "/home/pasindu/hdtf_bench/ChrisMurphy",
+  "/home/pasindu/hdtf_bench/CoryGardner",
+  "/home/pasindu/hdtf_bench/DickDurbin",
+  "/home/pasindu/hdtf_bench/HaleyStevens",
+  "/home/pasindu/hdtf_bench/JebHensarling",
+  "/home/pasindu/hdtf_bench/JeffMerkley",
+  "/home/pasindu/hdtf_bench/JohnYarmuth",
+  "/home/pasindu/hdtf_bench/LucilleRoybal-Allard",
+  "/home/pasindu/hdtf_bench/MattCartwright",
+  "/home/pasindu/hdtf_bench/PaulRyan",
+  "/home/pasindu/hdtf_bench/Radio23",
+  "/home/pasindu/hdtf_bench/Radio26",
+  "/home/pasindu/hdtf_bench/Radio37",
+  "/home/pasindu/hdtf_bench/Radio43",
+  "/home/pasindu/hdtf_bench/Radio5",
+  "/home/pasindu/hdtf_bench/RichardNeal",
+  "/home/pasindu/hdtf_bench/SeanCasten",
+  "/home/pasindu/hdtf_bench/ShelleyMooreCapito"
+ ],
+ "window": 16,
+ "fvd": {
+  "rows": 830,
+  "ci_unit": "benches (people)",
+  "arms": {
+   "gagavatar": {
+    "value": 66.94614166308963,
+    "ci": [
+     61.84226072917568,
+     109.22434254821
+    ]
+   },
+   "gagavatar_lf": {
+    "value": 60.56212793356701,
+    "ci": [
+     59.08442580471926,
+     97.13843466099807
+    ],
+    "pct_vs_base": -9.536044305063228,
+    "pct_ci": [
+     -14.43179689306085,
+     2.6218243846401283
+    ]
+   },
+   "ours_r15": {
+    "value": 78.03030015809571,
+    "ci": [
+     69.3216368302847,
+     119.72017597431321
+    ],
+    "pct_vs_base": 16.556829444761355,
+    "pct_ci": [
+     -8.59439535216369,
+     32.60412967834932
+    ]
+   },
+   "ours_r15lf": {
+    "value": 65.67362816365846,
+    "ci": [
+     63.37085224656769,
+     100.49858968608255
+    ],
+    "pct_vs_base": -1.9008018502920887,
+    "pct_ci": [
+     -19.43472580002898,
+     16.32688468957807
+    ]
+   }
+  }
+ },
+ "fid": {
+  "rows": 13423,
+  "ci_unit": "benches (people)",
+  "arms": {
+   "gagavatar": {
+    "value": 20.08369378253299,
+    "ci": [
+     18.499794281876703,
+     28.09037503255335
+    ]
+   },
+   "gagavatar_lf": {
+    "value": 19.870639787325842,
+    "ci": [
+     18.263496525739683,
+     27.832732456471145
+    ],
+    "pct_vs_base": -1.0608307292179653,
+    "pct_ci": [
+     -3.5402606397809753,
+     1.33520551353377
+    ]
+   },
+   "ours_r15": {
+    "value": 20.337172793425907,
+    "ci": [
+     18.86055989230067,
+     27.606326286749347
+    ],
+    "pct_vs_base": 1.2621135018169305,
+    "pct_ci": [
+     -5.560828849222155,
+     9.16866468920269
+    ]
+   },
+   "ours_r15lf": {
+    "value": 19.825699289704133,
+    "ci": [
+     18.350732496768924,
+     26.927714216318428
+    ],
+    "pct_vs_base": -1.2845968257753304,
+    "pct_ci": [
+     -7.215599161112728,
+     5.376977597868672
+    ]
+   }
+  }
+ }
+}

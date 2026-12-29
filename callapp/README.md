@@ -1,12 +1,12 @@
 # RealFT Call
 
 A browser video call built on our model. Only **face motion** leaves each laptop. The faces you see are redrawn
-from one photo by the model picked in the call's **Model** menu (default r15, our best).
+from one photo by the model picked in the call's **Model** menu (default r23a, the final model since 29 Dec).
 
 | | |
 |---|---|
 | sent once per person | one photo (enrolment) |
-| sent per frame | **93 bytes**: 52 blendshapes (1 byte each) + head rotation (9 floats); about **19 kbps** at 25 fps |
+| sent per frame | **95 bytes**: 52 blendshapes (1 byte each) + head rotation (9 floats) + lip opening (2 bytes); about **19 kbps** at 25 fps |
 | a normal video call | about 1,500 kbps |
 | tracker | MediaPipe face landmarker, **in the browser** |
 | renderer | r10 on the server GPU, 25 fps per person; faces go back as 384 px JPEG (~10 KB) |
@@ -39,7 +39,11 @@ Then:
 1. Enter a name and a room. Everyone in the same room is in the same call.
 2. Take the photo: face the camera straight on, in good light, relaxed, mouth closed. Building the 3D head takes about
    a minute the first time (other people's video pauses meanwhile). Rejoining under the same name and room can reuse it.
-3. In the call: Mute, Stop video, Show my camera (your real camera, small), Chat, Copy invite link, Leave.
+3. In the call: Mute, Stop video, Show my camera (your real camera, small), Mirror (on/off), Chat, Copy invite link, Leave.
+   **Mirror my video** (29 Dec; also a tick box on the join screen, remembered per computer, on by default) flips only
+   how you see yourself: the camera previews, your own face tile and its camera inset. It is display only: the motion
+   sent and what everyone else sees are never mirrored. Before 29 Dec the camera previews were always mirrored and your
+   own face tile never was.
 
 Use headphones: audio is relayed raw, so speakers can echo.
 
@@ -49,7 +53,8 @@ In the call bar, **Model** switches the model that draws the faces, live:
 
 | menu entry | what it is | splat |
 |---|---|---|
-| Ours r15 (best) | our 8.0 M-parameter refiner, the current best (RESULTS.md) | full GAGAvatar head |
+| Ours r23a (final) | the final model (29 Dec): same 8.0 M refiner as r15, fine-tuned for mouth and full-size blinks. The sender lip fix runs live (29 Dec, below); the eye fix is on recorded video only | full GAGAvatar head |
+| Ours r15 | our 8.0 M-parameter refiner, best until 28 Dec (RESULTS.md) | full GAGAvatar head |
 | Ours r13 | our 3.1 M refiner, previous best | full |
 | Ours r10 (light splat) | our 3.1 M refiner on the 50k-splat head | 50k |
 | GAGAvatar (original, slow) | GAGAvatar's own refiner, for comparison | full |
@@ -61,8 +66,13 @@ In the call bar, **Model** switches the model that draws the faces, live:
 - Each model is prepared for each person the first time it is picked (well under a second), then kept.
 - Checked 26 Dec with `localtest.py --model r15|r13|gagavatar`: server and laptop drawings of the same motion match at
   43 dB (mean difference 0.85/255) for every model.
+- Checked 29 Dec for r23a (call server restarted with r23a as the default): server and laptop-side drawings match at
+  0.80/255 mean difference, 43.7 dB (r15 in the same session: 0.79, 43.9 dB). localtest.py now pairs each server
+  frame with the local frame nearest in sender time (within 5 ms), because the playout clock draws its own timestamps.
+  r23a is the same network as r15 (identical config and tensor shapes), so its speed is r15's; the 28 ms per face seen
+  in that check (r15: 14 ms, run after it) was measured while another user's jobs shared the GPU, not interleaved.
 
-Laptop kit: `local_renderer.py` looks for `weights/r15.pt`, `weights/r13.pt` and `weights/r10.pt` next to it and leaves
+Laptop kit: `local_renderer.py` looks for `weights/r23a.pt`, `weights/r15.pt`, `weights/r13.pt` and `weights/r10.pt` next to it and leaves
 any missing one out of the menu.
 
 ## Check without a browser
@@ -148,3 +158,34 @@ The user reported an unsteady frame rate after the 30 fps fix. Cause: motion pac
   p95 54.5, max 155, 22 gaps over 50 ms; new renderer 30.1 frames/s, std 4.3 ms (3.1 on a repeat), p95 39.5, max 47,
   no gap over 50 ms. Cost: the buffer settled at 64-71 ms on this deliberately harsh stream; on a calmer network it
   shrinks toward its 15 ms floor. Motion still correct (synthetic head turn and mouth opening come through).
+
+### Readable lips: live lip fix and head-crop enrolment (29 Dec 2026)
+
+The user reported that every movement looked right except the mouth: speech could not be read from the lips.
+Two changes, both measured headless with `localtest.py` (r23a, 300 frames per clip, lip opening = MediaPipe inner-lip
+gap / mouth width on the server-drawn face against the real frames; corr and amplitude, 1.00 = opens as much as the
+real mouth):
+
+- **The sender lip fix now runs live** (`lipfix_live.py`, used by `server.py` and `local_renderer.py`). The page also
+  sends the real lip opening (2 bytes, packet 93 -> 95 B; viewers receive 97 B), and the receiver turns the jaw until
+  the FLAME lips open by the same amount, exactly as `tools/lip_retarget.py` does offline. It uses a 17-vertex reduced
+  FLAME (12 lip vertices + 5 joints) in numpy: 0.4 ms median CPU per face. Checked against the offline tool: same jaw
+  on 94-100% of frames after the first 2 s (4 phone clips), aperture within 8e-7 of the full FLAME. Older pages
+  without the 2 bytes still work (no fix).
+- **Enrolment uses the benchmarks' square head crop** (`head_crop()` in `server.py`, the same rule as
+  `files/hdtf-bench/hdtf_common.square_crop`; identical boxes on all 4 phone clips). Until now the server tracked
+  the whole camera frame. That was the real cause on `my_video`: the live motion was right in FLAME (lip opening
+  corr 0.95, amplitude 0.93 with the fix), yet the drawn mouth opened only half as much. Drawing the OFFLINE driving
+  with the server's code gave the same 0.55, and enrolling the same frame from the crop gave 0.97 and the offline
+  render to 0.1/255. So the avatar built from the whole portrait frame moves its mouth less; why is not known.
+
+| clip (300 frames) | before: whole frame, no fix | whole frame + fix | head crop + fix (now) |
+|---|---|---|---|
+| my_video | corr 0.63, amp 0.44 | 0.72, 0.49 | **0.85, 0.86** |
+| test1 | 0.91, 0.84 | 0.87, 1.08 | 0.76, 1.01 |
+| my_video2 (validation) | 0.98, 0.89 | 0.97, 0.86 | 0.96, 0.86 |
+
+The head crop costs test1 some correlation (0.87 -> 0.76) while bringing all three amplitudes to 0.86-1.01; on the
+same frames with the offline driving, test1 was 0.86 (whole frame) vs 0.83 (crop). One run per clip, one person, all
+phone clips (portrait); a landscape webcam has not been tested. Server and laptop drawing still match (42-44 dB).
+A new enrolment is tracked again (about a minute), since the photo it tracks has changed.

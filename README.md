@@ -1,4 +1,39 @@
-# Lightweight receiver: LivePortrait motion + FOMM-style renderer
+# RealFT Avatar: a light real-frame fine-tuned 3D head avatar for semantic video calls
+
+## Final system (frozen 30 Dec 2026)
+
+The sender sends only face motion. The receiver redraws the caller's face from one photo with a 3D Gaussian head.
+The final system is **r23a + sender lip fix + sender eye fix**:
+
+- **Receiver:** GAGAvatar's one-photo Gaussian splat plus our own 8.0 M-parameter refiner (r23a), fine-tuned against
+  real frames (Ava-256 studio captures and HDTF talking-head video) instead of only copying GAGAvatar's renders.
+  Checkpoint and data are not distributed (Ava-256 is CC BY-NC; HDTF and VFHQ are third-party video).
+- **Sender:** MediaPipe face landmarks (in the browser in the call app), mapped to FLAME. Per frame it sends 52
+  blendshapes, a head rotation and a lip opening: about 97 bytes. Two small sender-side corrections:
+  `tools/lip_retarget.py` (jaw from the real lip opening) and `tools/eye_retarget.py` (full-size blinks).
+- **Speed (RTX 4050 laptop, P95 per frame, interleaved):** 13.05 ms vs GAGAvatar's 37.5 ms = **2.87x faster**
+  (project rule: at least 2.7x).
+- **Quality vs GAGAvatar** against real frames (`files/SCOREBOARD.md`): **26 wins, 1 loss, 12 level** over 39 scores
+  on HDTF (20 test speakers), VFHQ-Test (49 clips, second look) and a phone clip. Face DISTS / LPIPS -12.6 / -21.9 %
+  on HDTF and -16.6 / -26.9 % on the phone clip; expression error (AED) 21-45 % lower; FID 31-36 % lower on HDTF and
+  the phone clip. The one loss is VFHQ SSIM (-0.6 %).
+- **vs LivePortrait** (matted, same scorers): LivePortrait is better on same-person appearance and video realism, but
+  has 5 scoreboard losses (4 of them cross-identity driving) and is 2.4x *slower* than GAGAvatar; ours is 6.5x faster
+  than LivePortrait's receiver (10.3 vs 66.5 ms P95 on a Quadro RTX 5000).
+- **Limits:** every test set has now been used for model choice, so these are development results, not a clean
+  test. Video realism (FVD) loses to GAGAvatar on two of the author's phone clips (+17 to +22 %). The phone clips
+  show one person.
+- **Call app:** `callapp/` (browser video call; faces drawn on the server or on the viewer's laptop GPU, live lip
+  fix). See `callapp/README.md`.
+
+Full record, including every rejected run and refuted claim: `RESULTS.md` (from "Final system from 29 Dec 2026") and
+`files/multiview-bench/FINAL_PROTOCOL.md` (pre-registered decision rules).
+
+---
+
+*Everything below is the original v1 design record (26 Nov - 6 Dec 2026), kept unchanged.*
+
+## (v1 design record) Lightweight receiver: LivePortrait motion + FOMM-style renderer
 
 A small neural renderer that replaces LivePortrait's receiver in the semantic video call, so the call can run in
 real time on a **laptop RTX 3060** next to the MuseTalk lip sync.
